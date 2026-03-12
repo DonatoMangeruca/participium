@@ -93,8 +93,19 @@ Risk level thresholds (by exposure):
 
 
 ## Risks table
-| ID | Risk | Category | P | I | P×I | Level | Mitigation / Response strategy |
-|:---|:-----|:---------|--:|--:|----:|:------|:-------------------------------|
-|  |      |          |   |   |     |       |                                |
+
+| ID | Rischio | Categoria | P | I | Esposizione | Livello | Mitigazione |
+|:---|:--------|:----------|--:|--:|------------:|:--------|:-----------|
+| R1 | Instabilità di componenti software di terze parti (es. librerie per mappe o gestione immagini) | Tecnico | 2 | 4 | 8 | Medio | Utilizzare librerie stabili e monitorare aggiornamenti e breaking changes |
+| R2 | Limitazioni della piattaforma server nel gestire molte segnalazioni e immagini | Tecnico | 3 | 4 | 12 | Alto | Ottimizzare upload immagini e prevedere scalabilità del sistema |
+| R3 | Membri del team impegnati in altri corsi o attività | Project | 3 | 2 | 6 | Medio | Pianificazione realistica delle attività e divisione chiara dei compiti |
+| R4 | Problemi di comunicazione tra membri del team | Project | 4 | 3 | 12 | Alto | Riunioni periodiche, documentazione condivisa e uso di strumenti collaborativi |
+| R5 | Utilizzo di tecnologie o framework non familiari al team | Tecnico | 2 | 2 | 4 | Molto basso | Studio preliminare |
+| R6 | Problemi di conformità al GDPR nella gestione dei dati personali | Business | 3 | 5 | 15 | Alto | Implementare policy privacy e gestione sicura dei dati |
+| R7 | Caricamento di contenuti inappropriati o protetti da copyright da parte degli utenti | Business | 4 | 5 | 20 | Molto Alto | Sistema di moderazione |
+| R8 | Cambiamenti nei termini di utilizzo dei servizi esterni (API mappe, ecc.) | Business | 2 | 3 | 6 | Medio | Monitorare i termini di servizio |
+| R9 | Difficoltà di integrazione con sistemi legacy del Comune | Tecnico | 3 | 3 | 9 | Medio | Utilizzare formati standard (REST API, JSON) e definire chiaramente le API di integrazione |
+
+
 
 
