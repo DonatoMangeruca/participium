@@ -120,6 +120,14 @@ Risk level thresholds (by exposure):
 | R7 | Caricamento di contenuti inappropriati o protetti da copyright da parte degli utenti | Business | 4 | 5 | 20 | Molto Alto | Sistema di moderazione |
 | R8 | Cambiamenti nei termini di utilizzo dei servizi esterni (API mappe, ecc.) | Business | 2 | 3 | 6 | Medio | Monitorare i termini di servizio |
 | R9 | Difficoltà di integrazione con sistemi legacy del Comune | Tecnico | 3 | 3 | 9 | Medio | Utilizzare formati standard (REST API, JSON) e definire chiaramente le API di integrazione |
+| R10 | Vulnerabilità e Data Breach | Privacy e Sicurezza | 2 | 5 | 10 | Medio | Testing periodico, analisi dei log e strumenti di incident response |
+| R11 | Obsolescenza Tecnologica e Funzionalità Deprecate nei Framework Scelti | Tecnico | 2 | 4 | 8 | Medio | Scegliere tecnologie ampiamente diffuse e supportate dalla community in modo da avere una finestra temporale in cui una funzionalità è deprecata ma ancora utilzzabile |
+| R12 | Perdita del Know-how se un membro del team lascia il progetto | Project | 3 | 4 | 12 | Alto | Documentazione tecnica precisa erigorosa e condivisione delle competenze (Rotazione dei task) |
+| R13 | Scarsa Adozione dell'applicazione | Project | 3 | 5 | 15 | Alto | Campagne Mirate di promozione coordinate dagli stakeholder |
+| R14 | Indisponibilità dei Servizi di Hosting, Object Storage e Database | Tecnico | 2 | 5 | 10 | Medio | Strategie di Backup Multi-Regione e procedure di Disaster Recovery per garantire la Disponibilità delle Informazioni |
+| R15 | Attacchi di tipo Social Engineering/Phishing ai danni del team o dei dipendenti Comunali | Sicurezza | 3 | 5 | 15 | Alto | Formazione del Personale e implementazione di autenticazione forte mediante MFA per Admin e Sviluppatori |
+| R16 | Rischio di Privilege Escalation | Sicurezza | 2 | 4 | 8 | Medio | Implementazione dei principi di Least Privilege e Need-to-Know e controllo granulare degli accessi per chi può fare certe mansioni (Accessi differenziati per Admin e Utente Registrato) |
+| R17 | Rischio di ricevere attacchi DoS e DDos per saturare le risorse (legato a R2) | Sicurezza | 3 | 4 | 12 | Alto | Uso di un Web Application Firewall per la mitigazione di attacchi DoS mediante l'uso di Rate Limiting |
 
 
 
