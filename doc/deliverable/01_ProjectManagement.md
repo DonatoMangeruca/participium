@@ -13,12 +13,12 @@
 | S7 | Gestione segnalazioni | software | creazione, aggiornamento e gestione stato segnalazioni |
 | S8 | Ricerca / filtraggio | software | ricerca per categoria, stato, posizione |
 | S9 | Analisi utilizzo e statistiche | software | dashboard statistiche e analisi dati |
-| I1 | Repository Git e pipeline CI/CD | prodotti infrastrutturali | versioning codice |
-| I2 | Containerizzazione applicazione | prodotti infrastrutturali | Docker |
-| I3 | Database applicativo | prodotti infrastrutturali | storage utenti, messaggi e segnalazioni |
-| I4 | Storage file multimediali | prodotti infrastrutturali | gestione file caricati |
-| I5 | Sistema di logging | prodotti infrastrutturali | raccolta e monitoraggio log applicativi |
-| I6 | Sistema di backup | prodotti infrastrutturali | backup periodico dei dati |
+| I1 | Repository Git e pipeline CI/CD | infrastruttura | versioning codice |
+| I2 | Containerizzazione applicazione | infrastruttura | Docker |
+| I3 | Database applicativo | infrastruttura | storage utenti, messaggi e segnalazioni |
+| I4 | Storage file multimediali | infrastruttura | gestione file caricati |
+| I5 | Sistema di logging | infrastruttura | raccolta e monitoraggio log applicativi |
+| I6 | Sistema di backup | infrastruttura | backup periodico dei dati |
 | D1 | Documento descrizione informazioni applicativo | documentazione | descrizione del progetto |
 | D2 | Documento dei requisiti | documentazione | requisiti funzionali e non funzionali |
 | D3 | Documento architettura | documentazione | descrizione architettura software e interazioni tra frontend, backend e infrastruttura |
