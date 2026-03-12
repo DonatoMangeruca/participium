@@ -1,7 +1,5 @@
 # Product Breakdown Structure (PBS)
 
-# Product Breakdown Structure (PBS)
-
 | ID | Deliverable | Type | Notes |
 |:---|:------------|:--------------------------------------------------|:------|
 | S1 | Applicazione Web (UI) | software | interfaccia responsive con area pubblica, utente e admin |
