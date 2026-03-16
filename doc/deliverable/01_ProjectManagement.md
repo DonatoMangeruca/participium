@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Product Breakdown Structure (PBS)
 
 | ID | Deliverable | Type | Notes |
@@ -131,7 +132,3 @@ Risk level thresholds (by exposure):
 | R18 | Costi Operativi più alti del preventivato (Server, Licenze, Manutenzione, ...) | Business | 3 | 5 | 15 | Alto | Definizione di un documento dei Costi (Total Cost of Ownership) e accordi per la manutenzione post-rilascio |
 | R19 | Costi di Storage delle Foto troppo elevati a causa della qualità delle immagini | Business | 4 | 4 | 16 | Alto | Compressione preventiva delle immagini lato client e permesso di inserire solo immagini sotto una dimensione prestabilita. Garantire inoltre la rimozione delle foto dallo storage dopo un certo lasso di tempo dopo aver risolto la problematica. |
 | R20 | Segnalazione di Emergenze Critiche all'applicazione invece che ai numeri di emergenza (es. 112) | Legale | 3 | 5 | 15 | Alto | Disclaimer non removibile che esplicita il fatto di avvalersi dei numeri di emergenza invece che all'applicazione in caso di incendi, crolli e altre emergenze critiche e sua aggiunta nei Termini di Servizio. |
-
-
-
-
