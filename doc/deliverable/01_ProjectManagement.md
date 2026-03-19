@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Product Breakdown Structure (PBS)
 
 | ID | Deliverable | Type | Notes |
