@@ -65,16 +65,31 @@
 # Gantt, dependencies, and critical path
 
 ## Activity table
-| ID | Activity | Duration | Dependencies | Start | End | Critical | Milestone |
-|:---|:---------|:---------|:-------------|:------|:----|:------|:---------|
-| R# |          |          |              |       |     |       |          |
+| ID   | Activity                                   | Duration | Dependencies            | Start | End | Critical | Milestone      |
+|------|---------------------------------------------|----------|-------------------------|-------|-----|----------|---------------|
+| T1   | Project management (startup and planning)   | 3        | //                      | W1    | W3  | SI       | Project Start |
+| T2   | Requirements collection and analysis        | 2        | T1                      | W4    | W5  | SI       | Req. Signed   |
+| T3.1 | Progettazione API                           | 3        | T2                      | W6    | W8  | SI       |               |
+| T3.2 | Selezione framework e tecnologie            | 1        | T2                      | W6    | W6  | NO       |               |
+| T4.1 | Database implementation                     | 2        | T2, T3.1                | W9    | W10 | SI       |               |
+| T4.2 | Backend development                         | 8        | T3.1, T4.1              | W11   | W18 | SI       |               |
+| T4.3 | Frontend development                        | 8        | T3.1, T4.2              | W13   | W20 | SI       |               |
+| T5   | Media storage                               | 2        | T3.1, T3.2              | W10   | W11 | NO       |               |
+| T6.1 | Integration of system components            | 2        | T4.2, T5, T4.3          | W21   | W22 | SI       |               |
+| T6.2 | Functional testing                          | 2        | T4.2, T5, T4.3, T6.1    | W23   | W24 | SI       |               |
+| T7.1 | Logging verification                        | 1        | T6.2                    | W25   | W25 | SI       |               |
+| T7.2 | System quality verification                 | 2        | T6.2                    | W25   | W26 | NO       |               |
+| T8.1 | System deployment                           | 1        | T7.1                    | W28   | W28 | SI       | Go Live       |
+| T8.2 | Preparation of user and admin manuals       | 2        | T8.1                    | W29   | W30 | NO       |               |
+| T9.1 | Architecture and API documentation          | 2        | T5                      | W12   | W13 | NO       |               |
+| T9.2 | Technical documentation and manuals         | 2        | T8.1                    | W30   | W31 | SI       |               |
+| T9.3 | Security and licenses documentation         | 1        | T8.1                    | W32   | W32 | SI       | Project Close |
 
 
 ## Critical path
-`X → X → X → ...`
+`T1 → T2 → T3.1 → T4.1 → T4.2 → T4.3 → T6.1 → T6.2 → T7.1 → T8.1 → T9.2 → T9.3`
 
-
-
+![Gantt Diagram](image.png)
 ---
 
 # Risk Management
