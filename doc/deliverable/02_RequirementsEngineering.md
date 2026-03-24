@@ -26,7 +26,7 @@ Attach your context diagram as an image under `../data/img/` and link it here:
 | IF-02 | Dashboard Operativa  | Operatore (Uffici Comunali)             | PC con connessione a Internet           | Dashboard di gestione segnalazioni              |
 | IF-03 | Pannello Admin       | Amministratore                          | PC con connessione a Internet           | Dashboard di amministrazione e analytics        |
 | IF-04 | Servizio Mappe      | OpenStreetMap                           | Connessione a Internet                  | API REST / Tile Server                         |
-
+| IF-05 | Servizio Notifiche/Email | Knock / Firebase / Provider SMTP   | Connessione a Internet                  | API / SDK                                      |
 ---
 
 # 4) Personas
