@@ -12,10 +12,15 @@
 
 # 2) Context Diagram
 
-Attach your context diagram as an image under `../data/img/` and link it here:
+![](../../data/img/context-diagram.png)
 
-- `![](../data/img/context-diagram.png)`
+#### Note
+Abbiamo deciso di affidarci a servizi esterni per garantire scalabilità, affidabilità e sicurezza del sistema:
 
+- un servizio di backup per garantire la sicurezza e il recupero dei dati e dei file
+- una CDN per migliorare le prestazioni e contribuire alla protezione del sistema da attacchi DDoS e picchi di traffico
+- un servizio email per l’invio di comunicazioni agli utenti
+- un servizio di notifiche per aggiornamenti in tempo reale
 ---
 
 # 3) Interfaces
