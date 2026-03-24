@@ -27,6 +27,7 @@ Attach your context diagram as an image under `../data/img/` and link it here:
 | IF-03 | Pannello Admin       | Amministratore                          | PC con connessione a Internet           | Dashboard di amministrazione e analytics        |
 | IF-04 | Servizio Mappe      | OpenStreetMap                           | Connessione a Internet                  | API REST / Tile Server                         |
 | IF-05 | Servizio Notifiche/Email | Knock / Firebase / Provider SMTP   | Connessione a Internet                  | API / SDK                                      |
+| IF-06 | Storage Multimediale | Content Delivery Network (CDN)          | Connessione a Internet                  | API / Protocollo HTTPS per gestione foto        |
 ---
 
 # 4) Personas
