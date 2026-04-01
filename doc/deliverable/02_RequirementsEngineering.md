@@ -15,12 +15,12 @@
 ![](../../data/img/context-diagram.png)
 
 #### Note
-Abbiamo deciso di affidarci a servizi esterni per garantire scalabilità, affidabilità e sicurezza del sistema:
-
-- un servizio di backup per garantire la sicurezza e il recupero dei dati e dei file
-- una CDN per migliorare le prestazioni e contribuire alla protezione del sistema da attacchi DDoS e picchi di traffico
-- un servizio email per l’invio di comunicazioni agli utenti
-- un servizio di notifiche per aggiornamenti in tempo reale
+Abbiamo deciso di affidarci ai seguenti servizi esterni per garantire scalabilità, affidabilità e sicurezza del sistema:
+- un servizio di backup per garantire la sicurezza e il recupero dei dati e dei file, nel caso in cui i server del comune dovessero fallire.
+- una CDN per migliorare le prestazioni nella distribuzione dei contenuti statici (es. immagini) e contribuire alla protezione del sistema da attacchi DDoS e picchi di traffico.
+- un servizio email esterno per l’invio affidabile di notifiche e comunicazioni agli utenti.
+- un servizio di notifiche per la gestione di notifiche push o real-time, qualora il sistema venga esteso con client mobile o funzionalità avanzate.
+- un servizio di mappe (OpenStreetMap) per la gestione e visualizzazione della geolocalizzazione delle segnalazioni
 ---
 
 # 3) Interfaces
