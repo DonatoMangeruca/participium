@@ -41,8 +41,24 @@ PER-6 | Francesco | Operatore | Neo-impiegato di 30 anni. Utilizza regolarmente 
 
 | ID    | Persona/Role | User story (As a… I want… so that…) |
 |:------|:-------------|:------------------------------------|
-| US-XX |              |                                     |
-
+| US-01 | PER-1 | Da visitatore voglio creare una segnalazione anonima per notificare un malfunzionamento senza fornire dati personali
+| US-02 | PER-1 | Da visitatore voglio utilizzare la piattaforma in condizioni di scarsa connettività per effettuare segnalazioni anche in movimento
+| US-03 | PER-1 | Da visitatore voglio ricevere notifiche brevi sullo stato della mia segnalazione per verificarne la gestione senza interagire direttamente con un operatore
+| US-04 | PER-1 | Da visitatore voglio che la mia segnalazione venga gestita automaticamente dagli operatori per limitare il numero di interazioni con la piattaforma
+| US-05 | PER-2 | Da utente voglio effettuare una segnalazione includendo foto e descrizioni per garantire che questa venga presa in carico dagli operatori comunali
+| US-06 | PER-2 | Da utente voglio ricevere assistenza dagli operatori comunali per fornire maggiori dettagli sulla segnalazione e per verificarne lo stato
+| US-07 | PER-2 | Da utente voglio ricevere notifiche sullo stato delle mie segnalazioni per assicurarmi che stiano venendo gestite correttamente dal comune
+| US-08 | PER-2 | Da utente voglio seguire le segnalazioni relative al mio quartiere per rimanere aggiornato sul loro stato
+| US-09 | PER-3 | Da utente voglio filtrare le segnalazioni per aree geografiche per seguire con precisione le segnalazioni di determinate zone
+| US-10 | PER-3 | Da utente voglio esportare una o più segnalazioni in formati leggibili per condividerle su piattaforme social esterne
+| US-11 | PER-3 | Da utente voglio poter contattare gli operatori comunali per fornire maggiori dettagli sulla segnalazione o per verificarne con precisione lo stato
+| US-12 | PER-4 | Da visitatore voglio filtrare le segnalazioni in base alla categoria di servizi che riguardano per poter verificare lo stato dei servizi pubblici cittadini
+| US-13 | PER-4 | Da visitatore voglio essere aggiornato su segnalazioni ciroscritte a particolari aree geografiche per poter ottenere informazioni su possibili disservizi in zone o luoghi che si intendono frequentare
+| US-14 | PER-5 | Da operatore voglio che le segnalazioni mi vengano assegnate automaticamente per poter interagire con gli utenti in maniera intituitiva e rapida
+| US-15 | PER-5 | Da operatore voglio poter comunicare con gli utenti per avere un contatto diretto con i cittadini per la risoluzione della segnalazione
+| US-16 | PER-6 | Da operatore voglio ottenenere informazioni esaustive su una segnalazione per gestirla nella maniera appropriata
+| US-17 | PER-6 | Da operatore voglio aggiornare lo stato di una segnalazione velocemente per poter gestire un maggior numero di segnalazioni
+| US-18 | PER-6 | Da operatore voglio filtrare le segnalazioni secondo un certo numero di criteri per ottimizzarne la gestione
 ---
 
 # 6) Functional Requirements (FR)
