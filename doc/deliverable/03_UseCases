@@ -27,3 +27,44 @@
 | Success guarantees       | Lista ordinabile e filtrabile visualizzata                                 |
 | Main success scenario    | 1. Selezione vista "Tabella"<br>2. Visualizzazione elenco<br>3. Applicazione filtri/ordinamenti<br>4. Aggiornamento dinamico |
 
+### Use Case UC 5
+
+| Campo                     | Descrizione                                                                 |
+|--------------------------|-----------------------------------------------------------------------------|
+| ID                       | UC 5: Esportare segnalazioni in CSV                                        |
+| Scope                    | Sistema Participium                                                        |
+| Level                    | User goal                                                                  |
+| Intention in Context     | Scaricare dati per analisi offline                                         |
+| Primary actor            | Utente (visitatore o registrato)                                           |
+| Stakeholders' interests  | Monitoraggio civico e analisi indipendente                                 |
+| Precondition             | Visualizzazione tabellare attiva                                           |
+| Success guarantees       | Download file .csv con dati filtrati                                       |
+| Main success scenario    | 1. Click "Esporta"<br>2. Elaborazione dati<br>3. Download file CSV          |
+
+### Use Case UC 6
+
+| Campo                     | Descrizione                                                                 |
+|--------------------------|-----------------------------------------------------------------------------|
+| ID                       | UC 6: Visualizzare dettaglio segnalazione                                  |
+| Scope                    | Sistema Participium                                                        |
+| Level                    | User goal                                                                  |
+| Intention in Context     | Approfondire una problematica specifica                                    |
+| Primary actor            | Utente o Personale Comunale                                                |
+| Stakeholders' interests  | Accesso a dettagli completi per intervento                                 |
+| Precondition             | Selezione di una segnalazione                                              |
+| Success guarantees       | Visualizzazione completa (titolo, descrizione, categoria, foto, stato)     |
+| Main success scenario    | 1. Caricamento pagina dettaglio<br>2. Visualizzazione foto (max 3) e testo<br>3. Verifica stato e aggiornamenti |
+
+### Use Case UC 7
+
+| Campo                     | Descrizione                                                                 |
+|--------------------------|-----------------------------------------------------------------------------|
+| ID                       | UC 7: Seguire una segnalazione                                             |
+| Scope                    | Sistema Participium                                                        |
+| Level                    | User goal                                                                  |
+| Intention in Context     | Ricevere aggiornamenti automatici                                          |
+| Primary actor            | Cittadino Autenticato                                                      |
+| Stakeholders' interests  | Aumentare fiducia tramite comunicazioni tempestive                         |
+| Precondition             | Login effettuato e pagina dettaglio aperta                                 |
+| Success guarantees       | Inserimento nella lista follower                                           |
+| Main success scenario    | 1. Click "Segui segnalazione"<br>2. Conferma attivazione<br>3. Invio notifiche future |
