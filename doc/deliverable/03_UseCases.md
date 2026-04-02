@@ -10,11 +10,11 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 
 Add one narrative for each use case shown in the diagram.
   
-| Use Case                | Ricevere notifiche di aggiornamento stato della segnalazione |
+| Use Case                | Notificare aggiornamento stato della segnalazione |
 |:------------------------|:----------------------------|
 | ID                      |             UC01            |
 | Scope                   |       Piattaforma di gestione delle segnalazioni                |
-| Level                   |           User Goal         |
+| Level                   |           Subfunction         |
 | Intention in Context    |  Informare l'utente segnalante e l'utente follower del cambio di stato della segnalazione     |
 | Primary actor           |       Utente segnalante, Utente follower                      |
 | Supporting actors       |        Servizio di notifiche (External System)                     |
