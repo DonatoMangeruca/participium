@@ -1,0 +1,29 @@
+### Use Case UC 3
+
+| Campo                     | Descrizione                                                                 |
+|--------------------------|-----------------------------------------------------------------------------|
+| ID                       | UC 3: Visualizzare segnalazioni su mappa                                   |
+| Scope                    | Sistema Participium                                                        |
+| Level                    | User goal                                                                  |
+| Intention in Context     | Esplorare visivamente le problematiche urbane geolocalizzate sul territorio|
+| Primary actor            | Utente (visitatore o registrato)                                           |
+| Stakeholders' interests  | I cittadini vogliono una panoramica immediata dei problemi segnalati        |
+| Precondition             | -                                                                           |
+| Success guarantees       | L'utente visualizza i pin delle segnalazioni sulla mappa di Torino          |
+| Main success scenario    | 1. Accesso alla sezione "Mappa"<br>2. Caricamento dati OpenStreetMap<br>3. Navigazione ed esplorazione |
+| Extensions               | 3a. Selezione pin → accesso ai dettagli (UC 7)                              |
+
+### Use Case UC 4
+
+| Campo                     | Descrizione                                                                 |
+|--------------------------|-----------------------------------------------------------------------------|
+| ID                       | UC 4: Consultare segnalazioni in formato tabellare                         |
+| Scope                    | Sistema Participium                                                        |
+| Level                    | User goal                                                                  |
+| Intention in Context     | Consultare l'elenco in modo strutturato e analitico                        |
+| Primary actor            | Utente (visitatore o registrato)                                           |
+| Stakeholders' interests  | Trasparenza pubblica sulle segnalazioni e stato di gestione                |
+| Precondition             | -                                                                           |
+| Success guarantees       | Lista ordinabile e filtrabile visualizzata                                 |
+| Main success scenario    | 1. Selezione vista "Tabella"<br>2. Visualizzazione elenco<br>3. Applicazione filtri/ordinamenti<br>4. Aggiornamento dinamico |
+
