@@ -2,7 +2,7 @@
 
 ---
 
-## UC 3: Visualizzare segnalazioni su mappa
+## UC 11: Visualizzare segnalazioni su mappa
 
 | Campo                     | Descrizione                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
@@ -21,7 +21,7 @@
 
 ---
 
-## UC 4: Consultare segnalazioni in formato tabellare
+## UC 12: Consultare segnalazioni in formato tabellare
 
 | Campo                     | Descrizione                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
@@ -38,7 +38,7 @@
 
 ---
 
-## UC 5: Esportare segnalazioni in CSV
+## UC 13: Esportare segnalazioni in CSV
 
 | Campo                     | Descrizione                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
@@ -55,7 +55,7 @@
 
 ---
 
-## UC 6: Visualizzare dettaglio segnalazione
+## UC 14: Visualizzare dettaglio segnalazione
 
 | Campo                     | Descrizione                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
@@ -72,7 +72,7 @@
 
 ---
 
-## UC 7: Seguire una segnalazione
+## UC 15: Seguire una segnalazione
 
 | Campo                     | Descrizione                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
