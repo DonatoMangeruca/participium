@@ -89,21 +89,21 @@
 
 # Cross-reference tra requisiti funzionali e casi d'uso
 
-| ID      | Descrizione                                                                 |
-|---------|------------------------------------------------------------------------------|
-| FR-03   | Accesso pubblico per la consultazione (Mappa, Tabella e Dettaglio)          |
-| FR-10.1 | Visualizzazione degli stati previsti nella pagina di dettaglio              |
-| FR-11   | Classificazione e visualizzazione per categoria nelle varie viste           |
-| FR-12   | Visualizzazione geolocalizzata su mappa                                     |
-| FR-13   | Selezione del marker su mappa per accedere al dettaglio                     |
-| FR-14   | Contenuto informativo completo della pagina di dettaglio                    |
-| FR-15   | Fornitura della vista tabellare                                             |
-| FR-16   | Filtro per categoria in tabella                                             |
-| FR-17   | Filtro per intervallo temporale in tabella                                  |
-| FR-18   | Filtro per stato in tabella                                                 |
-| FR-19   | Ordinamento dinamico dei campi in tabella                                   |
-| FR-20   | Ricerca testuale all'interno della lista/tabella                            |
-| FR-21   | Funzionalità di esportazione dei dati in formato CSV                        |
-| FR-22   | Meccanismo di "follow" per seguire l'evoluzione                             |
-| FR-22.1 | Possibilità di seguire segnalazioni di terzi                                |
-| FR-23   | Collegamento logico per l'invio futuro di notifiche ai follower             |
+| ID FR   | ID UC            |
+|---------|------------------|
+| FR-03   | UC 3, UC 4, UC 6 |
+| FR-10.1 | UC 6             |
+| FR-11   | UC 3, UC 4, UC 6 |
+| FR-12   | UC 3             |
+| FR-13   | UC 3, UC 6       |
+| FR-14   | UC 6             |
+| FR-15   | UC 4             |
+| FR-16   | UC 4             |
+| FR-17   | UC 4             |
+| FR-18   | UC 4             |
+| FR-19   | UC 4             |
+| FR-20   | UC 4             |
+| FR-21   | UC 5             |
+| FR-22   | UC 7             |
+| FR-22.1 | UC 7             |
+| FR-23   | UC 7             |
