@@ -8,9 +8,9 @@ Attach your use case diagram as an image under `../data/img/` and link it here:
 
 Add one narrative for each use case shown in the diagram.
   
-| Use Case                | 5.1                                                                                                                                                                                       |
+| Use Case                | Visualizzare statistiche pubbliche                                                                                                                                                                                     |
 |:------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ID                      | UC 5.1: visualizzare statistiche pubbliche                                                                                                                                                |
+| ID                      | UC-21                                                                                                                                              |
 | Scope                   | Sistema Participium                                                                                                                                                                       |
 | Level                   | User goal                                                                                                                                                                                 |
 | Intention in Context    | Visualizzare le statistiche pubbliche                                                                                                                                                     |
@@ -24,9 +24,9 @@ Add one narrative for each use case shown in the diagram.
 | Main success scenario   | 1. L'utente clicca su "visualizza statistiche" <br/> 2. Il sistema mostra le statistiche pubbliche <br/> 3. L’utente può selezionare l’aggregazione temporale                             |
 | Extensions              | 2a. Errore nel caricamento delle statistiche<br/>2a.1 Il sistema mostra un messaggio di errore                                                                                            |
 
-| Use Case                | 5.2                                                                                                                                                              |
+| Use Case                | Visualizzare statistiche private                                                                                                                                                              |
 |:------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ID                      | UC 5.2: visualizzare statistiche private                                                                                                                         |
+| ID                      | UC-22                                                                                                                         |
 | Scope                   | Sistema Participium                                                                                                                                              |
 | Level                   | User goal                                                                                                                                                        |
 | Intention in Context    | Visualizzare le statistiche private                                                                                                                              |
@@ -42,7 +42,7 @@ Add one narrative for each use case shown in the diagram.
 
 # 3) Traceability Table
 
-| UC ID  | REQ ID |
-|:-------|:-------|
-| UC-5.1 | FR-25  |
-| UC-5.2 | FR-26  |
+| UC ID | REQ ID |
+|:------|:-------|
+| UC-21 | FR-25  |
+| UC-22 | FR-26  |
