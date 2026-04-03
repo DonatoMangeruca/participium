@@ -1,8 +1,6 @@
 # 1) Use Case Diagram
 
-Attach your use case diagram as an image under `../data/img/` and link it here:
-
-![](../../data/img/uc.png)
+![Use case diagram](../../data/img/uc.png)
 
 # 2) Use Case Narratives
 
