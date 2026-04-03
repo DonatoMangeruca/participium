@@ -12,7 +12,7 @@ Add one narrative for each use case shown in the diagram.
   
 | Use Case                | Notificare aggiornamento stato della segnalazione |
 |:------------------------|:----------------------------|
-| ID                      |             UC01            |
+| ID                      |             UC-16            |
 | Scope                   |       Piattaforma Web                |
 | Level                   |           Subfunction         |
 | Intention in Context    |  Informare l'utente segnalante e l'utente follower del cambio di stato della segnalazione     |
@@ -30,7 +30,7 @@ Add one narrative for each use case shown in the diagram.
 
 | Use Case                | Notificare via email |
 |:------------------------|:----------------------------|
-| ID                      |             UC02            |
+| ID                      |             UC-17            |
 | Scope                   |       Piattaforma Web                |
 | Level                   |           Subfunction         |
 | Intention in Context    |  Informare l'utente segnalante e l'utente follower del cambio di stato della segnalazione via email, se abilitata nel profilo utente     |
@@ -47,7 +47,7 @@ Add one narrative for each use case shown in the diagram.
 
 | Use Case                | Inviare un messaggio ad un operatore comunale |
 |:------------------------|:----------------------------|
-| ID                      |             UC03            |
+| ID                      |             UC-18            |
 | Scope                   |       Piattaforma Web               |
 | Level                   |           User Goal         |
 | Intention in Context    |  Permettere ai cittadini di comunicare con gli Uffici Comunali |
@@ -65,7 +65,7 @@ Add one narrative for each use case shown in the diagram.
 
 | Use Case                | Fornire aggiornamenti |
 |:------------------------|:----------------------------|
-| ID                      |             UC04            |
+| ID                      |             UC-19            |
 | Scope                   |       Piattaforma Web                |
 | Level                   |           User Goal         |
 | Intention in Context    |  Permettere agli operatori comunali di fornire aggiornamenti ai cittadini in merito all'evoluzione delle segnalazioni |
@@ -77,14 +77,14 @@ Add one narrative for each use case shown in the diagram.
 | Success guarantees      | Il messaggio viene correttamente inviato al destinatario |
 | Trigger                 |   Gli operatore comunali rilevano un aggiornamento sullo stato della segnalazione e l'operatore comunale decide di inserire un aggiornamento  |
 | Main success scenario   | 1. Gli operatori comunali selezionano una segnalazione <br> 2. Gli operatori comunali inseriscono un aggiornamento <br> 3. Gli operatori comunali inviano l'aggiornamento <br> 4. Il sistema memorizza l'aggiornamento <br> 5. Il sistema rende l'aggiornamento disponibile ai cittadini associati alla segnalazione <br>  Il caso d'uso termina con successo.|
-| Extensions              |    5a. L'aggiornamento non arriva al destinatario <br> Il caso d'uso termina con fallimento |
+| Extensions              |    5a. L'aggiornamento non arriva al destinatario <br> Il caso d'uso termina con fallimento. |
 
 
 
 
 | Use Case                | Richiedere chiarimenti |
 |:------------------------|:----------------------------|
-| ID                      |             UC05            |
+| ID                      |             UC-20            |
 | Scope                   |       Piattaforma Web                |
 | Level                   |           User Goal         |
 | Intention in Context    |  Permettere agli operatori comunali di richiedere chiarimenti ai cittadini in merito ad una segnalazione |
@@ -96,7 +96,7 @@ Add one narrative for each use case shown in the diagram.
 | Success guarantees      | La richiesta di chiarimento viene correttamente inviata al destinatario |
 | Trigger                 |   Gli operatori comunali necessitano di ulteriori informazioni in merito ad una segnalazione |
 | Main success scenario   | 1. Gli operatori comunali selezionano una segnalazione <br> 2. Gli operatori comunali accedono alla sezione di messaggistica <br> 3. Gli operatori comunali inviano la richiesta di chiarimento <br> 4. Il sistema memorizza la richiesta <br> 5. Il sistema rende la richiesta disponibile ai cittadini associati alla segnalazione <br>  Il caso d'uso termina con successo.|
-| Extensions              |    5a. La richiesta non arriva al destinatario <br> Il caso d'uso termina con fallimento |
+| Extensions              |    5a. La richiesta non arriva al destinatario <br> Il caso d'uso termina con fallimento. |
 
 
 
@@ -104,8 +104,8 @@ Add one narrative for each use case shown in the diagram.
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-01 |FR-08, FR-10, FR-10.2, FR-22, FR-22.1, FR-23 |
-| UC-02 | FR-06 |
-| UC-03 | FR-24, FR-24.3 |
-| UC-04 | FR-24.2 |
-| UC-05 | FR-24.1 |
+| UC-16 |FR-08, FR-10, FR-10.2, FR-22, FR-22.1, FR-23 |
+| UC-17 | FR-06 |
+| UC-18 | FR-24, FR-24.3 |
+| UC-19 | FR-24.2 |
+| UC-20 | FR-24.1 |
