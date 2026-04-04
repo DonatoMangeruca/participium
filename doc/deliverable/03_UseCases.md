@@ -167,87 +167,81 @@ Add one narrative for each use case shown in the diagram.
 | Main success scenario   | 1. L'operatore comunale seleziona la segnalazione da gestire da una lista di segnalazioni aperte <br/>2. Il sistema apre la segnalazione <br/>3. L'operatore sceglie lo stato Resolved da assegnare alla segnalazione scegliendo da un elenco predefinito <br/>4. L'operatore può opzionalmente inserire delle note aggiuntive per il cittadino, che gli verranno inviate <br/>5. L'operatore comunale conferma la chiusura della segnalazione <br/>6. Il sistema aggiorna lo stato nel Database in Resolved <br/>7. Il sistema rimuove la segnalazione dalla mappa, lasciandola comunque consultabile nel database o tramite ricerca con filtri |
 | Extensions              | 7a. Un utente può consultare uno storico delle segnalazioni risolte, nella visualizzazione tabellare, selezionando i filtri opportuni |
 
-## UC 11: Visualizzare segnalazioni su mappa
 
-| Campo                     | Descrizione                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-| ID                       | UC 3: Visualizzare segnalazioni su mappa                                   |
-| Scope                    | Sistema Participium                                                        |
-| Level                    | User goal                                                                  |
-| Intention in Context     | Esplorare visivamente le problematiche urbane geolocalizzate sul territorio|
-| Primary actor            | Utente (visitatore o registrato)                                           |
-| Stakeholders' interests  | I cittadini vogliono una panoramica immediata dei problemi segnalati        |
-| Precondition             | -                                                                           |
-| Minimum guarantees     | La consultazione non altera i dati delle segnalazioni; l'integrità del database è preservata anche in caso di mancato caricamento della cartografia |
-| Success guarantees       | L'utente visualizza i pin delle segnalazioni sulla mappa di Torino          |
-| Main success scenario    | 1. Accesso alla sezione "Mappa"<br>2. Caricamento dati OpenStreetMap<br>3. Navigazione ed esplorazione |
-| Extensions               | 3a. Selezione pin → accesso ai dettagli (UC 7)                              |
+| Use Case                | Visualizzare segnalazioni su mappa                                                                                                                        |
+|:------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ID                       | UC-11                                                                                                                |
+| Scope                    | Sistema Participium                                                                                                                                       |
+| Level                    | User goal                                                                                                                                                 |
+| Intention in Context     | Esplorare visivamente le problematiche urbane geolocalizzate sul territorio                                                                               |
+| Primary actor            | Utente (visitatore o registrato)                                                                                                                          |
+| Supporting actors 	| 	OpenStreetMap								                                                                                                                                    |
+| Stakeholders' interests  | I cittadini vogliono una panoramica immediata dei problemi segnalati                                                                                      |
+| Precondition             | -                                                                                                                                                         |
+| Minimum guarantees     | La consultazione non altera i dati delle segnalazioni; l'integrità del database è preservata anche in caso di mancato caricamento della cartografia       |
+| Success guarantees       | L'utente visualizza i pin delle segnalazioni sulla mappa di Torino                                                                                        |
+| Main success scenario    | 1. L'utente accede alla sezione "Mappa"<br>2. Il sistema comunica con OpenStreetMap e mostra la mappa con i pin<br>3. L'utente naviga ed esplora la mappa |
+| Extensions               | 3a. L'utente può selezionare un pin → accesso ai dettagli (UC 7)                                                                                          |
 
-## UC 12: Consultare segnalazioni in formato tabellare
 
-| Campo                     | Descrizione                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-| ID                       | UC 4: Consultare segnalazioni in formato tabellare                         |
-| Scope                    | Sistema Participium                                                        |
-| Level                    | User goal                                                                  |
-| Intention in Context     | Consultare l'elenco in modo strutturato e analitico                        |
-| Primary actor            | Utente (visitatore o registrato)                                           |
-| Stakeholders' interests  | Trasparenza pubblica sulle segnalazioni e stato di gestione                |
-| Precondition             | -                                                                           |
-| Minimum guarantees     | L'operazione di lettura non modifica lo stato o i contenuti delle segnalazioni esistenti |
-| Success guarantees       | Lista ordinabile e filtrabile visualizzata                                 |
-| Main success scenario    | 1. Selezione vista "Tabella"<br>2. Visualizzazione elenco<br>3. Applicazione filtri/ordinamenti<br>4. Aggiornamento dinamico |
+| Use Case                | Consultare segnalazioni in formato tabellare                                                                                                                          |
+|:------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ID                       | UC-12                                                                                                                                                                 |
+| Scope                    | Sistema Participium                                                                                                                                                   |
+| Level                    | User goal                                                                                                                                                             |
+| Intention in Context     | Consultare l'elenco in modo strutturato e analitico                                                                                                                   |
+| Primary actor            | Utente (visitatore o registrato)                                                                                                                                      |
+| Supporting actors 	| 	-								                                                                                                                                                            |
+| Stakeholders' interests  | Trasparenza pubblica sulle segnalazioni e stato di gestione                                                                                                           |
+| Precondition             | -                                                                                                                                                                     |
+| Minimum guarantees     | L'operazione di lettura non modifica lo stato o i contenuti delle segnalazioni esistenti                                                                              |
+| Success guarantees       | Lista ordinabile e filtrabile visualizzata                                                                                                                            |
+| Main success scenario    | 1. L'utente seleziona la vista "Tabella"<br>2. Il sistema mostra l'elenco<br>3. L'utente può applicare filtri/ordinamenti<br>4. La tabella si aggiorna dinamicamente. |
 
----
 
-## UC 13: Esportare segnalazioni in CSV
-
-| Campo                     | Descrizione                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-| ID                       | UC 5: Esportare segnalazioni in CSV                                        |
-| Scope                    | Sistema Participium                                                        |
-| Level                    | User goal                                                                  |
-| Intention in Context     | Scaricare dati per analisi offline                                         |
-| Primary actor            | Utente (visitatore o registrato)                                           |
-| Stakeholders' interests  | Monitoraggio civico e analisi indipendente                                 |
-| Precondition             | Visualizzazione tabellare attiva                                           |
+| Use Case                | Esportare segnalazioni in CSV                                                                                 |
+|:------------------------|:--------------------------------------------------------------------------------------------------------------|
+| ID                       | UC-13                                                                                                         |
+| Scope                    | Sistema Participium                                                                                           |
+| Level                    | User goal                                                                                                     |
+| Intention in Context     | Scaricare dati per analisi offline                                                                            |
+| Primary actor            | Utente (visitatore o registrato)                                                                              |
+| Supporting actors 	| 	-								                                                                                                    |
+| Stakeholders' interests  | Monitoraggio civico e analisi indipendente                                                                    |
+| Precondition             | Visualizzazione tabellare attiva                                                                              |
 | Minimum guarantees     | In caso di errore di generazione, non viene scaricato alcun file parziale e la sessione utente rimane stabile |
-| Success guarantees       | Download file .csv con dati filtrati                                       |
-| Main success scenario    | 1. Click "Esporta"<br>2. Elaborazione dati<br>3. Download file CSV          |
+| Success guarantees       | Download file .csv con dati filtrati                                                                          |
+| Main success scenario    | 1. Click "Esporta"<br>2. Elaborazione dati<br>3. Download file CSV                                            |
 
----
 
-## UC 14: Visualizzare dettaglio segnalazione
+| Use Case                | Visualizzare dettaglio segnalazione                                                                          |
+|:------------------------|:-------------------------------------------------------------------------------------------------------------|
+| ID                      | UC-14                                                                                                        |
+| Scope                   | Sistema Participium                                                                                          |
+| Level                   | User goal                                                                                                    |
+| Intention in Context    | Approfondire una problematica specifica                                                                      |
+| Primary actor           | Utente (visitatore o registrato)                                                                             |
+| Supporting actors 	     | 	-								                                                                                                   |
+| Stakeholders' interests | Accesso a dettagli completi per intervento                                                                   |
+| Precondition            | Selezione di una segnalazione                                                                                |
+| Minimum guarantees      | La visualizzazione non permette la modifica non autorizzata dei metadati o degli allegati della segnalazione |
+| Success guarantees      | Visualizzazione completa (titolo, descrizione, categoria, foto, stato)                                       |
+| Main success scenario   | 1. L'utente clicca su "dettagli segnalazione" <br>2. Il sistema mostra foto e testo                          |
 
-| Campo                     | Descrizione                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-|| ID                       | UC 6: Visualizzare dettaglio segnalazione                                  |
-| Scope                    | Sistema Participium                                                        |
-| Level                    | User goal                                                                  |
-| Intention in Context     | Approfondire una problematica specifica                                    |
-| Primary actor            | Utente o Personale Comunale                                                |
-| Stakeholders' interests  | Accesso a dettagli completi per intervento                                 |
-| Precondition             | Selezione di una segnalazione                                              |
-| Minimum guarantees     | La visualizzazione non permette la modifica non autorizzata dei metadati o degli allegati della segnalazione |
-| Success guarantees       | Visualizzazione completa (titolo, descrizione, categoria, foto, stato)     |
-| Main success scenario    | 1. Caricamento pagina dettaglio<br>2. Visualizzazione foto (max 3) e testo<br>3. Verifica stato e aggiornamenti |
 
----
+| Use Case                 | Seguire una segnalazione                                                                                                                 |
+|:-------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------|
+|  ID                      | UC-15                                                                                                                                              |
+| Scope                    | Sistema Participium                                                                                                                                |
+| Level                    | User goal                                                                                                                                          |
+| Intention in Context     | Ricevere aggiornamenti automatici                                                                                                                  |
+| Primary actor            | Utente registrato                                                                                                                                  |
+| Stakeholders' interests  | Aumentare fiducia tramite comunicazioni tempestive                                                                                                 |
+| Precondition             | Login effettuato e pagina dettaglio aperta                                                                                                         |
+| Minimum guarantees       | Il sistema impedisce la creazione di relazioni di "follow" duplicate per lo stesso binomio utente-segnalazione                                     |
+| Success guarantees       | Inserimento nella lista follower                                                                                                                   |
+| Main success scenario    | 1. L'utente clicca su "Segui segnalazione"<br>2. Il sistema chiede conferma <br>3. L'utente accetta e riceverà future notifiche sulla segnalazione |
 
-## UC 15: Seguire una segnalazione
-
-| Campo                     | Descrizione                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-|| ID                       | UC 7: Seguire una segnalazione                                             |
-| Scope                    | Sistema Participium                                                        |
-| Level                    | User goal                                                                  |
-| Intention in Context     | Ricevere aggiornamenti automatici                                          |
-| Primary actor            | Cittadino Autenticato                                                      |
-| Stakeholders' interests  | Aumentare fiducia tramite comunicazioni tempestive                         |
-| Precondition             | Login effettuato e pagina dettaglio aperta                                 |
-| Minimum guarantees     | Il sistema impedisce la creazione di relazioni di "follow" duplicate per lo stesso binomio utente-segnalazione |
-| Success guarantees       | Inserimento nella lista follower                                           |
-| Main success scenario    | 1. Click "Segui segnalazione"<br>2. Conferma attivazione<br>3. Invio notifiche future |
 
 | Use Case                | Notificare aggiornamento stato della segnalazione |
 |:------------------------|:----------------------------|
@@ -363,39 +357,27 @@ Add one narrative for each use case shown in the diagram.
 
 # 3) Traceability Table
 
-| UC ID | REQ ID |
-| :---- | :----- |
+| UC ID | REQ ID                                                                |
+|:------|:----------------------------------------------------------------------|
 | UC-01 | FR-03 |
 | UC-02 | FR-01, FR-01.1 |
 | UC-03 | FR-01.2 |
 | UC-04 | FR-02 |
 | UC-05 | FR-05, FR-06 |
 | UC-06 | FR-04 |
-| UC-07 | FR-07.1, FR-07.2, FR-07.3, FR-07.4, FR-08, FR-09.1, FR-10.1, FR-11.1,  |
-| UC-08 | FR-08, FR-10.1, FR-10.2, FR-10.3 |
-| UC-09 | FR-08, FR-10.1, FR-10.2, FR-10.3 |
-| UC-10 | FR-08, FR-10.1, FR-10.2, FR-10.3 |
-| UC-16 |FR-08, FR-10, FR-10.2, FR-22, FR-22.1, FR-23 |
-| UC-17 | FR-06 |
-| UC-18 | FR-24, FR-24.3 |
-| UC-19 | FR-24.2 |
-| UC-20 | FR-24.1 |
-| UC-21 | FR-25  |
-| UC-22 | FR-26  |
-
-| FR-03   | UC 3, UC 4, UC 6 |
-| FR-10.1 | UC 6             |
-| FR-11   | UC 3, UC 4, UC 6 |
-| FR-12   | UC 3             |
-| FR-13   | UC 3, UC 6       |
-| FR-14   | UC 6             |
-| FR-15   | UC 4             |
-| FR-16   | UC 4             |
-| FR-17   | UC 4             |
-| FR-18   | UC 4             |
-| FR-19   | UC 4             |
-| FR-20   | UC 4             |
-| FR-21   | UC 5             |
-| FR-22   | UC 7             |
-| FR-22.1 | UC 7             |
-| FR-23   | UC 7             |
+| UC-07 | FR-07.1, FR-07.2, FR-07.3, FR-07.4, FR-08, FR-09.1, FR-10.1, FR-11.1, |
+| UC-08 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
+| UC-09 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
+| UC-10 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
+| UC-11 | FR-03, FR-11, FR-12, FR-13                                            |
+| UC-12 | FR-03, FR-11, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20                     |
+| UC-13 | FR-21                                                                   |
+| UC-14 | FR-03, FR-10.1, FR-11, FR-13, FR-14                                   |
+|UC-15| FR-22, FR-22.1, FR-23 |
+| UC-16 | FR-08, FR-10, FR-10.2, FR-22, FR-22.1, FR-23                          |
+| UC-17 | FR-06                                                                 |
+| UC-18 | FR-24, FR-24.3                                                        |
+| UC-19 | FR-24.2                                                               |
+| UC-20 | FR-24.1                                                               |
+| UC-21 | FR-25                                                                 |
+| UC-22 | FR-26                                                                 |r
