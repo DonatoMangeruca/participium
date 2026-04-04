@@ -63,7 +63,7 @@ PER-7 | Stefano | Amministratore | Ingegnere informatico assegnato all'amministr
 | US-14 | PER-6 | Da operatore voglio filtrare le segnalazioni secondo un certo numero di criteri per ottimizzarne la gestione
 | US-15 | PER-7 | Da amministratore voglio configurare il sistema per garantirne il corretto funzionamento
 | US-16 | PER-7 | Da amministratore voglio visualizzare le statistiche delle segnalazioni per analizzare i dati relativi ad esse
-
+| US-17 | PER-3 | Da utente voglio visualizzare le statistiche pubbliche della piattaforma per verificare l'efficacia della piattaforma e degli operatori
 ---
 
 # 6) Functional Requirements (FR)
