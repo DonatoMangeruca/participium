@@ -97,9 +97,42 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Minimum guarantees | In caso di fallito recupero della password l'account utente rimane inalterato |
 | Main success scenario | 1. L'utente accede, in fase di login, al processo di recupero della password<br>2. La piattaforma chiede all'utente di inserire l'email collegata all'account<br>3. Il sistema di gestione delle email invia all'utente un link di ripristino della password<br>4. L'utente accede al link di ripristino<br>5. La piattaforma chiede all'utente di inserire la nuova password<br>6. L'utente inserisce la nuova password<br>7. Il sistema di autenticazione aggiorna la password e reindirizza l'utente alla pagina di login
 | Extensions | 2a. L'email inserita non è legata a nessun account registrato<br>2a.1 La piattaforma non invia l'email di recupero, mostra l'errore all'utente e lo use case riprende dal punto 2<br>4a. L'utente accede al link di ripristino, ma questo è scaduto<br>4a.1 La piattaforma mostra l'errore all'utente e lo use case fallisce<br>6a. La password inserita non è valida<br>6a.1 La piattaforma mostra l'errore all'utente e lo use case riprende dal punto 5 |
+  
+| Use Case                | Visualizzare statistiche pubbliche                                                                                                                                                                                     |
+|:------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ID                      | UC-21                                                                                                                                              |
+| Scope                   | Sistema Participium                                                                                                                                                                       |
+| Level                   | User goal                                                                                                                                                                                 |
+| Intention in Context    | Visualizzare le statistiche pubbliche                                                                                                                                                     |
+| Primary actor           | Utente (registrato e non registrato)                                                                                                                                                      |
+| Supporting actors       | -                                                                                                                                                                                         |
+| Stakeholders' interests | Gli utenti vogliono trasparenza sulle segnalazioni e sul loro andamento nel tempo<br/> Gli uffici comunali vogliono comunicare l’attività e l’efficacia della gestione delle segnalazioni |
+| Precondition            | -                                                                                                                                                                                         |
+| Minimum guarantees      | -                                                                                                                                                                                         |
+| Success guarantees      | L'utente visualizza tutte le statistiche pubbliche                                                                                                                                        |
+| Trigger                 | -                                                                                                                                                                                         |
+| Main success scenario   | 1. L'utente clicca su "visualizza statistiche" <br/> 2. Il sistema mostra le statistiche pubbliche <br/> 3. L’utente può selezionare l’aggregazione temporale                             |
+| Extensions              | 2a. Errore nel caricamento delle statistiche<br/>2a.1 Il sistema mostra un messaggio di errore                                                                                            |
+
+| Use Case                | Visualizzare statistiche private                                                                                                                                                              |
+|:------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ID                      | UC-22                                                                                                                         |
+| Scope                   | Sistema Participium                                                                                                                                              |
+| Level                   | User goal                                                                                                                                                        |
+| Intention in Context    | Visualizzare le statistiche private                                                                                                                              |
+| Primary actor           | Amministratore                                                                                                                                                   |
+| Supporting actors       | -                                                                                                                                                                |
+| Stakeholders' interests | Gli amministratori vogliono monitorare lo stato e l’andamento delle segnalazioni<br/>Gli uffici comunali vogliono supportare decisioni operative basate sui dati |
+| Precondition            | L'utente è un amministratore ed ha effettuato l'accesso al pannello di amministrazione                                                                           |
+| Minimum guarantees      | -                                                                                                                                                                |
+| Success guarantees      | L'amministratore visualizza tutte le statistiche private                                                                                                         |
+| Trigger                 | -                                                                                                                                                                |
+| Main success scenario   | 1. l'utente clicca su "visualizza statistiche" <br/> 2. il sistema mostra le statistiche private                                                                 |
+| Extensions              | 2a. Errore nel caricamento delle statistiche<br/>2a.1 Il sistema mostra un messaggio di errore                                                                   |
 
 # 3) Traceability Table
 
 | UC ID | REQ ID |
 | :---- | :----- |
-| UC-XX | FR-XX  |
+| UC-21 | FR-25  |
+| UC-22 | FR-26  |
