@@ -45,11 +45,11 @@ PER-7 | Stefano | Amministratore | Ingegnere informatico assegnato all'amministr
 | US-01 | PER-1 | Da utente voglio creare una segnalazione anonima per notificare un malfunzionamento senza fornire dati personali
 | US-02 | PER-1 | Da utente voglio ricevere notifiche brevi sullo stato della mia segnalazione per verificarne la gestione senza interagire direttamente con un operatore
 | US-03 | PER-2 | Da utente voglio effettuare una segnalazione includendo foto e descrizioni per garantire che questa venga presa in carico dagli operatori comunali
-| US-04 | PER-2 | Da utente voglio ricevere assistenza dagli operatori comunali per fornire maggiori dettagli sulla segnalazione e per verificarne lo stato
+| US-04 | PER-2 | Da utente voglio scambiare messaggi agli operatori comunali per ottenere maggiori dettagli sulle segnalazioni
 | US-05 | PER-2 | Da utente voglio ricevere notifiche sullo stato delle mie segnalazioni per assicurarmi che stiano venendo gestite correttamente dal comune
 | US-06 | PER-2 | Da utente voglio seguire le segnalazioni relative al mio quartiere per rimanere aggiornato sul loro stato
 | US-07 | PER-3 | Da utente voglio esportare una o più segnalazioni in formati leggibili per condividerle su piattaforme social esterne
-| US-08 | PER-3 | Da utente voglio poter contattare gli operatori comunali per fornire maggiori dettagli sulla segnalazione o per verificarne con precisione lo stato
+| US-08 | PER-3 | Da utente voglio creare un account sulla piattaforma per poterla utilizzare su più dispositivi mantenendo le mie preferenze
 | US-09 | PER-4 | Da visitatore voglio filtrare le segnalazioni in base alla categoria di servizi che riguardano per poter verificare lo stato dei servizi pubblici cittadini
 | US-10 | PER-5 | Da operatore voglio che le segnalazioni mi vengano assegnate automaticamente per poter interagire con gli utenti in maniera intituitiva e rapida
 | US-11 | PER-5 | Da operatore voglio poter comunicare con gli utenti per avere un contatto diretto con i cittadini per la risoluzione della segnalazione
