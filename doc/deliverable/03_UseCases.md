@@ -2,11 +2,103 @@
 
 Attach your use case diagram as an image under `../data/img/` and link it here:
 
-![](../../data/img/uc.png)
+- `![](../data/img/use-case-diagram.png)`
+
+Also, make sure to include the JSON source file downloaded from the UML Modeler used to draw the diagram in the `../data/` folder.
 
 # 2) Use Case Narratives
 
 Add one narrative for each use case shown in the diagram.
+
+| Use Case                | Accesso da visitatore |
+|:------------------------|:----------------------------|
+| ID | UC-01 |
+| Scope | Piattaforma Web |
+| Level | User goal |
+| Intention in Context | Accedere alla piattaforma web come visitatore, evitando la creazione di un account |
+| Primary Actor | Utente |
+| Supporting actors | // |
+| Stakeholders' interests | Visitatore: utilizzare la piattaforma senza fornire dati personali richiesti durante la creazione di un account |
+| Precondition | L'utente non ha effettuato il login |
+| Minimum guarantees | In caso di malfunzionamento della piattaforma o del sistema di autenticazione, il visitatore viene reindirizzato alla landing page della piattaforma e non è in grado di proseguire oltre |
+| Success guarantees | Il visitatore viene identificato come utente anonimo ed accede alla piattaforma, potendo visualizzare le informazioni che riguardano questo ruolo |
+| Main success scenario | 1. Il visitatore accede alla piattaforma<br>3. Il sistema mostra al visitatore una landing page<br>4. Il visitatore sceglie di non effettuare il login<br>5. Il sistema identifica l'utente come visitatore e lo reindirizza alla homepage della piattaforma
+| Extensions | 1a. Il visitatore chiude la pagina ed il tentativo di accesso alla piattaforma fallisce
+
+| Use Case                | Registrazione |
+|:------------------------|:----------------------------|
+| ID | UC-02 |
+| Scope | Piattaforma Web |
+| Level | User goal |
+| Intention in Context | Creare un account sulla piattaforma |
+| Primary Actor | Utente |
+| Supporting actors | // |
+| Stakeholders' interests | Comune: permettere ai cittadini di registrarsi alla piattaforma per garantire migliore tracciabilità delle segnalazioni<br>Utente: creare un account per poter registrare segnalazioni e ricevere notifiche su segnalazioni seguite |
+| Precondition | L'utente che accede alla piattaforma non ha già effettuato il login |
+| Minimum guarantees | L'utente non riesce a creare l'account e viene reindirizzato alla landing page della piattaforma |
+| Success guarantees | L'utente crea un account ed effettua il login alla piattaforma |
+| Main success scenario | 1. L'utente sceglie di registrarsi<br>2. La piattaforma mostra un form di registrazione in cui viene richiesto all'utente di inserire email, username, nome, cognome e password<br>3. Il sistema di autenticazione convalida i dati inseriti e crea un account non verificato<br>4. L'utente riceve un link di verifica alla email utilizzata per effettuare la registrazione (UC-03).
+| Extensions | 3a. L'email inserita non è valida. La piattaforma mostra l'errore all'utente ed il caso d'uso riprende dal punto 3<br>3b L'email inserita è già associata ad un account. La piattaforma mostra l'errore all'utente e richiede di effettuare il login<br>3b.1 L'utente sceglie di navigare alla pagina di login (UC-04), il tentativo di registrazione termina<br>3c. La password inserita non è valida<br>3c.1 La piattaforma mostra l'errore all'utente ed il caso d'uso riprende dal punto 3 |
+
+| Use Case | Verifica dell'account |
+|:------------------------|:----------------------------|
+| ID | UC-03 |
+| Scope | Piattaforma web |
+| Level | Subfunction |
+| Intention in context | Verificare il proprio account attraverso un link di verifica inviato all'email con cui è stata effettuata la registrazione |
+| Primary Actor | Utente |
+| Supporting actors | Servizio di gestione delle email |
+| Stakeholders' interests | Comune: garantire che gli account creati dalla piattaforma siano validi ed associati ad un indirizzo email esistente |
+| Precondition | L'utente ha registrato un account (UC-02) |
+| Trigger | L'utente effettua la registrazione o il login e l'account non è stato verificato |
+| Minimum guarantees | // |
+| Success guarantees | L'utente verifica il proprio account |
+| Main success scenario | 1. Il sistema di gestione delle email invia il link di verifica dell'account alla email fornita dall'utente in fase di registrazione<br>2. L'utente naviga al link di verifica ricevuto<br>3. Il sistema di autenticazione verifica l'account<br>4. L'utente viene reindirizzato alla pagina di login (UC-04)
+| Extensions | 2a. Il link di verifica scade prima che l'utente lo utilizzi<br>2a.1 L'utente utilizza il link di verifica scaduto<br>2a.2 La piattaforma mostra l'errore all'utente e permette all'utente di generare un nuovo link di verifica<br>2a.3 L'utente richiede l'invio del nuovo link di verifica. Il caso d'uso riprende dal punto 1<br>2b L'utente non utilizza il link di verifica<br>2b.1 Il processo di verifica dell'account termina con un fallimento 
+
+| Use Case                | Login |
+|:------------------------|:----------------------------|
+| ID | UC-04 |
+| Scope | Piattaforma Web |
+| Level | User goal |
+| Intention in Context | Accedere alla piattaforma web tramite le proprie credenziali |
+| Primary Actor | Utente |
+| Supporting actors | // |
+| Stakeholders' interests | Comune: identificare gli utenti che utilizzano la piattaforma tramite le loro credenziali per fornire un comportamento personalizzato<br>Utente: accedere al proprio account per effettuare segnalazioni e per verificare lo stato delle segnalazioni seguite |
+| Precondition | L'utente che accede alla piattaforma non ha effettuato il login |
+| Minimum guarantees | Non è possibile effettuare il login alla piattaforma. L'utente viene reindirizzato alla landing page. |
+| Success guarantees | L'utente esegue il login ed è in grado di accedere alle proprie informazioni |
+| Main success scenario | 1. L'utente sceglie di effettuare il login<br>2. La piattaforma mostra all'utente un form in cui inserire email o username e password dell'account<br>3. L'utente inserisce le proprie credenziali ed accede alla piattaforma
+| Extensions | 3a. L'email o l'username inseriti non sono associati ad un account<br>3a.1 La piattaforma mostra l'errore all'utente e il caso d'uso riprende dal punto 3<br>3b. La password inserita non è corretta<br>3b.1 La piattaforma mostra l'errore all'utente ed il caso d'uso riprende dal punto 3<br>3c. Le credenziali inserite dall'utente sono corrette, ma l'account non è stato verificato<br>3c.1 La piattaforma invia all'utente un link di verifica dell'account tramite l'email inserita in fase di registrazione (UC-03)
+
+| Use Case                | Modifica delle preferenze |
+|:------------------------|:----------------------------|
+| ID | UC-05 |
+| Scope | Piattaforma Web |
+| Level | User goal |
+| Intention in context | Modificare le preferenze relative all'invio di notifiche alla propria email ed alla propria foto profilo |
+| Primary Actor | Utente |
+| Supporting Actors | // |
+| Stakeholders' interests | Comune: notificare gli utenti in maniera diretta sulle segnalazioni seguite<br>Utente: personalizzare la propria esperienza sulla piattaforma
+| Precondition | L'utente ha registrato un account ed ha effettuato il login con successo |
+| Minimum guarantees | // |
+| Success guarantees | L'utente modifica le proprie preferenze |
+| Main success scenario | 1. L'utente accede alla pagina di modifica delle preferenze<br>2. L'utente modifica le proprie preferenze attivando o disattivando la ricezione di notifiche email o inserendo o rimuovendo la propria immagine di profilo<br>3. La piattaforma convalida ed applica le preferenze selezionate |
+| Extensions | 2a. L'utente inserisce un'immagine non valida<br>2a.1 La piattaforma mostra l'errore all'utente ed il caso d'uso riprende dal punto 2. |
+
+| Use Case                | Recupero della password |
+|:------------------------|:----------------------------|
+| ID | UC-06 |
+| Scope | Piattaforma Web |
+| Level | User goal |
+| Intention in context | Recuperare la password del proprio account utente |
+| Primary Actor | Utente |
+| Supporting Actors | Servizio di gestione delle email |
+| Stakeholders' interests | Comune: evitare di gestire manualmente il recupero delle password per gli account utente<br>Utente: recuperare il proprio account velocemente
+| Precondition | L'utente ha registrato un account sulla piattaforma |
+| Minimum guarantees | In caso di fallito recupero della password l'account utente rimane inalterato |
+| Main success scenario | 1. L'utente accede, in fase di login, al processo di recupero della password<br>2. La piattaforma chiede all'utente di inserire l'email collegata all'account<br>3. Il sistema di gestione delle email invia all'utente un link di ripristino della password<br>4. L'utente accede al link di ripristino<br>5. La piattaforma chiede all'utente di inserire la nuova password<br>6. L'utente inserisce la nuova password<br>7. Il sistema di autenticazione aggiorna la password e reindirizza l'utente alla pagina di login
+| Extensions | 2a. L'email inserita non è legata a nessun account registrato<br>2a.1 La piattaforma non invia l'email di recupero, mostra l'errore all'utente e lo use case riprende dal punto 2<br>4a. L'utente accede al link di ripristino, ma questo è scaduto<br>4a.1 La piattaforma mostra l'errore all'utente e lo use case fallisce<br>6a. La password inserita non è valida<br>6a.1 La piattaforma mostra l'errore all'utente e lo use case riprende dal punto 5 |
 
 | Use Case                | Inserimento di una Nuova Segnalazione                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 |:------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -73,27 +165,11 @@ Add one narrative for each use case shown in the diagram.
 | Success guarantees      | La segnalazione viene portata in uno stato definitivo di Resolved e il marker geolocalizzato viene rimosso dalla vista della mappa pubblica e il cittadino registrato e i cittadini interessati ricevono la notifica di risoluzione della segnalazione.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Trigger                 | L'intervento fisico di manutenzione è avvenuto e l'operatore comunale vuole segnare la segnalazione come Resolved                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Main success scenario   | 1. L'operatore comunale seleziona la segnalazione da gestire da una lista di segnalazioni aperte <br/>2. Il sistema apre la segnalazione <br/>3. L'operatore sceglie lo stato Resolved da assegnare alla segnalazione scegliendo da un elenco predefinito <br/>4. L'operatore può opzionalmente inserire delle note aggiuntive per il cittadino, che gli verranno inviate <br/>5. L'operatore comunale conferma la chiusura della segnalazione <br/>6. Il sistema aggiorna lo stato nel Database in Resolved <br/>7. Il sistema rimuove la segnalazione dalla mappa, lasciandola comunque consultabile nel database o tramite ricerca con filtri |
-| Extensions              | 7a. Un utente può consultare uno storico delle segnalazioni risolte, nella visualizzazione tabellare, selezionando i filtri opportuni                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Extensions              | 7a. Un utente può consultare uno storico delle segnalazioni risolte, nella visualizzazione tabellare, selezionando i filtri opportuni |
 
-
-## Note Aggiuntive:
-### Use Case 07: Inserimento di una Nuova Segnalazione
-- Abbiamo innanzitutto scelto di poter inserire anonimanente una segnalazione per incentivare i cittadini a utilizzare attivamente la piattaforma, anche nei casi in cui non vogliano condividere i propri dati personali, anche per tutelarsi da possibili ritorsioni in caso di segnalazioni riguardanti atti vandalici o criminali come graffiti e discariche abusive.<br/>
-- Abbiamo inoltre imposto dei limiti nelle dimensioni delle immagini, seppur non specificato, per evitare eccessivi costi di storage, avendo scelto di adottare un servizio di cloud storage esterno per salvare le foto caricate dagli utenti. <br/>
-- Infine, abbiamo scelto di salvare temporanemente i dati della segnalazione in locale, in modo da non dover obbligare gli utenti a dover reinserire i dati in caso di interruzioni di connettività durante l'inserimento di segnalazioni, come spesso può capitare in gallerie e in metropolitana. <br/>
-### Use Case 08: Modifica dello Stato di una Segnalazione
-- Abbiamo scelto di bloccare le modifiche concorrenti dello stato di una segnalazione, garantendo così l'integrità dei dati in database, in caso più operatori comunali abbiano preso in carico una stessa segnalazione.
-### Use Case 09: Rifiuto di una Segnalazione
-- Abbiamo scelto di inserire una motivazione obbligatoria per il rifiuto di una segnalazione per motivi di trasparenza nei confronti dei cittadini, che hanno il diritto di conoscere le motivazioni che hanno portato al rifiuto della loro segnalazione e anche per evitare che segnalazioni possano essere rifiutate per errore dall'operatore comunale.
-- Abbiamo inoltre scelto di conservare i dati delle segnalazioni rifiutate per motivi statistici e di audit, non rendendole però accesibili pubblicamente, rendendole difatto consultabili solo dagli amministratori per la consultazione delle Statistiche Private.
-### Use Case 10: Risoluzione di una Segnalazione
-- Abbiamo scelto di rimuovere i marker dalla mappa pubblica una volta che una segnalazione viene risolta, in modo da non appesantire la visualizzazione della mappa, permettendo difatti di avere una migliore user experience, oltre che a ridurre i tempi di latenza per il caricamento della mappa stessa.
-- Abbiamo inoltre scelto di mantenere i dati delle segnalazioni risolte consultabili tramite ricerca con filtri, in modo tale da dare una prova tangibile ai cittadini dell'efficacia del sistema, incentivandoli quindi ad utilizzare maggiormente la piattaforma, oltre a dar loro un indicazione più chiara di quali siano le problematiche più frequenti della città, in modo da poterle evitare o prestare maggiore attenzione quando si trovano in determinate zone. 
-
-  
-| Use Case                | Visualizzare statistiche pubbliche                                                                                                                                                        |
+| Use Case                | Visualizzare statistiche pubbliche                                                                                                                                                                                     |
 |:------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ID                      | UC-21                                                                                                                                                 |
+| ID                      | UC-21                                                                                                                                              |
 | Scope                   | Sistema Participium                                                                                                                                                                       |
 | Level                   | User goal                                                                                                                                                                                 |
 | Intention in Context    | Visualizzare le statistiche pubbliche                                                                                                                                                     |
@@ -107,9 +183,9 @@ Add one narrative for each use case shown in the diagram.
 | Main success scenario   | 1. L'utente clicca su "visualizza statistiche" <br/> 2. Il sistema mostra le statistiche pubbliche <br/> 3. L’utente può selezionare l’aggregazione temporale                             |
 | Extensions              | 2a. Errore nel caricamento delle statistiche<br/>2a.1 Il sistema mostra un messaggio di errore                                                                                            |
 
-| Use Case                | Visualizzare statistiche private                                                                                                                                 |
+| Use Case                | Visualizzare statistiche private                                                                                                                                                              |
 |:------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| ID                      | UC-22: visualizzare statistiche private                                                                                                                          |
+| ID                      | UC-22                                                                                                                         |
 | Scope                   | Sistema Participium                                                                                                                                              |
 | Level                   | User goal                                                                                                                                                        |
 | Intention in Context    | Visualizzare le statistiche private                                                                                                                              |
