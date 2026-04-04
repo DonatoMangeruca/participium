@@ -14,10 +14,10 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Scope | Piattaforma Web |
 | Level | User goal |
 | Intention in Context | Accedere alla piattaforma web come visitatore, evitando la creazione di un account |
-| Primary Actor | Utente (Non registrato) |
+| Primary Actor | Utente |
 | Supporting actors | // |
 | Stakeholders' interests | Visitatore: utilizzare la piattaforma senza fornire dati personali richiesti durante la creazione di un account |
-| Precondition | // |
+| Precondition | L'utente non ha effettuato il login |
 | Minimum guarantees | In caso di malfunzionamento della piattaforma o del sistema di autenticazione, il visitatore viene reindirizzato alla landing page della piattaforma e non è in grado di proseguire oltre |
 | Success guarantees | Il visitatore viene identificato come utente anonimo ed accede alla piattaforma, potendo visualizzare le informazioni che riguardano questo ruolo |
 | Main success scenario | 1. Il visitatore accede alla piattaforma<br>3. Il sistema mostra al visitatore una landing page<br>4. Il visitatore sceglie di non effettuare il login<br>5. Il sistema identifica l'utente come visitatore e lo reindirizza alla homepage della piattaforma
@@ -29,7 +29,7 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Scope | Piattaforma Web |
 | Level | User goal |
 | Intention in Context | Creare un account sulla piattaforma |
-| Primary Actor | Utente non autenticato |
+| Primary Actor | Utente |
 | Supporting actors | // |
 | Stakeholders' interests | Comune: permettere ai cittadini di registrarsi alla piattaforma per garantire migliore tracciabilità delle segnalazioni<br>Utente: creare un account per poter registrare segnalazioni e ricevere notifiche su segnalazioni seguite |
 | Precondition | L'utente che accede alla piattaforma non ha già effettuato il login |
@@ -44,10 +44,11 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Scope | Piattaforma web |
 | Level | Subfunction |
 | Intention in context | Verificare il proprio account attraverso un link di verifica inviato all'email con cui è stata effettuata la registrazione |
-| Primary Actor | Utente registrato non verificato |
+| Primary Actor | Utente |
 | Supporting actors | Servizio di gestione delle email |
 | Stakeholders' interests | Comune: garantire che gli account creati dalla piattaforma siano validi ed associati ad un indirizzo email esistente |
 | Precondition | L'utente ha registrato un account (UC-02) |
+| Trigger | L'utente effettua la registrazione o il login e l'account non è stato verificato |
 | Minimum guarantees | // |
 | Success guarantees | L'utente verifica il proprio account |
 | Main success scenario | 1. Il sistema di gestione delle email invia il link di verifica dell'account alla email fornita dall'utente in fase di registrazione<br>2. L'utente naviga al link di verifica ricevuto<br>3. Il sistema di autenticazione verifica l'account<br>4. L'utente viene reindirizzato alla pagina di login (UC-04)
@@ -59,7 +60,7 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Scope | Piattaforma Web |
 | Level | User goal |
 | Intention in Context | Accedere alla piattaforma web tramite le proprie credenziali |
-| Primary Actor | Utente (Non autenticato) |
+| Primary Actor | Utente |
 | Supporting actors | // |
 | Stakeholders' interests | Comune: identificare gli utenti che utilizzano la piattaforma tramite le loro credenziali per fornire un comportamento personalizzato<br>Utente: accedere al proprio account per effettuare segnalazioni e per verificare lo stato delle segnalazioni seguite |
 | Precondition | L'utente che accede alla piattaforma non ha effettuato il login |
@@ -91,8 +92,11 @@ Also, make sure to include the JSON source file downloaded from the UML Modeler 
 | Intention in context | Recuperare la password del proprio account utente |
 | Primary Actor | Utente |
 | Supporting Actors | Servizio di gestione delle email |
-| Stakeholders' interests |
-...
+| Stakeholders' interests | Comune: evitare di gestire manualmente il recupero delle password per gli account utente<br>Utente: recuperare il proprio account velocemente
+| Precondition | L'utente ha registrato un account sulla piattaforma |
+| Minimum guarantees | In caso di fallito recupero della password l'account utente rimane inalterato |
+| Main success scenario | 1. L'utente accede, in fase di login, al processo di recupero della password<br>2. La piattaforma chiede all'utente di inserire l'email collegata all'account<br>3. Il sistema di gestione delle email invia all'utente un link di ripristino della password<br>4. L'utente accede al link di ripristino<br>5. La piattaforma chiede all'utente di inserire la nuova password<br>6. L'utente inserisce la nuova password<br>7. Il sistema di autenticazione aggiorna la password e reindirizza l'utente alla pagina di login
+| Extensions | 2a. L'email inserita non è legata a nessun account registrato<br>2a.1 La piattaforma non invia l'email di recupero, mostra l'errore all'utente e lo use case riprende dal punto 2<br>4a. L'utente accede al link di ripristino, ma questo è scaduto<br>4a.1 La piattaforma mostra l'errore all'utente e lo use case fallisce<br>6a. La password inserita non è valida<br>6a.1 La piattaforma mostra l'errore all'utente e lo use case riprende dal punto 5 |
 
 # 3) Traceability Table
 
