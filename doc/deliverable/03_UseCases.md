@@ -359,6 +359,12 @@ Add one narrative for each use case shown in the diagram.
 
 | UC ID | REQ ID                                                                |
 |:------|:----------------------------------------------------------------------|
+| UC-01 | FR-03 |
+| UC-02 | FR-01, FR-01.1 |
+| UC-03 | FR-01.2 |
+| UC-04 | FR-02 |
+| UC-05 | FR-05, FR-06 |
+| UC-06 | FR-04 |
 | UC-07 | FR-07.1, FR-07.2, FR-07.3, FR-07.4, FR-08, FR-09.1, FR-10.1, FR-11.1, |
 | UC-08 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
 | UC-09 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
@@ -374,4 +380,4 @@ Add one narrative for each use case shown in the diagram.
 | UC-19 | FR-24.2                                                               |
 | UC-20 | FR-24.1                                                               |
 | UC-21 | FR-25                                                                 |
-| UC-22 | FR-26                                                                 |
+| UC-22 | FR-26                                                                 |r
