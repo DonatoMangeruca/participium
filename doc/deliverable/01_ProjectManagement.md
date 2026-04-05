@@ -29,6 +29,13 @@
 | D10 | Manualistica di deploy | documentazione | istruzioni installazione, configurazione e avvio infrastruttura |
 | D11 | Licenze | documentazione | elenco e condizioni di licenza dei componenti open source |
 
+### Note
+- S3: E' stato presupposto l'utilizzo di servizi di autenticazione interni, poichè nel documento iniziale fornito dal cliente non è stata esplicitamente  richiesta l'integrazione con servizi aggiuntivi (Es.: SPID, Google, ecc...).
+- S4: Il servizio di notifiche viene gestito da un servizio esterno (Es.: Knock, Firebase, ecc...), così come il servizio di webmail, per garantire maggiore affidabilità e scalabilità.
+- S6: Il servizio di messaggistica viene gestito internamente dal backend tramite framework specifici (Es.: TalkJS, ecc...).
+- I4: La gestione dei file multimediali (foto segnalazioni) viene affidata ad un servizio CDN esterno, che garantisce una migliore gestione di file multimediali di grandi dimensioni.
+- I3, I6: prevedendo una gestione del database interno, il servizio di backup dei dati applicativi viene gestito da un servizio esterno per garantire ridondanza in caso di failures nel database primario. 
+
 # Work Breakdown Structure (WBS)
 
 ### WBS with traceability to PBS
@@ -38,21 +45,21 @@
 | 2   | Requirements collection and analysis          | D1, D2                   |
 | 3   | Architecture                                  | D3, D4, I3               |
 | 3.1 | API design                                    | D4                       |
-| 3.2 | Framework and technologies selection          | D3                       |
+| 3.2 | Framework and technologies selection          | D3 S6                      |
 | 3.3 | Integration between backend and frontend      | D3                       |
-| 4   | Development                                   | D8, S1, S2, S3, S4, S5, S7, S8, S9, I3 |
+| 4   | Development                                   | D8, S1, S2, S3, S4, S5, S6, S7, S8, S9, I3 |
 | 4.1 | Database implementation                       | I3                       |
 | 4.2 | Backend development                           | S2, S3, S4, S7           |
 | 4.3 | Frontend development                          | S1, S5, S8, S9           |
 | 5   | Media storage                                 | I5, I4                   |
-| 6   | System integration                            | D6, I1                   |
-| 6.1 | Integration of system components              | S1, S2                   |
+| 6   | System integration                            | D6, S1, S2, S6                 |
+| 6.1 | Integration of system components              | S1, S2, S6                   |
 | 6.2 | Functional testing                            | D6                       |
 | 7   | Quality assurance                             | D6, I5                   |
 | 7.1 | Logging verification                          | I5                       |
 | 7.2 | System quality verification                   | D6                       |
 | 8   | Release management                            | D10, D7, D5, I2, I6      |
-| 8.1 | System deployment                             | I2, D10                  |
+| 8.1 | System deployment                             | I2, D10, I6                 |
 | 8.2 | Preparation of user and administrator manuals | D5, D7                   |
 | 9   | Documentation management                      | D3, D4, D5, D6, D7, D8, D10, D11 |
 | 9.1 | Architecture and API documentation drafting   | D3, D4                   |
@@ -65,17 +72,33 @@
 # Gantt, dependencies, and critical path
 
 ## Activity table
-| ID | Activity | Duration | Dependencies | Start | End | Critical | Milestone |
-|:---|:---------|:---------|:-------------|:------|:----|:------|:---------|
-| R# |          |          |              |       |     |       |          |
+| ID   | Activity                                   | Duration | Dependencies            | Start | End | Critical | Milestone      |
+|------|---------------------------------------------|----------|-------------------------|-------|-----|----------|---------------|
+| T1   | Project management (startup and planning)   | 3        | //                      | W1    | W3  | SI       | Project Start |
+| T2   | Requirements collection and analysis        | 2        | T1                      | W4    | W5  | SI       | Req. Signed   |
+| T3.1 | Progettazione API                           | 3        | T2                      | W6    | W8  | SI       |               |
+| T3.2 | Selezione framework e tecnologie            | 1        | T2                      | W6    | W6  | NO       |               |
+| T4.1 | Database implementation                     | 2        | T2, T3.1                | W9    | W10 | SI       |               |
+| T4.2 | Backend development                         | 8        | T3.1, T4.1              | W11   | W18 | SI       |               |
+| T4.3 | Frontend development                        | 8        | T3.1, T4.2              | W13   | W20 | SI       |               |
+| T5   | Media storage                               | 2        | T3.1, T3.2              | W10   | W11 | NO       |               |
+| T6.1 | Integration of system components            | 2        | T4.2, T5, T4.3          | W21   | W22 | SI       |               |
+| T6.2 | Functional testing                          | 2        | T4.2, T5, T4.3, T6.1    | W23   | W24 | SI       |               |
+| T7.1 | Logging verification                        | 1        | T6.2                    | W25   | W25 | SI       |               |
+| T7.2 | System quality verification                 | 2        | T6.2                    | W25   | W26 | NO       |               |
+| T8.1 | System deployment                           | 1        | T7.1                    | W28   | W28 | SI       | Go Live       |
+| T8.2 | Preparation of user and admin manuals       | 2        | T8.1                    | W29   | W30 | NO       |               |
+| T9.1 | Architecture and API documentation          | 2        | T5                      | W12   | W13 | NO       |               |
+| T9.2 | Technical documentation and manuals         | 2        | T8.1                    | W30   | W31 | SI       |               |
+| T9.3 | Security and licenses documentation         | 1        | T8.1                    | W32   | W32 | SI       | Project Close |
 
 
 ## Critical path
-`X → X → X → ...`
+`T1 → T2 → T3.1 → T4.1 → T4.2 → T4.3 → T6.1 → T6.2 → T7.1 → T8.1 → T9.2 → T9.3`
 
-
-
+![Gantt Diagram](../../data/img/image.png)
 ---
+
 
 # Risk Management
 
@@ -93,8 +116,26 @@ Risk level thresholds (by exposure):
 
 
 ## Risks table
-| ID | Risk | Category | P | I | P×I | Level | Mitigation / Response strategy |
-|:---|:-----|:---------|--:|--:|----:|:------|:-------------------------------|
-|  |      |          |   |   |     |       |                                |
 
+| ID  | Rischio                                                                                         | Categoria | P | I | Esposizione | Livello    | Mitigazione                                                                                                                                                                                                     |
+|:----|:------------------------------------------------------------------------------------------------|:----------|--:|--:|------------:|:-----------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| R1  | Instabilità di componenti software di terze parti (es. librerie per mappe o gestione immagini)  | Tecnico | 2 | 5 |          10 | Alto       | Utilizzare librerie stabili e monitorare aggiornamenti e breaking changes                                                                                                                                       |
+| R2  | Limitazioni della piattaforma server nel gestire molte segnalazioni e immagini                  | Tecnico | 3 | 4 |          12 | Alto       | Ottimizzare upload immagini e prevedere scalabilità del sistema                                                                                                                                                 |
+| R3  | Membri del team impegnati in altri corsi o attività                                             | Project | 3 | 2 |           6 | Medio      | Pianificazione realistica delle attività e divisione chiara dei compiti                                                                                                                                         |
+| R4  | Problemi di comunicazione tra membri del team                                                   | Project | 4 | 3 |          12 | Alto       | Riunioni periodiche, documentazione condivisa e uso di strumenti collaborativi                                                                                                                                  |
+| R5  | Utilizzo di tecnologie o framework non familiari al team                                        | Tecnico | 2 | 2 |           4 | Basso      | Studio preliminare                                                                                                                                                                                              |
+| R6  | Problemi di conformità al GDPR nella gestione dei dati personali                                | Business | 3 | 4 |          12 | Alto       | Implementare policy privacy e gestione sicura dei dati                                                                                                                                                          |
+| R7  | Caricamento di contenuti inappropriati o protetti da copyright da parte degli utenti            | Business | 5 | 3 |          15 | Alto       | Sistema di moderazione                                                                                                                                                                                          |
+| R8  | Cambiamenti nei termini di utilizzo dei servizi esterni (API mappe, ecc.)                       | Business | 2 | 3 |           6 | Medio      | Monitorare i termini di servizio                                                                                                                                                                                |
+| R9  | Vulnerabilità e Data Breach                                                                     | Privacy e Sicurezza | 2 | 5 |          10 | Medio      | Testing periodico, analisi dei log e strumenti di incident response                                                                                                                                             |
+| R10 | Perdita del Know-how se un membro del team lascia il progetto                                   | Project | 2 | 4 |           8 | Medio      | Documentazione tecnica precisa e rigorosa e condivisione delle competenze (Rotazione dei task)                                                                                                                  |
+| R11 | Scarsa Adozione dell'applicazione                                                               | Project | 3 | 5 |          15 | Alto       | Campagne Mirate di promozione coordinate dagli stakeholder                                                                                                                                                      |
+| R12 | Indisponibilità dei Servizi di Hosting, Object Storage e Database                               | Tecnico | 2 | 5 |          10 | Medio      | Strategie di Backup Multi-Regione e procedure di Disaster Recovery per garantire la Disponibilità delle Informazioni                                                                                            |
+| R13 | Attacchi di tipo Social Engineering/Phishing ai danni del team o dei dipendenti Comunali        | Sicurezza | 4 | 5 |          20 | Molto Alto | Formazione del Personale e implementazione di autenticazione forte mediante MFA per Admin e Sviluppatori                                                                                                        |
+| R14 | Rischio di Privilege Escalation                                                                 | Sicurezza | 2 | 5 |          10 | Medio      | Implementazione dei principi di Least Privilege e Need-to-Know e controllo granulare degli accessi per chi può fare certe mansioni (Accessi differenziati per Admin e Utente Registrato)                        |
+| R15 | Rischio di ricevere attacchi DoS e DDos per saturare le risorse (legato a R2)                   | Sicurezza | 3 | 3 |           9 | Medio      | Uso di un Web Application Firewall per la mitigazione di attacchi DoS mediante l'uso di Rate Limiting                                                                                                           |
+| R16 | Costi operativi e di storage superiori al previsto (server, manutenzione, immagini)             | Business | 3 | 5 |          15 | Alto       | Definizione di un documento dei Costi (Total Cost of Ownership), compressione immagini e ottimizzazione dello storage                                                                                           |
+| R17 | Segnalazione di Emergenze Critiche all'applicazione invece che ai numeri di emergenza (es. 112) | Legale | 3 | 3 |           9 | Medio      | Disclaimer non removibile che esplicita il fatto di avvalersi dei numeri di emergenza invece che all'applicazione in caso di incendi, crolli e altre emergenze critiche e sua aggiunta nei Termini di Servizio. |
 
+### note
+Il grado di esposizione è stato particolarmente influenzato da scelte di carattere economico e da rischi legati alla sicurezza e stabilità del sistema.
