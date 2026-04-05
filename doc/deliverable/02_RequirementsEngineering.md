@@ -25,10 +25,14 @@ Abbiamo deciso di affidarci ai seguenti servizi esterni per garantire scalabilit
 
 # 3) Interfaces
 
-| ID    | Interface | Actor       | Physical interface | Logical interface |
-|:------|:----------|:------------|:-------------------|:------------------|
-| IF-XX |           |             |                    |                   |
-
+| ID    | Interface             | Actor                                   | Physical interface                      | Logical interface                              |
+|-------|----------------------|-----------------------------------------|-----------------------------------------|------------------------------------------------|
+| IF-01 | Portale Cittadino    | Cittadino (Registrato/Visitatore)       | Smartphone/PC con connessione a Internet| Web App Responsive                             |
+| IF-02 | Dashboard Operativa  | Operatore (Uffici Comunali)             | PC con connessione a Internet           | Dashboard di gestione segnalazioni              |
+| IF-03 | Pannello Admin       | Amministratore                          | PC con connessione a Internet           | Dashboard di amministrazione e analytics        |
+| IF-04 | Servizio Mappe      | OpenStreetMap                           | Connessione a Internet                  | API REST / Tile Server                         |
+| IF-05 | Servizio Notifiche/Email | Knock / Firebase / Provider SMTP   | Connessione a Internet                  | API / SDK                                      |
+| IF-06 | Storage Multimediale | Content Delivery Network (CDN)          | Connessione a Internet                  | API / Protocollo HTTPS per gestione foto        |
 ---
 
 # 4) Personas
