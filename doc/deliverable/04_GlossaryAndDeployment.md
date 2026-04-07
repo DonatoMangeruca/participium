@@ -1,8 +1,8 @@
 # 1) Glossary / Class Diagram
 
-![](../../data/img/class-diagram.png)
+![Class Diagram](../../data/img/class-diagram.png)
 
-#### Note
+## NOTE AGGIUNTIVE: Class Diagram
 - È stata valutata l'idea di inserire esplicitamente i campi statoStatistica e categoriaStatistica per riflettere le diverse analisi richieste dal Comune (es. segnalazioni per tipologia o stato). Tuttavia, si è scelto di mantenere la classe Statistiche snella per non complicare eccessivamente la visualizzazione del diagramma, assumendo che tali parametri siano gestiti a livello logico o di query
     - La distinzione tramite ereditarietà tra Statistiche (pubbliche) e StatistichePrivate (per amministratori) riflette la necessità di analisi avanzate riservate
 - Abbiamo ritenuto non necessario inserire classi aggiuntive (come "Mittente" o "Destinatario") tra Utente, Messaggio e OperatoreComunale, l'uso di relazioni dirette invia/riceve evita ridondanze strutturali, garantendo comunque la comunicazione bidirezionale richiesta per chiarimenti e aggiornamenti
