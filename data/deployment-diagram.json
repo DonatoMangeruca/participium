@@ -1,0 +1,714 @@
+{
+  "version": "3.0.0",
+  "type": "DeploymentDiagram",
+  "size": {
+    "width": 2000,
+    "height": 1410
+  },
+  "interactive": {
+    "elements": {},
+    "relationships": {}
+  },
+  "elements": {
+    "cf452965-df28-452c-a65a-89dbcfbf24be": {
+      "id": "cf452965-df28-452c-a65a-89dbcfbf24be",
+      "name": "Web Server",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -130,
+        "y": -550,
+        "width": 340,
+        "height": 230
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "602b2860-f0e3-4555-bb5f-2d4b229898aa": {
+      "id": "602b2860-f0e3-4555-bb5f-2d4b229898aa",
+      "name": "Applicazione Web",
+      "type": "DeploymentArtifact",
+      "owner": "cf452965-df28-452c-a65a-89dbcfbf24be",
+      "bounds": {
+        "x": -70,
+        "y": -460,
+        "width": 220,
+        "height": 40
+      }
+    },
+    "16161862-0f51-4985-ba5b-c0af81b0a783": {
+      "id": "16161862-0f51-4985-ba5b-c0af81b0a783",
+      "name": "Dashboard Admin",
+      "type": "DeploymentArtifact",
+      "owner": "cf452965-df28-452c-a65a-89dbcfbf24be",
+      "bounds": {
+        "x": -70,
+        "y": -400,
+        "width": 220,
+        "height": 40
+      }
+    },
+    "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92": {
+      "id": "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92",
+      "name": "Dispositivo Utente",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -850,
+        "y": -540,
+        "width": 350,
+        "height": 200
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "97d8009c-8d39-4174-ab3c-c36ea3f78bf2": {
+      "id": "97d8009c-8d39-4174-ab3c-c36ea3f78bf2",
+      "name": "Browser",
+      "type": "DeploymentNode",
+      "owner": "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92",
+      "bounds": {
+        "x": -800,
+        "y": -470,
+        "width": 250,
+        "height": 90
+      },
+      "stereotype": "executionEnvironment",
+      "displayStereotype": true
+    },
+    "13203c11-8845-48e1-9693-1ac2030679f4": {
+      "id": "13203c11-8845-48e1-9693-1ac2030679f4",
+      "name": "Application Server",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -130,
+        "y": -200,
+        "width": 340,
+        "height": 230
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "31569808-a100-42df-85ee-db06dca639d0": {
+      "id": "31569808-a100-42df-85ee-db06dca639d0",
+      "name": "Backend API",
+      "type": "DeploymentArtifact",
+      "owner": "13203c11-8845-48e1-9693-1ac2030679f4",
+      "bounds": {
+        "x": -70,
+        "y": -90,
+        "width": 220,
+        "height": 40
+      }
+    },
+    "e2378b35-0063-4148-9b38-bfc066db019d": {
+      "id": "e2378b35-0063-4148-9b38-bfc066db019d",
+      "name": "Sistema di Autenticazione",
+      "type": "DeploymentArtifact",
+      "owner": "13203c11-8845-48e1-9693-1ac2030679f4",
+      "bounds": {
+        "x": -90,
+        "y": -40,
+        "width": 260,
+        "height": 40
+      }
+    },
+    "ceaf058c-8411-4960-8fea-3a562f090c5e": {
+      "id": "ceaf058c-8411-4960-8fea-3a562f090c5e",
+      "name": "Dispositivo Admin",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": 580,
+        "y": -540,
+        "width": 350,
+        "height": 200
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "d8840516-9b8e-48bc-8a09-241f63063743": {
+      "id": "d8840516-9b8e-48bc-8a09-241f63063743",
+      "name": "Browser",
+      "type": "DeploymentNode",
+      "owner": "ceaf058c-8411-4960-8fea-3a562f090c5e",
+      "bounds": {
+        "x": 630,
+        "y": -480,
+        "width": 250,
+        "height": 90
+      },
+      "stereotype": "executionEnvironment",
+      "displayStereotype": true
+    },
+    "40c34739-d5d3-4d1c-84a3-83c8366450e4": {
+      "id": "40c34739-d5d3-4d1c-84a3-83c8366450e4",
+      "name": "Servizio Notifiche",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": 560,
+        "y": 0,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "c29922b7-00e9-484a-b5d2-352e064e7900": {
+      "id": "c29922b7-00e9-484a-b5d2-352e064e7900",
+      "name": "Content Delivery Network",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -840,
+        "y": -240,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "1a91095e-669a-4a2d-9546-f1561da942d0": {
+      "id": "1a91095e-669a-4a2d-9546-f1561da942d0",
+      "name": "Object Storage (Cloud)",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -840,
+        "y": -60,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "ff186d0d-caf1-4509-9569-5bd9b5d8cd8f": {
+      "id": "ff186d0d-caf1-4509-9569-5bd9b5d8cd8f",
+      "name": "Servizio Email",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": 570,
+        "y": -290,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "f160716c-0761-4de4-9ead-c39cd877c046": {
+      "id": "f160716c-0761-4de4-9ead-c39cd877c046",
+      "name": "Database Server",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -130,
+        "y": 120,
+        "width": 340,
+        "height": 230
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "21eb3407-a2f9-4d38-abe5-ec5879118050": {
+      "id": "21eb3407-a2f9-4d38-abe5-ec5879118050",
+      "name": "Database",
+      "type": "DeploymentArtifact",
+      "owner": "f160716c-0761-4de4-9ead-c39cd877c046",
+      "bounds": {
+        "x": -70,
+        "y": 210,
+        "width": 220,
+        "height": 40
+      }
+    },
+    "a7aa275b-f549-4634-a688-95532734b07b": {
+      "id": "a7aa275b-f549-4634-a688-95532734b07b",
+      "name": "Storage delle Analisi",
+      "type": "DeploymentArtifact",
+      "owner": "f160716c-0761-4de4-9ead-c39cd877c046",
+      "bounds": {
+        "x": -70,
+        "y": 280,
+        "width": 220,
+        "height": 40
+      }
+    },
+    "ca991774-f4df-4915-a290-7e4857a9082e": {
+      "id": "ca991774-f4df-4915-a290-7e4857a9082e",
+      "name": "Backup (Cloud)",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -850,
+        "y": 210,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "d3749dc5-a212-4428-b118-4a0b31c32449": {
+      "id": "d3749dc5-a212-4428-b118-4a0b31c32449",
+      "name": "OpenStreetMap",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -130,
+        "y": -680,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    }
+  },
+  "relationships": {
+    "ec94c4f9-3918-41ff-b89c-307a0dadabc7": {
+      "id": "ec94c4f9-3918-41ff-b89c-307a0dadabc7",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -500,
+        "y": -480,
+        "width": 370,
+        "height": 41
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 40
+        },
+        {
+          "x": 370,
+          "y": 40
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "cf452965-df28-452c-a65a-89dbcfbf24be"
+      },
+      "isManuallyLayouted": false
+    },
+    "dab6a817-4cec-4a8f-9235-9eb81c26eebe": {
+      "id": "dab6a817-4cec-4a8f-9235-9eb81c26eebe",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 40,
+        "y": -320,
+        "width": 58.747291564941406,
+        "height": 120
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 120
+        }
+      ],
+      "source": {
+        "direction": "Down",
+        "element": "cf452965-df28-452c-a65a-89dbcfbf24be"
+      },
+      "target": {
+        "direction": "Up",
+        "element": "13203c11-8845-48e1-9693-1ac2030679f4"
+      },
+      "isManuallyLayouted": false
+    },
+    "ef1b7563-6f5b-40bd-acd3-455b1b49f3c2": {
+      "id": "ef1b7563-6f5b-40bd-acd3-455b1b49f3c2",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -670,
+        "y": -340,
+        "width": 58.747291564941406,
+        "height": 100
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 100
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "c29922b7-00e9-484a-b5d2-352e064e7900"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92"
+      },
+      "isManuallyLayouted": false
+    },
+    "28ffddac-d175-490f-99f6-a338e717aa19": {
+      "id": "28ffddac-d175-490f-99f6-a338e717aa19",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -500,
+        "y": -65,
+        "width": 370,
+        "height": 41
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 40
+        },
+        {
+          "x": 370,
+          "y": 40
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "1a91095e-669a-4a2d-9546-f1561da942d0"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "13203c11-8845-48e1-9693-1ac2030679f4"
+      },
+      "isManuallyLayouted": false
+    },
+    "7d30275a-38d0-48d8-8158-f29a4549769b": {
+      "id": "7d30275a-38d0-48d8-8158-f29a4549769b",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -670,
+        "y": -170,
+        "width": 58.747291564941406,
+        "height": 110
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 110
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "1a91095e-669a-4a2d-9546-f1561da942d0"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "c29922b7-00e9-484a-b5d2-352e064e7900"
+      },
+      "isManuallyLayouted": false
+    },
+    "74db80a3-9367-4aea-bb47-99ff9ea52b39": {
+      "id": "74db80a3-9367-4aea-bb47-99ff9ea52b39",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -510,
+        "y": 205,
+        "width": 380,
+        "height": 41
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 40
+        },
+        {
+          "x": 380,
+          "y": 40
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "ca991774-f4df-4915-a290-7e4857a9082e"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "f160716c-0761-4de4-9ead-c39cd877c046"
+      },
+      "isManuallyLayouted": false
+    },
+    "20cde141-9319-4147-b3e1-65b18c85f433": {
+      "id": "20cde141-9319-4147-b3e1-65b18c85f433",
+      "name": "TCP",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 40,
+        "y": 30,
+        "width": 39.814781188964844,
+        "height": 90
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 90
+        }
+      ],
+      "source": {
+        "direction": "Down",
+        "element": "13203c11-8845-48e1-9693-1ac2030679f4"
+      },
+      "target": {
+        "direction": "Up",
+        "element": "f160716c-0761-4de4-9ead-c39cd877c046"
+      },
+      "isManuallyLayouted": false
+    },
+    "e2c77ff2-a6a8-44f0-977a-605accf3089c": {
+      "id": "e2c77ff2-a6a8-44f0-977a-605accf3089c",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 210,
+        "y": -255,
+        "width": 360,
+        "height": 112.5
+      },
+      "path": [
+        {
+          "x": 360,
+          "y": 0
+        },
+        {
+          "x": 180,
+          "y": 0
+        },
+        {
+          "x": 180,
+          "y": 112.5
+        },
+        {
+          "x": 0,
+          "y": 112.5
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "ff186d0d-caf1-4509-9569-5bd9b5d8cd8f"
+      },
+      "target": {
+        "direction": "Upright",
+        "element": "13203c11-8845-48e1-9693-1ac2030679f4"
+      },
+      "isManuallyLayouted": false
+    },
+    "4632f507-68d8-4471-9db8-9778f94679c7": {
+      "id": "4632f507-68d8-4471-9db8-9778f94679c7",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -675,
+        "y": -685,
+        "width": 545,
+        "height": 145
+      },
+      "path": [
+        {
+          "x": 545,
+          "y": 40
+        },
+        {
+          "x": 0,
+          "y": 40
+        },
+        {
+          "x": 0,
+          "y": 145
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "d3749dc5-a212-4428-b118-4a0b31c32449"
+      },
+      "target": {
+        "direction": "Up",
+        "element": "cdbb5eb5-1110-46d5-b77a-dbd6794c6c92"
+      },
+      "isManuallyLayouted": false
+    },
+    "f76d1029-4361-41f1-af17-1e0e540453b9": {
+      "id": "f76d1029-4361-41f1-af17-1e0e540453b9",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 210,
+        "y": -685,
+        "width": 457.5,
+        "height": 145
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 40
+        },
+        {
+          "x": 457.5,
+          "y": 40
+        },
+        {
+          "x": 457.5,
+          "y": 145
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "d3749dc5-a212-4428-b118-4a0b31c32449"
+      },
+      "target": {
+        "direction": "Topleft",
+        "element": "ceaf058c-8411-4960-8fea-3a562f090c5e"
+      },
+      "isManuallyLayouted": false
+    },
+    "f940d990-9c30-48d8-a7c3-b7dbb4d1cca1": {
+      "id": "f940d990-9c30-48d8-a7c3-b7dbb4d1cca1",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 210,
+        "y": -480,
+        "width": 370,
+        "height": 41
+      },
+      "path": [
+        {
+          "x": 370,
+          "y": 40
+        },
+        {
+          "x": 0,
+          "y": 40
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "ceaf058c-8411-4960-8fea-3a562f090c5e"
+      },
+      "target": {
+        "direction": "Right",
+        "element": "cf452965-df28-452c-a65a-89dbcfbf24be"
+      },
+      "isManuallyLayouted": false
+    },
+    "afeff6fb-a8d2-47bc-8ed6-569396257415": {
+      "id": "afeff6fb-a8d2-47bc-8ed6-569396257415",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -880,
+        "y": -440,
+        "width": 1860,
+        "height": 860
+      },
+      "path": [
+        {
+          "x": 40,
+          "y": 235
+        },
+        {
+          "x": 0,
+          "y": 235
+        },
+        {
+          "x": 0,
+          "y": 843.1999816894531
+        },
+        {
+          "x": 1850,
+          "y": 843.1999816894531
+        },
+        {
+          "x": 1850,
+          "y": 0
+        },
+        {
+          "x": 1810,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "c29922b7-00e9-484a-b5d2-352e064e7900"
+      },
+      "target": {
+        "direction": "Right",
+        "element": "ceaf058c-8411-4960-8fea-3a562f090c5e"
+      },
+      "isManuallyLayouted": true
+    },
+    "07acb01d-2498-4f67-a782-af2205c7dd14": {
+      "id": "07acb01d-2498-4f67-a782-af2205c7dd14",
+      "name": "HTTPS",
+      "type": "DeploymentAssociation",
+      "owner": null,
+      "bounds": {
+        "x": 210,
+        "y": -85,
+        "width": 360,
+        "height": 120
+      },
+      "path": [
+        {
+          "x": 350,
+          "y": 120
+        },
+        {
+          "x": 179.800048828125,
+          "y": 120
+        },
+        {
+          "x": 179.800048828125,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "40c34739-d5d3-4d1c-84a3-83c8366450e4"
+      },
+      "target": {
+        "direction": "Right",
+        "element": "13203c11-8845-48e1-9693-1ac2030679f4"
+      },
+      "isManuallyLayouted": true
+    }
+  },
+  "assessments": {}
+}
