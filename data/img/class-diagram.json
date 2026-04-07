@@ -16,8 +16,8 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": 640,
-        "y": -120,
+        "x": 750,
+        "y": -70,
         "width": 210,
         "height": 250
       },
@@ -38,8 +38,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": -79.5,
+        "x": 750.5,
+        "y": -29.5,
         "width": 209,
         "height": 30
       }
@@ -50,8 +50,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": -49.5,
+        "x": 750.5,
+        "y": 0.5,
         "width": 209,
         "height": 30
       }
@@ -62,8 +62,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": -19.5,
+        "x": 750.5,
+        "y": 30.5,
         "width": 209,
         "height": 30
       }
@@ -74,8 +74,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": 10.5,
+        "x": 750.5,
+        "y": 60.5,
         "width": 209,
         "height": 30
       }
@@ -86,8 +86,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": 40.5,
+        "x": 750.5,
+        "y": 90.5,
         "width": 209,
         "height": 30
       }
@@ -98,8 +98,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": 70.5,
+        "x": 750.5,
+        "y": 120.5,
         "width": 209,
         "height": 30
       }
@@ -110,8 +110,8 @@
       "type": "ClassAttribute",
       "owner": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
       "bounds": {
-        "x": 640.5,
-        "y": 100.5,
+        "x": 750.5,
+        "y": 150.5,
         "width": 209,
         "height": 30
       }
@@ -483,7 +483,7 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": 790,
+        "x": 920,
         "y": 290,
         "width": 170,
         "height": 100
@@ -500,7 +500,7 @@
       "type": "ClassAttribute",
       "owner": "0861ecae-2b6f-4ab3-8e69-3c19e2862229",
       "bounds": {
-        "x": 790.5,
+        "x": 920.5,
         "y": 330.5,
         "width": 169,
         "height": 30
@@ -512,7 +512,7 @@
       "type": "ClassAttribute",
       "owner": "0861ecae-2b6f-4ab3-8e69-3c19e2862229",
       "bounds": {
-        "x": 790.5,
+        "x": 920.5,
         "y": 360.5,
         "width": 169,
         "height": 30
@@ -656,7 +656,7 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": 920,
+        "x": 1190,
         "y": -40,
         "width": 230,
         "height": 130
@@ -674,7 +674,7 @@
       "type": "ClassAttribute",
       "owner": "d11db555-6ddc-4795-bee8-bfde8578a065",
       "bounds": {
-        "x": 920.5,
+        "x": 1190.5,
         "y": 0.5,
         "width": 229,
         "height": 30
@@ -686,7 +686,7 @@
       "type": "ClassAttribute",
       "owner": "d11db555-6ddc-4795-bee8-bfde8578a065",
       "bounds": {
-        "x": 920.5,
+        "x": 1190.5,
         "y": 30.5,
         "width": 229,
         "height": 30
@@ -698,7 +698,7 @@
       "type": "ClassAttribute",
       "owner": "d11db555-6ddc-4795-bee8-bfde8578a065",
       "bounds": {
-        "x": 920.5,
+        "x": 1190.5,
         "y": 60.5,
         "width": 229,
         "height": 30
@@ -818,8 +818,8 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": -910,
-        "y": 360,
+        "x": -920,
+        "y": 400,
         "width": 240,
         "height": 130
       },
@@ -836,8 +836,8 @@
       "type": "ClassAttribute",
       "owner": "f1e937c5-c46d-4705-b708-5d9b37ef60c6",
       "bounds": {
-        "x": -909.5,
-        "y": 400.5,
+        "x": -919.5,
+        "y": 440.5,
         "width": 239,
         "height": 30
       }
@@ -848,8 +848,8 @@
       "type": "ClassAttribute",
       "owner": "f1e937c5-c46d-4705-b708-5d9b37ef60c6",
       "bounds": {
-        "x": -909.5,
-        "y": 430.5,
+        "x": -919.5,
+        "y": 470.5,
         "width": 239,
         "height": 30
       }
@@ -860,8 +860,8 @@
       "type": "ClassAttribute",
       "owner": "f1e937c5-c46d-4705-b708-5d9b37ef60c6",
       "bounds": {
-        "x": -909.5,
-        "y": 460.5,
+        "x": -919.5,
+        "y": 500.5,
         "width": 239,
         "height": 30
       }
@@ -928,8 +928,8 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": 350,
-        "y": -90,
+        "x": 410,
+        "y": -100,
         "width": 160,
         "height": 100
       },
@@ -945,8 +945,8 @@
       "type": "ClassAttribute",
       "owner": "39114cc3-64fb-415b-a096-bdee61e57b89",
       "bounds": {
-        "x": 350.5,
-        "y": -49.5,
+        "x": 410.5,
+        "y": -59.5,
         "width": 159,
         "height": 30
       }
@@ -957,8 +957,8 @@
       "type": "ClassAttribute",
       "owner": "39114cc3-64fb-415b-a096-bdee61e57b89",
       "bounds": {
-        "x": 350.5,
-        "y": -19.5,
+        "x": 410.5,
+        "y": -29.5,
         "width": 159,
         "height": 30
       }
@@ -1037,8 +1037,8 @@
       "type": "Class",
       "owner": null,
       "bounds": {
-        "x": -300,
-        "y": 330,
+        "x": -120,
+        "y": 390,
         "width": 250,
         "height": 130
       },
@@ -1055,8 +1055,8 @@
       "type": "ClassAttribute",
       "owner": "7bc3927c-c374-4919-b5d8-c3f0e66b6286",
       "bounds": {
-        "x": -299.5,
-        "y": 370.5,
+        "x": -119.5,
+        "y": 430.5,
         "width": 249,
         "height": 30
       }
@@ -1067,8 +1067,8 @@
       "type": "ClassAttribute",
       "owner": "7bc3927c-c374-4919-b5d8-c3f0e66b6286",
       "bounds": {
-        "x": -299.5,
-        "y": 400.5,
+        "x": -119.5,
+        "y": 460.5,
         "width": 249,
         "height": 30
       }
@@ -1079,22 +1079,10 @@
       "type": "ClassAttribute",
       "owner": "7bc3927c-c374-4919-b5d8-c3f0e66b6286",
       "bounds": {
-        "x": -299.5,
-        "y": 430.5,
+        "x": -119.5,
+        "y": 490.5,
         "width": 249,
         "height": 30
-      }
-    },
-    "13f2327e-c44c-4cb3-8132-c1a71c65a72c": {
-      "id": "13f2327e-c44c-4cb3-8132-c1a71c65a72c",
-      "name": "su statistica aggiungiamo i vari campi di stato e categoria ?",
-      "type": "ColorLegend",
-      "owner": null,
-      "bounds": {
-        "x": -1360,
-        "y": 230,
-        "width": 470,
-        "height": 50
       }
     }
   },
@@ -1226,15 +1214,15 @@
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": 815,
-        "y": 130,
-        "width": 18.906249046325684,
-        "height": 169.77777671813965
+        "x": 935,
+        "y": 180,
+        "width": 18.912036895751953,
+        "height": 119.77777671813965
       },
       "path": [
         {
           "x": 5,
-          "y": 160
+          "y": 110
         },
         {
           "x": 5,
@@ -1257,18 +1245,18 @@
     },
     "a4e0a7d9-7ee7-4c72-95d3-46fdff431ebc": {
       "id": "a4e0a7d9-7ee7-4c72-95d3-46fdff431ebc",
-      "name": "contiene",
+      "name": "allegata",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": 850,
+        "x": 960,
         "y": 15,
-        "width": 70,
+        "width": 230,
         "height": 48.77777671813965
       },
       "path": [
         {
-          "x": 70,
+          "x": 230,
           "y": 10
         },
         {
@@ -1327,13 +1315,13 @@
     },
     "3ff5861e-956e-45ed-92c2-db45d1650f23": {
       "id": "3ff5861e-956e-45ed-92c2-db45d1650f23",
-      "name": "visiona",
+      "name": "consulta",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
         "x": -525,
         "y": -90,
-        "width": 18.906249046325684,
+        "width": 18.912036895751953,
         "height": 199.77777671813965
       },
       "path": [
@@ -1366,15 +1354,15 @@
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": 745,
+        "x": 800,
         "y": -340,
-        "width": 18.906249046325684,
-        "height": 229.77777671813965
+        "width": 18.912036895751953,
+        "height": 279.77777671813965
       },
       "path": [
         {
           "x": 5,
-          "y": 220
+          "y": 270
         },
         {
           "x": 5,
@@ -1401,23 +1389,23 @@
       "type": "ClassInheritance",
       "owner": null,
       "bounds": {
-        "x": -670,
+        "x": -680,
         "y": 170,
-        "width": 125,
-        "height": 276
+        "width": 135,
+        "height": 316
       },
       "path": [
         {
-          "x": 120,
+          "x": 130,
           "y": 0
         },
         {
-          "x": 120,
-          "y": 255
+          "x": 130,
+          "y": 295
         },
         {
           "x": 0,
-          "y": 255
+          "y": 295
         }
       ],
       "source": {
@@ -1440,22 +1428,22 @@
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": -795,
+        "x": -805,
         "y": -382.5,
-        "width": 395,
-        "height": 752.2777767181396
+        "width": 405,
+        "height": 792.2777767181396
       },
       "path": [
         {
           "x": 5,
-          "y": 742.5
+          "y": 782.5
         },
         {
           "x": 5,
           "y": 10
         },
         {
-          "x": 395,
+          "x": 405,
           "y": 10
         }
       ],
@@ -1475,7 +1463,7 @@
     },
     "7f44a083-4dc1-4362-95c3-7b420c8943eb": {
       "id": "7f44a083-4dc1-4362-95c3-7b420c8943eb",
-      "name": "effettua",
+      "name": "consulta",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
@@ -1510,13 +1498,13 @@
     },
     "3120abbf-42f2-4258-b6df-c2dd35a084f2": {
       "id": "3120abbf-42f2-4258-b6df-c2dd35a084f2",
-      "name": "",
+      "name": "effetuaIscrizione",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
         "x": 270,
-        "y": -50,
-        "width": 80,
+        "y": -55,
+        "width": 140,
         "height": 48.77777671813965
       },
       "path": [
@@ -1525,7 +1513,7 @@
           "y": 10
         },
         {
-          "x": 80,
+          "x": 140,
           "y": 10
         }
       ],
@@ -1545,13 +1533,13 @@
     },
     "0d452604-cdc7-47c1-8e41-790915d36707": {
       "id": "0d452604-cdc7-47c1-8e41-790915d36707",
-      "name": "",
+      "name": "riguarda",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": 510,
-        "y": -50,
-        "width": 130,
+        "x": 570,
+        "y": -45,
+        "width": 180,
         "height": 48.77777671813965
       },
       "path": [
@@ -1560,7 +1548,7 @@
           "y": 10
         },
         {
-          "x": 130,
+          "x": 180,
           "y": 10
         }
       ],
@@ -1584,31 +1572,31 @@
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": 165,
-        "y": 130,
-        "width": 609.455717086792,
-        "height": 70
+        "x": 215,
+        "y": 160,
+        "width": 670.1964416503906,
+        "height": 60
       },
       "path": [
         {
           "x": 5,
-          "y": 30
+          "y": 0
         },
         {
           "x": 5,
-          "y": 70
+          "y": 60
         },
         {
-          "x": 580,
-          "y": 70
+          "x": 640,
+          "y": 60
         },
         {
-          "x": 580,
-          "y": 0
+          "x": 640,
+          "y": 20
         }
       ],
       "source": {
-        "direction": "Down",
+        "direction": "Bottomright",
         "element": "81a40ee3-e579-48a1-8dd9-34907d53a311",
         "multiplicity": "1",
         "role": ""
@@ -1623,13 +1611,13 @@
     },
     "2f85906a-1508-4326-8ac1-feab6c85e3c5": {
       "id": "2f85906a-1508-4326-8ac1-feab6c85e3c5",
-      "name": "invia/riceve",
+      "name": "invia",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
         "x": -140,
         "y": -20,
-        "width": 66.66666603088379,
+        "width": 67.40740728378296,
         "height": 149.77777671813965
       },
       "path": [
@@ -1703,63 +1691,63 @@
       "bounds": {
         "x": -370,
         "y": -20,
-        "width": 70,
-        "height": 453.77777671813965
+        "width": 300,
+        "height": 480
       },
       "path": [
         {
+          "x": 250,
+          "y": 475
+        },
+        {
+          "x": -32.8887939453125,
+          "y": 475
+        },
+        {
+          "x": -32.8887939453125,
+          "y": 10
+        },
+        {
           "x": 40,
           "y": 10
-        },
-        {
-          "x": 0,
-          "y": 10
-        },
-        {
-          "x": 0,
-          "y": 415
-        },
-        {
-          "x": 70,
-          "y": 415
         }
       ],
       "source": {
         "direction": "Left",
-        "element": "0b26bd61-e683-462e-8003-4a9ef3c29fd3",
+        "element": "7bc3927c-c374-4919-b5d8-c3f0e66b6286",
         "multiplicity": "1",
         "role": ""
       },
       "target": {
         "direction": "Left",
-        "element": "7bc3927c-c374-4919-b5d8-c3f0e66b6286",
+        "element": "0b26bd61-e683-462e-8003-4a9ef3c29fd3",
         "multiplicity": "*",
         "role": ""
       },
-      "isManuallyLayouted": false
+      "isManuallyLayouted": true
     },
     "a2a60612-bc8a-4f24-acab-05d194da6600": {
       "id": "a2a60612-bc8a-4f24-acab-05d194da6600",
-      "name": "legata",
+      "name": "aggiorna",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": -50,
-        "y": 130,
-        "width": 808.9062490463257,
-        "height": 303.77777671813965
+        "x": 130,
+        "y": 180,
+        "width": 686.412036895752,
+        "height": 313.77777671813965
       },
       "path": [
         {
           "x": 0,
-          "y": 265
+          "y": 275
         },
         {
-          "x": 795,
-          "y": 265
+          "x": 672.5,
+          "y": 275
         },
         {
-          "x": 795,
+          "x": 672.5,
           "y": 0
         }
       ],
@@ -1770,7 +1758,7 @@
         "role": ""
       },
       "target": {
-        "direction": "Down",
+        "direction": "Bottomleft",
         "element": "7acf9da7-083d-475b-a548-d0abcc7b54a5",
         "multiplicity": "1",
         "role": ""
@@ -1859,8 +1847,8 @@
       "bounds": {
         "x": -90,
         "y": 160,
-        "width": 273.9062490463257,
-        "height": 160
+        "width": 220,
+        "height": 200
       },
       "path": [
         {
@@ -1869,14 +1857,14 @@
         },
         {
           "x": 5,
-          "y": 160
+          "y": 195.5555419921875
         },
         {
-          "x": 260,
-          "y": 160
+          "x": 210,
+          "y": 195.5555419921875
         },
         {
-          "x": 260,
+          "x": 210,
           "y": 0
         }
       ],
@@ -1887,44 +1875,44 @@
         "role": ""
       },
       "target": {
-        "direction": "Down",
+        "direction": "Bottomleft",
         "element": "81a40ee3-e579-48a1-8dd9-34907d53a311",
         "multiplicity": "1",
         "role": ""
       },
-      "isManuallyLayouted": false
+      "isManuallyLayouted": true
     },
     "a09aacc4-ab1b-4aa9-9844-333349925580": {
       "id": "a09aacc4-ab1b-4aa9-9844-333349925580",
-      "name": "genera",
+      "name": "alimenta",
       "type": "ClassBidirectional",
       "owner": null,
       "bounds": {
-        "x": -795,
-        "y": -5,
-        "width": 1435,
-        "height": 535
+        "x": -745,
+        "y": 45,
+        "width": 1495,
+        "height": 525
       },
       "path": [
         {
-          "x": 1435,
+          "x": 1495,
           "y": 10
         },
         {
-          "x": 1395,
+          "x": 1455,
           "y": 10
         },
         {
-          "x": 1395,
-          "y": 535
+          "x": 1455,
+          "y": 525
         },
         {
           "x": 5,
-          "y": 535
+          "y": 525
         },
         {
           "x": 5,
-          "y": 495
+          "y": 485
         }
       ],
       "source": {
@@ -1934,48 +1922,9 @@
         "role": ""
       },
       "target": {
-        "direction": "Down",
+        "direction": "Bottomright",
         "element": "f1e937c5-c46d-4705-b708-5d9b37ef60c6",
         "multiplicity": "1",
-        "role": ""
-      },
-      "isManuallyLayouted": false
-    },
-    "00717e20-616f-446b-88f6-53c091f06872": {
-      "id": "00717e20-616f-446b-88f6-53c091f06872",
-      "name": "",
-      "type": "ClassBidirectional",
-      "owner": null,
-      "bounds": {
-        "x": -1130,
-        "y": 280,
-        "width": 220,
-        "height": 166
-      },
-      "path": [
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 145
-        },
-        {
-          "x": 220,
-          "y": 145
-        }
-      ],
-      "source": {
-        "direction": "Down",
-        "element": "13f2327e-c44c-4cb3-8132-c1a71c65a72c",
-        "multiplicity": "",
-        "role": ""
-      },
-      "target": {
-        "direction": "Left",
-        "element": "f1e937c5-c46d-4705-b708-5d9b37ef60c6",
-        "multiplicity": "",
         "role": ""
       },
       "isManuallyLayouted": false
