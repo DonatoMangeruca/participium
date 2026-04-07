@@ -170,20 +170,6 @@
       "stereotype": "external system",
       "displayStereotype": true
     },
-    "1a91095e-669a-4a2d-9546-f1561da942d0": {
-      "id": "1a91095e-669a-4a2d-9546-f1561da942d0",
-      "name": "Object Storage (Cloud)",
-      "type": "DeploymentNode",
-      "owner": null,
-      "bounds": {
-        "x": -840,
-        "y": -60,
-        "width": 340,
-        "height": 70
-      },
-      "stereotype": "external system",
-      "displayStereotype": true
-    },
     "ff186d0d-caf1-4509-9569-5bd9b5d8cd8f": {
       "id": "ff186d0d-caf1-4509-9569-5bd9b5d8cd8f",
       "name": "Servizio Email",
@@ -236,20 +222,6 @@
         "height": 40
       }
     },
-    "ca991774-f4df-4915-a290-7e4857a9082e": {
-      "id": "ca991774-f4df-4915-a290-7e4857a9082e",
-      "name": "Backup (Cloud)",
-      "type": "DeploymentNode",
-      "owner": null,
-      "bounds": {
-        "x": -850,
-        "y": 210,
-        "width": 340,
-        "height": 70
-      },
-      "stereotype": "external system",
-      "displayStereotype": true
-    },
     "d3749dc5-a212-4428-b118-4a0b31c32449": {
       "id": "d3749dc5-a212-4428-b118-4a0b31c32449",
       "name": "OpenStreetMap",
@@ -258,6 +230,48 @@
       "bounds": {
         "x": -130,
         "y": -680,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "015c144c-daf3-4f5d-848e-d478fbfc7599": {
+      "id": "015c144c-daf3-4f5d-848e-d478fbfc7599",
+      "name": "Servizio Cloud",
+      "type": "DeploymentNode",
+      "owner": null,
+      "bounds": {
+        "x": -840,
+        "y": -50,
+        "width": 370,
+        "height": 320
+      },
+      "stereotype": "node",
+      "displayStereotype": true
+    },
+    "1a91095e-669a-4a2d-9546-f1561da942d0": {
+      "id": "1a91095e-669a-4a2d-9546-f1561da942d0",
+      "name": "Object Storage ",
+      "type": "DeploymentNode",
+      "owner": "015c144c-daf3-4f5d-848e-d478fbfc7599",
+      "bounds": {
+        "x": -830,
+        "y": 20,
+        "width": 340,
+        "height": 70
+      },
+      "stereotype": "external system",
+      "displayStereotype": true
+    },
+    "ca991774-f4df-4915-a290-7e4857a9082e": {
+      "id": "ca991774-f4df-4915-a290-7e4857a9082e",
+      "name": "Servizio di Backup",
+      "type": "DeploymentNode",
+      "owner": "015c144c-daf3-4f5d-848e-d478fbfc7599",
+      "bounds": {
+        "x": -830,
+        "y": 130,
         "width": 340,
         "height": 70
       },
@@ -365,9 +379,9 @@
       "type": "DeploymentAssociation",
       "owner": null,
       "bounds": {
-        "x": -500,
-        "y": -65,
-        "width": 370,
+        "x": -470,
+        "y": -50,
+        "width": 340,
         "height": 41
       },
       "path": [
@@ -376,13 +390,13 @@
           "y": 40
         },
         {
-          "x": 370,
+          "x": 340,
           "y": 40
         }
       ],
       "source": {
         "direction": "Right",
-        "element": "1a91095e-669a-4a2d-9546-f1561da942d0"
+        "element": "015c144c-daf3-4f5d-848e-d478fbfc7599"
       },
       "target": {
         "direction": "Left",
@@ -399,12 +413,12 @@
         "x": -670,
         "y": -170,
         "width": 58.747291564941406,
-        "height": 110
+        "height": 120
       },
       "path": [
         {
           "x": 0,
-          "y": 110
+          "y": 120
         },
         {
           "x": 0,
@@ -413,7 +427,7 @@
       ],
       "source": {
         "direction": "Up",
-        "element": "1a91095e-669a-4a2d-9546-f1561da942d0"
+        "element": "015c144c-daf3-4f5d-848e-d478fbfc7599"
       },
       "target": {
         "direction": "Down",
@@ -427,9 +441,9 @@
       "type": "DeploymentAssociation",
       "owner": null,
       "bounds": {
-        "x": -510,
-        "y": 205,
-        "width": 380,
+        "x": -470,
+        "y": 155,
+        "width": 340,
         "height": 41
       },
       "path": [
@@ -438,13 +452,13 @@
           "y": 40
         },
         {
-          "x": 380,
+          "x": 340,
           "y": 40
         }
       ],
       "source": {
         "direction": "Right",
-        "element": "ca991774-f4df-4915-a290-7e4857a9082e"
+        "element": "015c144c-daf3-4f5d-848e-d478fbfc7599"
       },
       "target": {
         "direction": "Left",
