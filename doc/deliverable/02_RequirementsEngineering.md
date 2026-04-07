@@ -29,12 +29,14 @@ Viene usato per garantire Disaster Recovery e persistenza di immagini e dati nel
 
 | ID    | Interface             | Actor                                   | Physical interface                      | Logical interface                              |
 |-------|----------------------|-----------------------------------------|-----------------------------------------|------------------------------------------------|
-| IF-01 | Portale Cittadino    | Cittadino (Registrato/Visitatore)       | Smartphone/PC con connessione a Internet| Web App Responsive                             |
-| IF-02 | Dashboard Operativa  | Operatore (Uffici Comunali)             | PC con connessione a Internet           | Dashboard di gestione segnalazioni              |
-| IF-03 | Pannello Admin       | Amministratore                          | PC con connessione a Internet           | Dashboard di amministrazione e analytics        |
-| IF-04 | Servizio Mappe      | OpenStreetMap                           | Connessione a Internet                  | API REST / Tile Server                         |
-| IF-05 | Servizio Notifiche/Email | Knock / Firebase / Provider SMTP   | Connessione a Internet                  | API / SDK                                      |
-| IF-06 | Storage Multimediale | Content Delivery Network (CDN)          | Connessione a Internet                  | API / Protocollo HTTPS per gestione foto        |
+| IF-01 | Portale Cittadino    | Utente (Registrato/Visitatore)       | Smartphone/PC con connessione a Internet| Web App Responsive                             |
+| IF-02 | Dashboard Operativa  | Operatore Comunale             | PC con connessione a Internet           | Dashboard di gestione segnalazioni              |
+| IF-03 | Pannello Admin       | Amministratore                          | PC con connessione a Internet           | Dashboard di amministrazione e analisi statistiche        |
+| IF-04 | Servizio di Mappe      | OpenStreetMap                           | Connessione a Internet                  | API REST e Tile Server per visualizzione mappe                         |
+| IF-05 | Servizio Email | Provider SMTP   | Connessione a Internet                  | API / Protocollo SMTP                                      |
+| IF-06 | Servizio Notifiche | Knock / Firebase   | Connessione a Internet                  | API e SDK per notifiche push e in tempo reale                                      | 
+| IF-07 | Gestione dello Storage | Provider di Cloud Server (AWS, Google Cloud, Microsoft Azure)          | Connessione a Internet                  | API / Protocollo HTTPS per gestione foto e file       |
+| IF-08 | Content Delivery | Content Delivery Network (CDN)          | Connessione a Internet                  | API / Protocollo HTTPS per distribuzione ottimizzata dei contenuti        |
 ---
 
 # 4) Personas
