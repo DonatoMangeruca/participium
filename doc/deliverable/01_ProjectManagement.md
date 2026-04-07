@@ -46,27 +46,30 @@
 | 3   | Architettura                                 | D3, D4, I3               |
 | 3.1 | Progettazione delle API                                     | D4                       |
 | 3.2 | Selezione di framework e tecnologie          | D3                     |
-| 3.3 | Integrazione tra backend e frontend     | D3                       |
 | 4   | Sviluppo                                   | D8, S1, S2, S3, S4, S5, S6, S7, S8, S9, I3 |
 | 4.1 | Implementazione del database                       | I3                       |
 | 4.2 | Sviluppo backend                           | S2, S3, S4, S7           |
 | 4.3 | Sviluppo frontend                          | S1, S5, S8, S9           |
-| 5   | Media Storage                                 | I5, I4                   |
+| 5   | Storage multimediale                                 | I4                   |
 | 6   | System Integration                            | D6, S1, S2, S6                 |
 | 6.1 | Integrazione dei componenti di sistema (backend, frontend, servizi esterni)              | S1, S2, S6                   |
-| 6.2 | Test funzionali                            | D6                       |
+| 6.2 | Testing funzionale                            | D6                       |
 | 7   | Quality assurance                             | D6, I5                   |
 | 7.1 | Logging                          | I5                       |
 | 7.2 | Verifica della qualità del sistema                   | D6                       |
 | 8   | Gestione del rilascio                            | D10, D7, D5, I2, I6      |
-| 8.1 | System deployment                             | I2, D10, I6                 |
+| 8.1 | Deployment                             | I2, D10, I6                 |
 | 8.2 | Preparazione dei manuali utente e amministratore | D5, D7                   |
 | 9   | Gestione della documentazione                      | D3, D4, D5, D6, D7, D8, D10, D11 |
 | 9.1 | Redazione della documentazione dell'architettura e delle API   | D3, D4                   |
 | 9.2 | Redazione della documentazione tecnica e dei manuali  | D5, D7, D10              |
 | 9.3 | Redazione della documentazione relativa alla sicurezza e alle licenze | D8, D11                  |
 
+### Note
 
+- **Gestione contenuti multimediali**: è stata modellata come attività separata perché il caricamento e la distribuzione delle immagini avvengono tramite servizi esterni (CDN / Object Storage). Questa scelta evita di sovraccaricare i server comunali, riduce il carico sull’infrastruttura applicativa e migliora scalabilità e prestazioni.
+
+- **Integrazione del sistema**: rappresenta una fase critica in quanto coinvolge l’integrazione tra componenti interne (frontend, backend, database) e servizi esterni (mappe, notifiche, email, CDN). Eventuali incompatibilità possono compromettere il corretto funzionamento del sistema, per questo viene trattata come fase distinta.
 ---
 
 # Gantt, dependencies, and critical path
@@ -74,29 +77,35 @@
 ## Activity table
 | ID   | Activity                                   | Duration | Dependencies            | Start | End | Critical | Milestone      |
 |------|---------------------------------------------|----------|-------------------------|-------|-----|----------|---------------|
-| T1   | Project management (startup and planning)   | 3        | //                      | W1    | W3  | SI       | Project Start |
-| T2   | Requirements collection and analysis        | 2        | T1                      | W4    | W5  | SI       | Req. Signed   |
-| T3.1 | Progettazione API                           | 3        | T2                      | W6    | W8  | SI       |               |
-| T3.2 | Selezione framework e tecnologie            | 1        | T2                      | W6    | W6  | NO       |               |
-| T4.1 | Database implementation                     | 2        | T2, T3.1                | W9    | W10 | SI       |               |
-| T4.2 | Backend development                         | 8        | T3.1, T4.1              | W11   | W18 | SI       |               |
-| T4.3 | Frontend development                        | 8        | T3.1, T4.2              | W13   | W20 | SI       |               |
-| T5   | Media storage                               | 2        | T3.1, T3.2              | W10   | W11 | NO       |               |
-| T6.1 | Integration of system components            | 2        | T4.2, T5, T4.3          | W21   | W22 | SI       |               |
-| T6.2 | Functional testing                          | 2        | T4.2, T5, T4.3, T6.1    | W23   | W24 | SI       |               |
-| T7.1 | Logging verification                        | 1        | T6.2                    | W25   | W25 | SI       |               |
-| T7.2 | System quality verification                 | 2        | T6.2                    | W25   | W26 | NO       |               |
-| T8.1 | System deployment                           | 1        | T7.1                    | W28   | W28 | SI       | Go Live       |
-| T8.2 | Preparation of user and admin manuals       | 2        | T8.1                    | W29   | W30 | NO       |               |
-| T9.1 | Architecture and API documentation          | 2        | T5                      | W12   | W13 | NO       |               |
-| T9.2 | Technical documentation and manuals         | 2        | T8.1                    | W30   | W31 | SI       |               |
-| T9.3 | Security and licenses documentation         | 1        | T8.1                    | W32   | W32 | SI       | Project Close |
+| T1   | Gestione del progetto (avvio e pianificazione)    | 3        | //                      | W1    | W3  | SI       | Project Start |
+| T2   | Raccolta e analisi dei requisiti        | 2        | T1                      | W4    | W5  | SI       | Req. Signed   |
+| T3.1 | Progettazione delle API                              | 3        | T2                      | W6    | W8  | SI       |               |
+| T3.2 | Selezione di framework e tecnologie             | 1        | T2                      | W6    | W6  | NO       |               |
+| T4.1 | Implementazione del database                      | 2        | T2, T3.1                | W9    | W10 | SI       |               |
+| T4.2 | Sviluppo backend                        | 8        | T3.1, T4.1              | W11   | W18 | SI       |               |
+| T4.3 | Sviluppo frontend                         | 8        | T3.1, T4.2              | W13   | W20 | SI       |               |
+| T5   | Storage multimediale                               | 2        | T3.1, T3.2              | W10   | W11 | NO       |               |
+| T6.1 | Integrazione dei componenti di sistema (backend, frontend, servizi esterni)           | 2        | T4.2, T5, T4.3          | W21   | W22 | SI       |               |
+| T6.2 | Testing funzionale                          | 2        | T4.2, T5, T4.3, T6.1    | W23   | W24 | SI       |               |
+| T7.1 | Logging                      | 1        | T6.2                    | W25   | W25 | SI       |               |
+| T7.2 | Verifica della qualità del sistema                | 2        | T6.2                    | W25   | W26 | NO       |               |
+| T8.1 | Deployment                          | 1        | T7.1                    | W28   | W28 | SI       | Go Live       |
+| T8.2 | Preparazione dei manuali utente e amministratore      | 2        | T8.1                    | W29   | W30 | NO       |               |
+| T9.1 |  Redazione della documentazione dell'architettura e delle API           | 2        | T5                      | W12   | W13 | NO       |               |
+| T9.2 | Redazione della documentazione tecnica e dei manuali         | 2        | T8.1                    | W30   | W31 | SI       |               |
+| T9.3 | Redazione della documentazione relativa alla sicurezza e alle licenze         | 1        | T8.1                    | W32   | W32 | SI       | Project Close |
 
 
 ## Critical path
 `T1 → T2 → T3.1 → T4.1 → T4.2 → T4.3 → T6.1 → T6.2 → T7.1 → T8.1 → T9.2 → T9.3`
 
 ![Gantt Diagram](../../data/img/image.png)
+
+### Note
+
+- **Parallelizzazione sviluppo**: backend e frontend vengono sviluppati in parallelo per ridurre la durata complessiva del progetto, assumendo API definite in fase di progettazione.
+
+- **Integrazione e testing sequenziali**: System Integration e test funzionali avvengono dopo lo sviluppo completo, essendo fasi critiche che richiedono tutte le componenti disponibili.
 ---
 
 
@@ -137,5 +146,5 @@ Risk level thresholds (by exposure):
 | R16 | Costi operativi e di storage superiori al previsto (server, manutenzione, immagini)             | Business | 3 | 5 |          15 | Alto       | Definizione di un documento dei Costi (Total Cost of Ownership), compressione immagini e ottimizzazione dello storage                                                                                           |
 | R17 | Segnalazione di Emergenze Critiche all'applicazione invece che ai numeri di emergenza (es. 112) | Legale | 3 | 3 |           9 | Medio      | Disclaimer non removibile che esplicita il fatto di avvalersi dei numeri di emergenza invece che all'applicazione in caso di incendi, crolli e altre emergenze critiche e sua aggiunta nei Termini di Servizio. |
 
-### note
-Il grado di esposizione è stato particolarmente influenzato da scelte di carattere economico e da rischi legati alla sicurezza e stabilità del sistema.
+### Note
+- Il grado di esposizione è stato particolarmente influenzato da scelte di carattere economico e da rischi legati alla sicurezza e stabilità del sistema.
