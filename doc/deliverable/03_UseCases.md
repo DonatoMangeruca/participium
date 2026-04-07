@@ -375,4 +375,4 @@ Add one narrative for each use case shown in the diagram.
 | UC-19 | FR-24.2                                                               |
 | UC-20 | FR-24.1                                                               |
 | UC-21 | FR-25                                                                 |
-| UC-22 | FR-26                                                                 |r
+| UC-22 | FR-26                                                                 |
