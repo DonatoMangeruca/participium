@@ -41,30 +41,30 @@
 ### WBS with traceability to PBS
 | ID  | Work package                                   | Traced PBS outputs (IDs) |
 |-----|-----------------------------------------------|--------------------------|
-| 1   | Project management (startup and planning)     | D1, D9, I1               |
-| 2   | Requirements collection and analysis          | D1, D2                   |
-| 3   | Architecture                                  | D3, D4, I3               |
-| 3.1 | API design                                    | D4                       |
-| 3.2 | Framework and technologies selection          | D3 S6                      |
-| 3.3 | Integration between backend and frontend      | D3                       |
-| 4   | Development                                   | D8, S1, S2, S3, S4, S5, S6, S7, S8, S9, I3 |
-| 4.1 | Database implementation                       | I3                       |
-| 4.2 | Backend development                           | S2, S3, S4, S7           |
-| 4.3 | Frontend development                          | S1, S5, S8, S9           |
-| 5   | Media storage                                 | I5, I4                   |
-| 6   | System integration                            | D6, S1, S2, S6                 |
-| 6.1 | Integration of system components              | S1, S2, S6                   |
-| 6.2 | Functional testing                            | D6                       |
+| 1   | Gestione del progetto (avvio e pianificazione)     | D1, D9, I1               |
+| 2   | Raccolta e analisi dei requisiti          | D1, D2                   |
+| 3   | Architettura                                 | D3, D4, I3               |
+| 3.1 | Progettazione delle API                                     | D4                       |
+| 3.2 | Selezione di framework e tecnologie          | D3                     |
+| 3.3 | Integrazione tra backend e frontend     | D3                       |
+| 4   | Sviluppo                                   | D8, S1, S2, S3, S4, S5, S6, S7, S8, S9, I3 |
+| 4.1 | Implementazione del database                       | I3                       |
+| 4.2 | Sviluppo backend                           | S2, S3, S4, S7           |
+| 4.3 | Sviluppo frontend                          | S1, S5, S8, S9           |
+| 5   | Media Storage                                 | I5, I4                   |
+| 6   | System Integration                            | D6, S1, S2, S6                 |
+| 6.1 | Integrazione dei componenti di sistema (backend, frontend, servizi esterni)              | S1, S2, S6                   |
+| 6.2 | Test funzionali                            | D6                       |
 | 7   | Quality assurance                             | D6, I5                   |
-| 7.1 | Logging verification                          | I5                       |
-| 7.2 | System quality verification                   | D6                       |
-| 8   | Release management                            | D10, D7, D5, I2, I6      |
+| 7.1 | Logging                          | I5                       |
+| 7.2 | Verifica della qualità del sistema                   | D6                       |
+| 8   | Gestione del rilascio                            | D10, D7, D5, I2, I6      |
 | 8.1 | System deployment                             | I2, D10, I6                 |
-| 8.2 | Preparation of user and administrator manuals | D5, D7                   |
-| 9   | Documentation management                      | D3, D4, D5, D6, D7, D8, D10, D11 |
-| 9.1 | Architecture and API documentation drafting   | D3, D4                   |
-| 9.2 | Technical documentation and manuals drafting  | D5, D7, D10              |
-| 9.3 | Security and licenses documentation drafting  | D8, D11                  |
+| 8.2 | Preparazione dei manuali utente e amministratore | D5, D7                   |
+| 9   | Gestione della documentazione                      | D3, D4, D5, D6, D7, D8, D10, D11 |
+| 9.1 | Redazione della documentazione dell'architettura e delle API   | D3, D4                   |
+| 9.2 | Redazione della documentazione tecnica e dei manuali  | D5, D7, D10              |
+| 9.3 | Redazione della documentazione relativa alla sicurezza e alle licenze | D8, D11                  |
 
 
 ---
