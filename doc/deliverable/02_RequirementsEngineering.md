@@ -2,7 +2,7 @@
 
 | ID     | Stakeholder name | Description | Role | Main concerns |
 |:-------|:-----------------|:------------|:-----|:--------------|
-| STK-01 |    Utenti              |   Include i visitatori che possono accedere al portale pubblico solo per consultare i dati e gli utenti registrati che possono anche inserire segnalazioni, seguirne l’evoluzione e interagire con il Comune         |  Utenti utilizzatori della piattaforma       |      Trasparenza del processo di risoluzione di una problematica, Accesibilità e Usabilità da diversi dispositivi e Protezione dell'anonimato per gli utenti che lo richiedano         |
+| STK-01 |    Utenti              |   Include i visitatori che possono accedere al portale pubblico solo per consultare i dati e gli utenti registrati che possono anche inserire segnalazioni, seguirne l’evoluzione e interagire con il Comune         |  Utenti utilizzatori della piattaforma       |      Trasparenza del processo di risoluzione di una problematica, Accessibilità e Usabilità da diversi dispositivi e Protezione dell'anonimato per gli utenti che lo richiedano         |
 | STK-02 | Operatori Comunali | Include il personale tecnico e amministrativo dei vari uffici e sono responsabili della revisione delle nuove segnalazioni e della gestione di quelle prese in carico | Operatori della piattaforma | Efficienza nel trovare problematiche cittadine, Ottimizzazione del workload, Velocità e parziale automatizzazione nella comunicazione con gli utenti, Categorizzazione delle segnalazioni |
 | STK-03 | Amministratori | Gestiscono aspetti di configurazione e accedono ad analisi avanzate | Gestori del sistema | Integrità del sistema e monitoraggio della continuità operativa, Gestione della configurazione, Analisi e Tracking delle statistiche pubbliche e private, Gestione della sicurezza e privacy |
 | STK-04 | OpenStreetMap | Piattaforma esterna che offre il servizio di geolocalizzazione | Map data Provider | Disponibilità, Documentazione, Accuratezza dei dati |
@@ -17,11 +17,12 @@
 
 #### Note
 Abbiamo deciso di affidarci ai seguenti servizi esterni per garantire scalabilità, affidabilità e sicurezza del sistema:
-- un servizio di backup per garantire la sicurezza e il recupero dei dati e dei file, nel caso in cui i server del comune dovessero fallire.
-- una CDN per migliorare le prestazioni nella distribuzione dei contenuti statici (es. immagini) e contribuire alla protezione del sistema da attacchi DDoS e picchi di traffico.
-- un servizio email esterno per l’invio affidabile di notifiche e comunicazioni agli utenti.
-- un servizio di notifiche per la gestione di notifiche push o real-time, qualora il sistema venga esteso con client mobile o funzionalità avanzate.
-- un servizio di mappe (OpenStreetMap) per la gestione e visualizzazione della geolocalizzazione delle segnalazioni
+- un servizio Cloud per garantire la sicurezza e il recupero dei dati e dei file, nel caso in cui i server del comune dovessero fallire.
+Viene usato per garantire Disaster Recovery e persistenza di immagini e dati nel tempo. 
+- una Content Delivery Network (CDN) per migliorare le prestazioni nella distribuzione dei contenuti statici (es. immagini) e contribuire alla protezione del sistema da attacchi DDoS e picchi di traffico.
+- un Servizio Email esterno per l’invio affidabile di notifiche e comunicazioni agli utenti, garantendo la consegna delle email grazie a infrastrutture dedicate in grado di gestire grosse moli di email e di evitare i filtri antispam.
+- un Servizio di Notifiche per la gestione di notifiche push o real-time, qualora il sistema venga esteso con client mobile o funzionalità avanzate, permettendo inoltre di gestire code di messaggi e astrazione dell'invio di notifiche su canali differenti come Chrome, Android, iOS, etc.
+- un Servizio di Mappe esterno (OpenStreetMap) per la gestione e visualizzazione spaziale delle segnalazioni, mediante l'uso delle API di geolocalizzazione e visualizzazione mappe, evitando di dover sviluppare e mantenere un sistema di mappe proprietario.
 ---
 
 # 3) Interfaces
