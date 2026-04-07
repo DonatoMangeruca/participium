@@ -6,7 +6,7 @@
 | STK-02 | Operatori Comunali | Include il personale tecnico e amministrativo dei vari uffici e sono responsabili della revisione delle nuove segnalazioni e della gestione di quelle prese in carico | Operatori della piattaforma | Efficienza nel trovare problematiche cittadine, Ottimizzazione del workload, Velocità e parziale automatizzazione nella comunicazione con gli utenti, Categorizzazione delle segnalazioni |
 | STK-03 | Amministratori | Gestiscono aspetti di configurazione e accedono ad analisi avanzate | Gestori del sistema | Integrità del sistema e monitoraggio della continuità operativa, Gestione della configurazione, Analisi e Tracking delle statistiche pubbliche e private, Gestione della sicurezza e privacy |
 | STK-04 | OpenStreetMap | Piattaforma esterna che offre il servizio di geolocalizzazione | Map data Provider | Disponibilità, Documentazione, Accuratezza dei dati |
-| STK-05 | Development Team | Responsabile dello sviluppo e del mantenimento della piattaforma | Sviluppatore SW | Efficienza e Manutenibilità del Codice, Gestione dei guasti, Bug Tracking, Versioning e CI/CD |
+| STK-05 | Development Team | Responsabile dello sviluppo e del mantenimento della piattaforma | Sviluppatore Software | Efficienza e Manutenibilità del Codice, Gestione dei guasti, Bug Tracking, Versioning e CI/CD |
 | STK-06 | Data Protection Officer (DPO) | Responsabile della protezione dei dati e del rispetto delle normative (GDPR) | Garante della protezione dei dati e della privacy aziendale | Verifica della conformità al GDPR, Protezione dei dati sensibili degli utenti, Tracciabilità delle attività |
 
 ---
@@ -15,7 +15,7 @@
 
 ![](../../data/img/context-diagram.png)
 
-#### Note
+#### NOTE AGGIUNTIVE: Context Diagram
 Abbiamo deciso di affidarci ai seguenti servizi esterni per garantire scalabilità, affidabilità e sicurezza del sistema:
 - un servizio Cloud per garantire la sicurezza e il recupero dei dati e dei file, nel caso in cui i server del comune dovessero fallire.
 Viene usato per garantire Disaster Recovery e persistenza di immagini e dati nel tempo. 
@@ -137,6 +137,13 @@ PER-7 | Stefano | Amministratore | Ingegnere informatico assegnato all'amministr
 | FR-25.8 | Il sistema deve mostrare statistiche relative al top 5% dei segnalanti | Media | US-16 | Analisi avanzata |
 | FR-26 | Il sistema deve consentire agli amministratori di configurare i parametri del sistema (limiti operativi, preferenze di notifica, categorie e stati predefiniti...)| Alta | US-15 | Configurazione generale del sistema |                                        |          |               |       |
 
+## NOTE AGGIUNTIVE: Functional Requirements
+- Abbiamo deciso di non includere requisiti funzionali addizionali riguardanti l'autenticazione tramite Single-Sign-On o tramite Provider Esterni per evitare di dover gestire complessità aggiuntive inerenti la sicurezza e la gestione dei dati personali degli utenti, oltre che per ottenere una riduzione dei costi di sviluppo e di manutenzione successiva del sistema.
+Inoltre abbiamo voluto mantenerequanto più possibile internamente la gestione delle credenziali degli utenti in modo da garantire un maggior controllo sui dati personali degli utenti, evitando di dover dipendere da servizi esterni per l'autenticazione che potrebbero essere soggetti a disservizi o a problemi di sicurezza.
+- Per quanto riguarda le segnalazioni anonime, abbiamo scelto di permettere agli utenti registrati di inserire segnalazioni anonime, mantenendo però l'associazione tra la segnalazione e l'utente a livello di sistema, potendo così garantire l'invio di notifiche sulla gestione della segnalazione e la possibilità di comunicare con gli operatori comunali, celando però l'identità del segnalante agli altri utenti, tutelando difatti la privacy degli utenti che lo richiedono, senza impedirgli però di utilizzare pienamente l'applicazione.
+- Abbiamo inoltre scelto di utilizzare OpenStreetMap per garantire la visualizzazione sulla mappa delle segnalazioni, senza però disporre di software proprietario, difatti abbattendo i costi, ma al tempo stesso garantendo un servizio di mappe affidabile, che rispetta in pieno l'obbiettivo del sistema di essere open-source e di essere utilizzabile da altri comuni.
+- La messaggistica diretta tra utenti e operatori comunali è pensata per essere asincrona, in modo da non dover garantire la presenza di un operatore comunale in tempo reale, offrendo al tempo stesso un canale diretto per chiedere informazioni aggiuntive o comunicare aggiornamenti sulla stato di una segnalazione, incrementando così la trasparenza nella gestione delle problematiche cittadine.
+- Inoltre abbiamo esplicitato quali statistiche debbano essere pubbliche e quali private, sia per evitare confusione all'utente registrato e al tempo stesso garantendo agli amministratori di avere statistiche più dettagliate per poter monitorare l'efficacia del sistema e degli operatori comunali, tutelando al tempo stesso la privacy degli utenti.
 
 ---
 
@@ -144,7 +151,7 @@ PER-7 | Stefano | Amministratore | Ingegnere informatico assegnato all'amministr
 
 | ID | Category | Requirement statement | Metric / Target | Verification | Priority | Notes |
 |:---|:---|:---|:---|:---|:---|:---|
-| NFR-01 | Scalabilità | Il sistema deve supportare almeno 500.000 utenti registrati | >= 500.000 utenti | Volume Testing | Alta | Abbiamo scelto questo valore avendo Torino circa 900_000 abitanti, di cui circa il 60% in età adatta a usare l'app |
+| NFR-01 | Scalabilità | Il sistema deve supportare almeno 500.000 utenti registrati | >= 500.000 utenti | Volume Testing | Alta | Abbiamo scelto questo valore avendo Torino circa 900.000 abitanti, di cui circa il 60% in età adatta a usare l'app |
 | NFR-02 | Scalabilità | Il sistema deve garantire l'accesso simultaneo a 50.000 utenti simultanei | >= 50.000 utenti simultanei | Load Testing | Alta | Abbiamo scelto un valore rappresentante il 10% dei residenti in età adatta |
 | NFR-03 | Disponibilità | La piattaforma deve garantire una disponibilità mensile di almeno il 99.5% | Uptime >= 99.5% | Monitoraggio continuo in produzione | Alta | Il sistema deve garantire una disponibilità pressoché totale, essendo un servizio critico per i cittadini |
 | NFR-04 | Sicurezza | Tutte le comunicazioni tra utenti e sistema devono essere crittografate mediante protocollo HTTPS (Cifratura in Transit) utilizzando lo standard TLS1.2 o successivi | HTTPS, TLS >= 1.2 | Security Audit | Alta | Viaggiando, all'interno delle segnalazioni, dati sensibili quali i metadati delle foto che possono contenere informazioni quali la posizione, è necessario garantire la sicurezza delle comunicazioni da attaccanti malintenzionati (Man-in-the-Middle) |
@@ -166,12 +173,12 @@ PER-7 | Stefano | Amministratore | Ingegnere informatico assegnato all'amministr
 | NFR-20 | Efficienza | La dimensione di ogni foto non deve eccedere una soglia massima fissata a 5MB a foto. La foto sarà inoltre compressa per ridurre le dimensioni nello storage. | Dimensione < 5MB, foto compressa | Test Funzionale | Media | Essendo le foto un elemento chiave della piattaforma, è importante ottimizzarne le dimensioni per migliorare le prestazioni e ridurre i costi di storage, utilizzando tecniche di compressione appropriate |
 | NFR-21 | Portabilità | Il Database del sistema deve supportare migrazione completa dei dati verso altri RDBMS tramite script di esportazione, per non obbligare i singoli comuni a utilizzare i Database di un Vendor specifico | Script migrazione compatibile con lo standard SQL e integrità dei dati post migrazione = 100% | Code Inspection e Integrity Testing | Bassa | Occorre garantire la portabilità dei dati per permettere la migrazione verso altri sistemi di database, essendo di fatto l'applicazione open-source e quindi indipendente da un singolo vendor |
 | NFR-22 | Prestazioni | La ricerca testuale e l'applicazione di filtri complessi nella visualizzazione tabellare devono restituire i risultati entro 2 secondi per non rovinare l'usabilità dell'applicazione | Risposta query <= 2s per il 95% dei casi | Database Load Testing e Query Profiling | Alta | Occorre ottimizzare le query per garantire tempi di risposta rapidi e una buona esperienza utente |
-| NFR-23 | Compatibilità | Le API pubbliche del sistema devono rispettare lo standard REST e usare solo il formato JSON per garantire massima interoperabilià con altri software già in uso nei vari comuni | uso di API REST, JSON | API Testing e Schema Validation | Alta | Occorre garantire la compatibilità delle API con i principali standard e formati utilizzati nei comuni, in modo da assicurare l'integrazione con altri servizi legacy senza problemi |
+| NFR-23 | Compatibilità | Le API pubbliche del sistema devono rispettare lo standard REST e usare solo il formato JSON per garantire massima interoperabilià con altri software già in uso nei vari comuni | Uso di API REST, JSON | API Testing e Schema Validation | Alta | Occorre garantire la compatibilità delle API con i principali standard e formati utilizzati nei comuni, in modo da assicurare l'integrazione con altri servizi legacy senza problemi |
 | NFR-24 | Affidabilità | Il sistema di geolocalizzazione deve registrare le coordinate della segnalazione con un margine di errore inferiore ai 10 metri rispetto alla posizione reale del GPS del dispositivo dell'utente che fa una segnalazione. | Errore GPS <= 10 metri | Field Testing e API Validation | Alta | Occorre garantire la precisione del sistema di geolocalizzazione per assicurare la corretta registrazione delle posizioni delle segnalazioni, per far si che gli utenti possano conoscere la posizione esatta del problema, ma anche per fare in modo che gli operatori comunali sappiano dove intervenire|
 | NFR-25 | Sicurezza | Il sistema deve implementare Rate Limiting durante la fase di autenticazione per evitare attacchi Brute Force o DoS, bloccando un indirizzo IP dopo 5 tentativi falliti in un minuto, per almeno 20 minuti | Blocco IP di 20 minuti dopo 5 tentativi falliti in 1 minuto | Penetration Testing | Alta | Occorre implementare misure di sicurezza per prevenire attacchi di malintenzionati e garantire la disponibilità del sistema in caso di attacchi o traffico eccessivo |
 
 
-## NOTE AGGIUNTIVE NON-FUNCTIONAL REQUIREMENTS:
+## NOTE AGGIUNTIVE: Non-Functional Requirements
 #### Dimensione del Sistema, Scalabilità e Disponibilità:
 - Le nostre scelte di Scalabilità sono state fatte su base percentuale, rispetto alla popolazione che realmente potrebbe usufruire del servizio, considerando che esiste una parte di popolazione che non è interessata a questo tipo di servizio o che non saprebbe come usarlo, come ad esempio persone anziane o molto giovani.
 - Abbiamo inoltre scelto di garantire un accesso simultaneo molto elevato, per garantire la disponibilità del servizio nei momenti di picco, come ad esmpio in caso di agenti atmosferici avversi che possono causare un drastico aumento delle segnalazioni e degli accessi al sistema da parte dei cittadini che sono interessati nel fornire o nel ricevere aggiornamenti.
