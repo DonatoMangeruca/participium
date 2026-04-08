@@ -36,7 +36,7 @@
     },
     "d6e1673d-5955-4651-a424-858a540b658d": {
       "id": "d6e1673d-5955-4651-a424-858a540b658d",
-      "name": "Visitatore",
+      "name": "Utente Visitatore",
       "type": "UseCaseActor",
       "owner": null,
       "bounds": {
