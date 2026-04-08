@@ -99,7 +99,7 @@
 ## Critical path
 `T1 → T2 → T3.1 → T4.1 → T4.2 → T4.3 → T6.1 → T6.2 → T7.1 → T8.1 → T9.2 → T9.3`
 
-![Gantt Diagram](../../data/img/image.png)
+![Gantt Diagram](../../data/img/gantt.png)
 
 ### Note
 
