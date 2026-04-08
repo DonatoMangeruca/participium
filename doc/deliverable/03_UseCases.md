@@ -359,20 +359,22 @@ Add one narrative for each use case shown in the diagram.
 | UC-03 | FR-01.2 |
 | UC-04 | FR-02 |
 | UC-05 | FR-05, FR-06 |
-| UC-06 | FR-04 |
-| UC-07 | FR-07.1, FR-07.2, FR-07.3, FR-07.4, FR-08, FR-09.1, FR-10.1, FR-11.1, |
-| UC-08 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
-| UC-09 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
-| UC-10 | FR-08, FR-10.1, FR-10.2, FR-10.3                                      |
-| UC-11 | FR-03, FR-11, FR-12, FR-13                                            |
-| UC-12 | FR-03, FR-11, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20                     |
-| UC-13 | FR-21                                                                   |
-| UC-14 | FR-03, FR-10.1, FR-11, FR-13, FR-14                                   |
-|UC-15| FR-22, FR-22.1, FR-23 |
-| UC-16 | FR-08, FR-10, FR-10.2, FR-22, FR-22.1, FR-23                          |
-| UC-17 | FR-06                                                                 |
-| UC-18 | FR-24, FR-24.3                                                        |
-| UC-19 | FR-24.2                                                               |
-| UC-20 | FR-24.1                                                               |
-| UC-21 | FR-25                                                                 |
-| UC-22 | FR-26                                                                 |
+| UC-06 | FR-01.3 |
+| UC-07 | FR-07, FR-07.1, FR-07.2, FR-07.3, FR-07.4, FR-07.5, FR-07.6, FR-08, FR-09, FR-09.1, FR-10, FR-10.1, FR-11, FR-11.1, |
+| UC-08 | FR-10, FR-10.1, FR-10.2                                      |
+| UC-09 | FR-10, FR-10.1, FR-10.2, FR-10.3                                      |
+| UC-10 | FR-10, FR-10.1, FR-10.2                                      |
+| UC-11 | FR-03, FR-12, FR-13                                            |
+| UC-12 | FR-03, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19                     |
+| UC-13 | FR-20                                                                   |
+| UC-14 | FR-13                                 |
+| UC-15 | FR-21, FR-21.1 |
+| UC-16 | FR-22                          |
+| UC-17 | FR-22.1                                                                 |
+| UC-18 | FR-23, FR-23.3                                                        |
+| UC-19 | FR-23, FR-23.2                                                               |
+| UC-20 | FR-23, FR-23.1                                                               |
+| UC-21 | FR-24, FR-24.1, FR-24.2, FR-24.3, FR-24.4                                                                 |
+| UC-22 | FR-25, FR-25.1, FR-25.2, FR-25.3, FR-25.4, FR-25.5, FR-25.6, FR-25.7, FR-25.8                                                           |
+| UC-23 | FR-26                                                           |
+
