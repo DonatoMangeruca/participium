@@ -2,7 +2,7 @@
   "version": "3.0.0",
   "type": "UseCaseDiagram",
   "size": {
-    "width": 3000,
+    "width": 2680,
     "height": 1480
   },
   "interactive": {
@@ -40,8 +40,8 @@
       "type": "UseCaseActor",
       "owner": null,
       "bounds": {
-        "x": -600,
-        "y": 340,
+        "x": -460,
+        "y": 260,
         "width": 80,
         "height": 140
       }
@@ -52,8 +52,8 @@
       "type": "UseCaseActor",
       "owner": null,
       "bounds": {
-        "x": -610,
-        "y": 580,
+        "x": -590,
+        "y": 550,
         "width": 80,
         "height": 140
       }
@@ -76,8 +76,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -260,
-        "y": -580,
+        "x": -270,
+        "y": -600,
         "width": 180,
         "height": 100
       }
@@ -88,8 +88,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 410,
-        "y": -560,
+        "x": 490,
+        "y": -600,
         "width": 230,
         "height": 100
       }
@@ -100,8 +100,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -290,
-        "y": -190,
+        "x": -520,
+        "y": -260,
         "width": 230,
         "height": 100
       }
@@ -112,7 +112,7 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -480,
+        "x": -270,
         "y": -240,
         "width": 160,
         "height": 100
@@ -124,8 +124,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -240,
-        "y": -80,
+        "x": -10,
+        "y": -180,
         "width": 270,
         "height": 100
       }
@@ -136,8 +136,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -270,
-        "y": 200,
+        "x": -280,
+        "y": 140,
         "width": 380,
         "height": 100
       }
@@ -148,8 +148,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 440,
-        "y": 170,
+        "x": 350,
+        "y": 120,
         "width": 390,
         "height": 100
       }
@@ -160,8 +160,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 120,
-        "y": 320,
+        "x": 100,
+        "y": 250,
         "width": 280,
         "height": 100
       }
@@ -172,8 +172,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 150,
-        "y": 470,
+        "x": 380,
+        "y": 390,
         "width": 320,
         "height": 100
       }
@@ -184,8 +184,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -40,
-        "y": -470,
+        "x": -50,
+        "y": -520,
         "width": 350,
         "height": 100
       }
@@ -196,8 +196,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 80,
-        "y": -340,
+        "x": 30,
+        "y": -360,
         "width": 410,
         "height": 100
       }
@@ -208,8 +208,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 180,
-        "y": -170,
+        "x": 440,
+        "y": -220,
         "width": 340,
         "height": 100
       }
@@ -220,8 +220,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -50,
-        "y": 70,
+        "x": -70,
+        "y": 20,
         "width": 270,
         "height": 100
       }
@@ -232,8 +232,8 @@
       "type": "UseCaseExternalSystem",
       "owner": null,
       "bounds": {
-        "x": 1120,
-        "y": -450,
+        "x": 1150,
+        "y": -500,
         "width": 170,
         "height": 100
       }
@@ -244,7 +244,7 @@
       "type": "UseCaseExternalSystem",
       "owner": null,
       "bounds": {
-        "x": 1120,
+        "x": 1080,
         "y": -690,
         "width": 170,
         "height": 100
@@ -252,13 +252,13 @@
     },
     "583e7ebf-8d55-4cbc-8603-968d123aa337": {
       "id": "583e7ebf-8d55-4cbc-8603-968d123aa337",
-      "name": "UC16: Notificare aggiornamento stato segnalazione",
+      "name": "UC-16: Notificare aggiornamento stato segnalazione",
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 910,
-        "y": 20,
-        "width": 410,
+        "x": 840,
+        "y": -10,
+        "width": 420,
         "height": 140
       }
     },
@@ -268,8 +268,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 680,
-        "y": -390,
+        "x": 730,
+        "y": -420,
         "width": 360,
         "height": 100
       }
@@ -280,8 +280,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 200,
-        "y": -30,
+        "x": 220,
+        "y": -90,
         "width": 440,
         "height": 100
       }
@@ -292,8 +292,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 640,
-        "y": 390,
+        "x": 780,
+        "y": 320,
         "width": 250,
         "height": 100
       }
@@ -304,8 +304,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 470,
-        "y": 580,
+        "x": 790,
+        "y": 550,
         "width": 250,
         "height": 100
       }
@@ -328,8 +328,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -190,
-        "y": 600,
+        "x": -260,
+        "y": 450,
         "width": 330,
         "height": 100
       }
@@ -340,22 +340,10 @@
       "type": "UseCaseExternalSystem",
       "owner": null,
       "bounds": {
-        "x": 1140,
-        "y": 310,
+        "x": 1120,
+        "y": 280,
         "width": 170,
         "height": 100
-      }
-    },
-    "66538f2d-f9d7-46ab-b8cc-336dcaa0edd6": {
-      "id": "66538f2d-f9d7-46ab-b8cc-336dcaa0edd6",
-      "name": "le cdn sono usate anche per la gestione e la compressione di immagini di grandi dimensioni",
-      "type": "ColorLegend",
-      "owner": null,
-      "bounds": {
-        "x": 760,
-        "y": 520,
-        "width": 720,
-        "height": 50
       }
     },
     "21222e4d-bf79-481b-8a1c-c201c7f1ded4": {
@@ -364,7 +352,7 @@
       "type": "UseCaseExternalSystem",
       "owner": null,
       "bounds": {
-        "x": 1190,
+        "x": 1140,
         "y": -190,
         "width": 170,
         "height": 100
@@ -376,9 +364,21 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": 380,
+        "x": 300,
         "y": -710,
         "width": 310,
+        "height": 100
+      }
+    },
+    "f9b3eb56-5f6c-410d-8a36-745e1af1b4ce": {
+      "id": "f9b3eb56-5f6c-410d-8a36-745e1af1b4ce",
+      "name": "UC-23: Gestione configurazione di sistema",
+      "type": "UseCase",
+      "owner": null,
+      "bounds": {
+        "x": 200,
+        "y": 570,
+        "width": 380,
         "height": 100
       }
     }
@@ -453,17 +453,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": -530,
-        "width": 260,
-        "height": 190
+        "y": -550,
+        "width": 250,
+        "height": 210
       },
       "path": [
         {
           "x": 0,
-          "y": 190
+          "y": 210
         },
         {
-          "x": 260,
+          "x": 250,
           "y": 0
         }
       ],
@@ -483,10 +483,10 @@
       "type": "UseCaseInclude",
       "owner": null,
       "bounds": {
-        "x": -170,
-        "y": -580,
-        "width": 580,
-        "height": 70
+        "x": -180,
+        "y": -600,
+        "width": 670,
+        "height": 50
       },
       "path": [
         {
@@ -494,8 +494,8 @@
           "y": 0
         },
         {
-          "x": 580,
-          "y": 70
+          "x": 670,
+          "y": 50
         }
       ],
       "source": {
@@ -516,7 +516,7 @@
       "bounds": {
         "x": -520,
         "y": -190,
-        "width": 40,
+        "width": 250,
         "height": 260
       },
       "path": [
@@ -525,7 +525,7 @@
           "y": 260
         },
         {
-          "x": 40,
+          "x": 250,
           "y": 0
         }
       ],
@@ -546,17 +546,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": -115,
-        "width": 230,
-        "height": 185
+        "y": -185,
+        "width": 1,
+        "height": 255
       },
       "path": [
         {
           "x": 0,
-          "y": 185
+          "y": 255
         },
         {
-          "x": 230,
+          "x": 0,
           "y": 0
         }
       ],
@@ -577,17 +577,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": -30,
-        "width": 280,
-        "height": 100
+        "y": -130,
+        "width": 510,
+        "height": 200
       },
       "path": [
         {
           "x": 0,
-          "y": 100
+          "y": 200
         },
         {
-          "x": 280,
+          "x": 510,
           "y": 0
         }
       ],
@@ -609,13 +609,13 @@
       "bounds": {
         "x": -520,
         "y": 70,
-        "width": 250,
-        "height": 180
+        "width": 240,
+        "height": 120
       },
       "path": [
         {
-          "x": 250,
-          "y": 180
+          "x": 240,
+          "y": 120
         },
         {
           "x": 0,
@@ -638,18 +638,18 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -520,
-        "y": 220,
-        "width": 960,
-        "height": 190
+        "x": -380,
+        "y": 170,
+        "width": 730,
+        "height": 160
       },
       "path": [
         {
           "x": 0,
-          "y": 190
+          "y": 160
         },
         {
-          "x": 960,
+          "x": 730,
           "y": 0
         }
       ],
@@ -669,18 +669,18 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -520,
-        "y": 370,
-        "width": 640,
-        "height": 40
+        "x": -380,
+        "y": 300,
+        "width": 480,
+        "height": 30
       },
       "path": [
         {
           "x": 0,
-          "y": 40
+          "y": 30
         },
         {
-          "x": 640,
+          "x": 480,
           "y": 0
         }
       ],
@@ -700,9 +700,9 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -520,
-        "y": 410,
-        "width": 670,
+        "x": -380,
+        "y": 330,
+        "width": 760,
         "height": 110
       },
       "path": [
@@ -711,7 +711,7 @@
           "y": 0
         },
         {
-          "x": 670,
+          "x": 760,
           "y": 110
         }
       ],
@@ -732,17 +732,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": -420,
-        "width": 480,
-        "height": 80
+        "y": -470,
+        "width": 470,
+        "height": 130
       },
       "path": [
         {
           "x": 0,
-          "y": 80
+          "y": 130
         },
         {
-          "x": 480,
+          "x": 470,
           "y": 0
         }
       ],
@@ -764,8 +764,8 @@
       "bounds": {
         "x": -520,
         "y": -340,
-        "width": 600,
-        "height": 50
+        "width": 550,
+        "height": 30
       },
       "path": [
         {
@@ -773,8 +773,8 @@
           "y": 0
         },
         {
-          "x": 600,
-          "y": 50
+          "x": 550,
+          "y": 30
         }
       ],
       "source": {
@@ -795,8 +795,8 @@
       "bounds": {
         "x": -520,
         "y": -340,
-        "width": 700,
-        "height": 220
+        "width": 960,
+        "height": 170
       },
       "path": [
         {
@@ -804,44 +804,13 @@
           "y": 0
         },
         {
-          "x": 700,
-          "y": 220
+          "x": 960,
+          "y": 170
         }
       ],
       "source": {
         "direction": "Right",
         "element": "2b5c61ea-6d45-4907-ba76-206fbc93682f"
-      },
-      "target": {
-        "direction": "Left",
-        "element": "63a0a959-63c5-4f54-99e8-62eb3b8ce345"
-      },
-      "isManuallyLayouted": false
-    },
-    "62a95d09-3d2a-4c19-8476-929e40630e37": {
-      "id": "62a95d09-3d2a-4c19-8476-929e40630e37",
-      "name": "",
-      "type": "UseCaseAssociation",
-      "owner": null,
-      "bounds": {
-        "x": -520,
-        "y": -120,
-        "width": 700,
-        "height": 530
-      },
-      "path": [
-        {
-          "x": 0,
-          "y": 530
-        },
-        {
-          "x": 700,
-          "y": 0
-        }
-      ],
-      "source": {
-        "direction": "Right",
-        "element": "9f4b874d-3749-4378-a03c-6391eac1953c"
       },
       "target": {
         "direction": "Left",
@@ -857,8 +826,8 @@
       "bounds": {
         "x": -520,
         "y": 70,
-        "width": 470,
-        "height": 50
+        "width": 450,
+        "height": 1
       },
       "path": [
         {
@@ -866,8 +835,8 @@
           "y": 0
         },
         {
-          "x": 470,
-          "y": 50
+          "x": 450,
+          "y": 0
         }
       ],
       "source": {
@@ -886,19 +855,19 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 640,
+        "x": 720,
         "y": -640,
-        "width": 480,
-        "height": 130
+        "width": 360,
+        "height": 90
       },
       "path": [
         {
-          "x": 480,
+          "x": 360,
           "y": 0
         },
         {
           "x": 0,
-          "y": 130
+          "y": 90
         }
       ],
       "source": {
@@ -917,19 +886,19 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 1115,
-        "y": -350,
-        "width": 90,
-        "height": 370
+        "x": 1050,
+        "y": -400,
+        "width": 185,
+        "height": 390
       },
       "path": [
         {
-          "x": 90,
+          "x": 185,
           "y": 0
         },
         {
           "x": 0,
-          "y": 370
+          "y": 390
         }
       ],
       "source": {
@@ -948,19 +917,19 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 860,
+        "x": 910,
         "y": -590,
-        "width": 345,
-        "height": 200
+        "width": 255,
+        "height": 170
       },
       "path": [
         {
-          "x": 345,
+          "x": 255,
           "y": 0
         },
         {
           "x": 0,
-          "y": 200
+          "y": 170
         }
       ],
       "source": {
@@ -979,18 +948,18 @@
       "type": "UseCaseInclude",
       "owner": null,
       "bounds": {
-        "x": 830,
-        "y": 125,
-        "width": 80,
-        "height": 95
+        "x": 740,
+        "y": 95,
+        "width": 100,
+        "height": 75
       },
       "path": [
         {
           "x": 0,
-          "y": 95
+          "y": 75
         },
         {
-          "x": 80,
+          "x": 100,
           "y": 0
         }
       ],
@@ -1010,9 +979,9 @@
       "type": "UseCaseExtend",
       "owner": null,
       "bounds": {
-        "x": 860,
-        "y": -290,
-        "width": 255,
+        "x": 910,
+        "y": -320,
+        "width": 140,
         "height": 310
       },
       "path": [
@@ -1021,7 +990,7 @@
           "y": 0
         },
         {
-          "x": 255,
+          "x": 140,
           "y": 310
         }
       ],
@@ -1041,10 +1010,10 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -520,
-        "y": 410,
+        "x": -380,
+        "y": 330,
         "width": 1160,
-        "height": 30
+        "height": 40
       },
       "path": [
         {
@@ -1053,7 +1022,7 @@
         },
         {
           "x": 1160,
-          "y": 30
+          "y": 40
         }
       ],
       "source": {
@@ -1072,10 +1041,10 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -520,
-        "y": 410,
-        "width": 990,
-        "height": 220
+        "x": -380,
+        "y": 330,
+        "width": 1170,
+        "height": 270
       },
       "path": [
         {
@@ -1083,8 +1052,8 @@
           "y": 0
         },
         {
-          "x": 990,
-          "y": 220
+          "x": 1170,
+          "y": 270
         }
       ],
       "source": {
@@ -1104,17 +1073,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": 20,
-        "width": 720,
-        "height": 50
+        "y": -40,
+        "width": 740,
+        "height": 110
       },
       "path": [
         {
           "x": 0,
-          "y": 50
+          "y": 110
         },
         {
-          "x": 720,
+          "x": 740,
           "y": 0
         }
       ],
@@ -1165,18 +1134,18 @@
       "type": "UseCaseAssociation",
       "owner": null,
       "bounds": {
-        "x": -530,
-        "y": 650,
-        "width": 340,
-        "height": 1
+        "x": -510,
+        "y": 500,
+        "width": 250,
+        "height": 120
       },
       "path": [
         {
           "x": 0,
-          "y": 0
+          "y": 120
         },
         {
-          "x": 340,
+          "x": 250,
           "y": 0
         }
       ],
@@ -1196,15 +1165,15 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 110,
-        "y": 250,
-        "width": 1030,
-        "height": 110
+        "x": 100,
+        "y": 190,
+        "width": 1020,
+        "height": 140
       },
       "path": [
         {
-          "x": 1030,
-          "y": 110
+          "x": 1020,
+          "y": 140
         },
         {
           "x": 0,
@@ -1221,52 +1190,21 @@
       },
       "isManuallyLayouted": false
     },
-    "ff29be75-e628-4672-be05-6b1b6faab697": {
-      "id": "ff29be75-e628-4672-be05-6b1b6faab697",
-      "name": "",
-      "type": "UseCaseAssociation",
-      "owner": null,
-      "bounds": {
-        "x": 760,
-        "y": 545,
-        "width": 1,
-        "height": 12.5
-      },
-      "path": [
-        {
-          "x": 0,
-          "y": 0
-        },
-        {
-          "x": 0,
-          "y": 12.5
-        }
-      ],
-      "source": {
-        "direction": "Left",
-        "element": "66538f2d-f9d7-46ab-b8cc-336dcaa0edd6"
-      },
-      "target": {
-        "direction": "Downleft",
-        "element": "66538f2d-f9d7-46ab-b8cc-336dcaa0edd6"
-      },
-      "isManuallyLayouted": false
-    },
     "5d3a36b4-cb87-4e95-b935-ccc85bf45814": {
       "id": "5d3a36b4-cb87-4e95-b935-ccc85bf45814",
       "name": "",
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 310,
-        "y": -420,
-        "width": 880,
-        "height": 280
+        "x": 300,
+        "y": -470,
+        "width": 840,
+        "height": 330
       },
       "path": [
         {
-          "x": 880,
-          "y": 280
+          "x": 840,
+          "y": 330
         },
         {
           "x": 0,
@@ -1289,19 +1227,19 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 110,
+        "x": 100,
         "y": -140,
-        "width": 1080,
-        "height": 390
+        "width": 1040,
+        "height": 330
       },
       "path": [
         {
-          "x": 1080,
+          "x": 1040,
           "y": 0
         },
         {
           "x": 0,
-          "y": 390
+          "y": 330
         }
       ],
       "source": {
@@ -1322,12 +1260,12 @@
       "bounds": {
         "x": -520,
         "y": -660,
-        "width": 900,
+        "width": 820,
         "height": 320
       },
       "path": [
         {
-          "x": 900,
+          "x": 820,
           "y": 0
         },
         {
@@ -1351,19 +1289,19 @@
       "type": "UseCaseSupport",
       "owner": null,
       "bounds": {
-        "x": 30,
+        "x": 260,
         "y": -640,
-        "width": 1090,
-        "height": 610
+        "width": 820,
+        "height": 510
       },
       "path": [
         {
-          "x": 1090,
+          "x": 820,
           "y": 0
         },
         {
           "x": 0,
-          "y": 610
+          "y": 510
         }
       ],
       "source": {
@@ -1373,6 +1311,192 @@
       "target": {
         "direction": "Right",
         "element": "7ad78e79-0db7-400a-8a66-515045e0b3ec"
+      },
+      "isManuallyLayouted": false
+    },
+    "39520f3d-0492-4541-94ee-7f4a8664e81a": {
+      "id": "39520f3d-0492-4541-94ee-7f4a8664e81a",
+      "name": "",
+      "type": "UseCaseAssociation",
+      "owner": null,
+      "bounds": {
+        "x": -510,
+        "y": 620,
+        "width": 710,
+        "height": 1
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 710,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "89b1a2f7-eee7-493f-93bb-b6dd890c429e"
+      },
+      "target": {
+        "direction": "Left",
+        "element": "f9b3eb56-5f6c-410d-8a36-745e1af1b4ce"
+      },
+      "isManuallyLayouted": false
+    },
+    "9b0e260c-e9b3-4411-ad97-5b25d56aade9": {
+      "id": "9b0e260c-e9b3-4411-ad97-5b25d56aade9",
+      "name": "",
+      "type": "UseCaseGeneralization",
+      "owner": null,
+      "bounds": {
+        "x": -560,
+        "y": 140,
+        "width": 140,
+        "height": 120
+      },
+      "path": [
+        {
+          "x": 140,
+          "y": 120
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "9f4b874d-3749-4378-a03c-6391eac1953c"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "3f7338b1-dcdd-4303-895e-756e22cf4a44"
+      },
+      "isManuallyLayouted": false
+    },
+    "6bba5086-16ac-43cc-bd8b-fbf37eadd473": {
+      "id": "6bba5086-16ac-43cc-bd8b-fbf37eadd473",
+      "name": "",
+      "type": "UseCaseGeneralization",
+      "owner": null,
+      "bounds": {
+        "x": -560,
+        "y": 140,
+        "width": 10,
+        "height": 410
+      },
+      "path": [
+        {
+          "x": 10,
+          "y": 410
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Up",
+        "element": "89b1a2f7-eee7-493f-93bb-b6dd890c429e"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "3f7338b1-dcdd-4303-895e-756e22cf4a44"
+      },
+      "isManuallyLayouted": false
+    },
+    "ff07bcc0-115e-4698-ab15-ed4b7555a0ef": {
+      "id": "ff07bcc0-115e-4698-ab15-ed4b7555a0ef",
+      "name": "",
+      "type": "UseCaseExtend",
+      "owner": null,
+      "bounds": {
+        "x": -190,
+        "y": -140,
+        "width": 180,
+        "height": 10
+      },
+      "path": [
+        {
+          "x": 180,
+          "y": 10
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Left",
+        "element": "7ad78e79-0db7-400a-8a66-515045e0b3ec"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "68d7a4f9-17ba-455f-9c7b-2be453fd5d0d"
+      },
+      "isManuallyLayouted": false
+    },
+    "6144d2bf-cf92-4aea-b91d-1b3ff0baab9a": {
+      "id": "6144d2bf-cf92-4aea-b91d-1b3ff0baab9a",
+      "name": "",
+      "type": "UseCaseExtend",
+      "owner": null,
+      "bounds": {
+        "x": 380,
+        "y": 220,
+        "width": 165,
+        "height": 80
+      },
+      "path": [
+        {
+          "x": 0,
+          "y": 80
+        },
+        {
+          "x": 165,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "81ac3bb0-92a3-47b3-9dbf-4b83dfe361d7"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "a8f40404-5e2f-4f4b-995e-22b3b41045cf"
+      },
+      "isManuallyLayouted": false
+    },
+    "40f2b83d-751e-4a40-aa80-d6d67eb82674": {
+      "id": "40f2b83d-751e-4a40-aa80-d6d67eb82674",
+      "name": "",
+      "type": "UseCaseExtend",
+      "owner": null,
+      "bounds": {
+        "x": 545,
+        "y": 220,
+        "width": 155,
+        "height": 220
+      },
+      "path": [
+        {
+          "x": 155,
+          "y": 220
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "source": {
+        "direction": "Right",
+        "element": "fe615b84-4417-42cd-860a-303e2d97f12b"
+      },
+      "target": {
+        "direction": "Down",
+        "element": "a8f40404-5e2f-4f4b-995e-22b3b41045cf"
       },
       "isManuallyLayouted": false
     }
