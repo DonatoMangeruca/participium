@@ -76,8 +76,8 @@
       "type": "UseCase",
       "owner": null,
       "bounds": {
-        "x": -260,
-        "y": -580,
+        "x": -270,
+        "y": -600,
         "width": 180,
         "height": 100
       }
@@ -341,7 +341,7 @@
       "owner": null,
       "bounds": {
         "x": 1120,
-        "y": 230,
+        "y": 280,
         "width": 170,
         "height": 100
       }
@@ -453,17 +453,17 @@
       "owner": null,
       "bounds": {
         "x": -520,
-        "y": -530,
-        "width": 260,
-        "height": 190
+        "y": -550,
+        "width": 250,
+        "height": 210
       },
       "path": [
         {
           "x": 0,
-          "y": 190
+          "y": 210
         },
         {
-          "x": 260,
+          "x": 250,
           "y": 0
         }
       ],
@@ -483,10 +483,10 @@
       "type": "UseCaseInclude",
       "owner": null,
       "bounds": {
-        "x": -170,
-        "y": -580,
-        "width": 660,
-        "height": 30
+        "x": -180,
+        "y": -600,
+        "width": 670,
+        "height": 50
       },
       "path": [
         {
@@ -494,8 +494,8 @@
           "y": 0
         },
         {
-          "x": 660,
-          "y": 30
+          "x": 670,
+          "y": 50
         }
       ],
       "source": {
@@ -955,21 +955,21 @@
       },
       "path": [
         {
-          "x": 100,
-          "y": 0
-        },
-        {
           "x": 0,
           "y": 75
+        },
+        {
+          "x": 100,
+          "y": 0
         }
       ],
       "source": {
-        "direction": "Downleft",
-        "element": "583e7ebf-8d55-4cbc-8603-968d123aa337"
-      },
-      "target": {
         "direction": "Right",
         "element": "a8f40404-5e2f-4f4b-995e-22b3b41045cf"
+      },
+      "target": {
+        "direction": "Downleft",
+        "element": "583e7ebf-8d55-4cbc-8603-968d123aa337"
       },
       "isManuallyLayouted": false
     },
@@ -1168,12 +1168,12 @@
         "x": 100,
         "y": 190,
         "width": 1020,
-        "height": 90
+        "height": 140
       },
       "path": [
         {
           "x": 1020,
-          "y": 90
+          "y": 140
         },
         {
           "x": 0,
