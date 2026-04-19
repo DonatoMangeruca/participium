@@ -32,9 +32,73 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
-| TC-ID | current_status | next_status | Expected | Fixture |
-| :---- | :------------- | :---------- | :------- | :------ |
-|  |  |  |  |  |
+### Criterion: `current_status`
+#### Predicate
+- current_status == "Pending Approval" → valid state
+- current_status == "Assigned" → valid state
+- current_status == "In Progress" → valid state
+- current_status == "Suspended" → valid state
+- current_status == "Rejected" → valid state
+- current_status == "Resolved" → valid state
+
+### Criterion: `next_status`
+#### Predicate
+- next_status == "Pending Approval" → valid state
+- next_status == "Assigned" → valid state
+- next_status == "In Progress" → valid state
+- next_status == "Suspended" → valid state
+- next_status == "Rejected" → valid state
+- next_status == "Resolved" → valid state
+- next_status not in valid states → invalid type/value
+
+### Equivalence Classes
+Per `current_status`
+- EC1: "Pending Approval"
+- EC2: "Assigned"
+- EC3: "In Progress"
+- EC4: "Suspended"
+- EC5: "Rejected"
+- EC6: "Resolved"
+
+Per `next_status`
+- EC7: "Pending Approval"
+- EC8: "Assigned"
+- EC9: "In Progress"
+- EC10: "Suspended"
+- EC11: "Rejected"
+- EC12: "Resolved"
+- EC13: other (invalid enum/value)
+
+### Combinations of Equivalence Classes
+EC1 × EC7 → Allowed\
+EC1 × EC8 → Allowed\
+EC1 × EC12 → Forbidden\
+EC2 × EC9 → Allowed\
+EC2 × EC11 → Forbidden\
+EC3 × EC10 → Allowed\
+EC3 × EC7 → Forbidden\
+EC4 × EC12 → Allowed\
+EC5 × EC11 → Allowed\
+EC5 × EC8 → Forbidden\
+EC6 × EC12 → Allowed\
+EC6 × EC9 → Forbidden\
+Any × EC13 → Invalid
+
+### Test Cases
+
+| TC    | current_status     | next_status       | EC covered   | Expected        |Fixture |
+|-------|--------------------|-------------------|--------------|-----------------|:------ |
+| ETA1  | Pending Approval   | Assigned          | EC1, EC8     | True            |??|
+| ETA2  | Pending Approval   | Resolved          | EC1, EC12    | ValidationError |??|
+| ETA3  | Assigned           | In Progress       | EC2, EC9     | True            |??|
+| ETA4  | Assigned           | Rejected          | EC2, EC11    | ValidationError |??|
+| ETA5  | In Progress        | Suspended         | EC3, EC10    | True            |??|
+| ETA6  | In Progress        | Pending Approval  | EC3, EC7     | ValidationError |??|
+| ETA7  | Suspended          | Resolved          | EC4, EC12    | True            |??|
+| ETA8  | Rejected           | Rejected          | EC5, EC11    | True            |??|
+| ETA9  | Rejected           | Assigned          | EC5, EC8     | ValidationError |??|
+| ETA10 | Resolved           | Resolved          | EC6, EC12    | True            |??|
+| ETA11 | Resolved           | In Progress       | EC6, EC9     | ValidationError |??|
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
