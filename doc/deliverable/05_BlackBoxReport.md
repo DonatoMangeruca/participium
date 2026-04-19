@@ -243,7 +243,7 @@ Invalid cases:
 ### Test Cases
 
 | TC-ID | reporter       | category_id   | title   | description | latitude | longitude | photos        | is_anonymous | Expected        | Fixture                      |
-| ----- | -------------- | ------------- | ------- | ----------- | -------- | --------- | ------------- | ------------ | --------------- | ---------------------------- |
+| ----- | -------------- | ------------- | ------- | ----------- | -------- | --------- | ----------------- | ------------ | --------------- | ---------------------------- |
 | CR1   | User1 (active) | Valid         | Buca    | Buca grande | 45.0     | 9.0       | [file1]       | False        | Report          | user, cat_active, files(1)   |
 | CR2   | User1 (active) | Valid         | Rifiuti | Spazzatura  | 45.0     | 9.0       | [file1, file2, file3]    | True         | Report          | user, cat_active, files(3)   |
 | CR3   | User           | None          | Buca    | Buca grande | 45.0     | 9.0       | [file1]       | False        | ValidationError | user, files(1)               |
