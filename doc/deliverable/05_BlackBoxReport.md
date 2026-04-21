@@ -95,7 +95,9 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-|  |  |  |  |  |  |  |  |
+| CN-01 | User |  |  |  |  |  |  |
+| CN-02 |  |  |  |  |  |  |  |
+| CN-03 |  |  |  |  |  |  |  |
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 
@@ -105,4 +107,77 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 
 | TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Expected | Fixture |
 | :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :------- | :------ |
-|  |  |  |  |  |  |  |  |  |
+| UP-01 | User | New Unique Username | None | None | None | None | Updated User | The user profile is existing and the username is not already taken |
+| UP-02 | User | Already Taken Username | None | None | None | None | ValidationError | The user profile is existing but the username inserted is already taken |
+| UP-03 | User | None | "Mario" | None | None | None | Updated User | The user profile is existing and the first name is being updated |
+| UP-04 | User | None | None | "Rossi" | None | None | Updated User | The user profile is existing and the last name is being updated |
+| UP-05 | User | None | None | None | False | None | Updated User | The user profile is existing and email notifications are being disabled |
+| UP-06 | User | None | None | None | True | None | Updated User | The user profile is existing and email notifications are being enabled |
+| UP-07 | User | None | None | None | None | Valid FileStorage | Updated User | The user profile is existing and a new profile picture is being uploaded |
+| UP-08 | User | None | None | None | None | None | User with no changes | The user profile is existing but no fields are being updated |
+| UP-09 | User | New Unique Username | "Mario" | "Rossi" | True | Valid FileStorage | Updated User | The user profile is existing and all fields are being updated with valid values |
+
+## Additional Notes
+### Criterion: username
+#### Predicate
+- username is None → field not updated
+- username is a string not taken by any other account → valid, field updated
+- username is a string already taken by another account → invalid, ValidationError
+
+### Criterion: first_name
+#### Predicate
+- first_name is None → field not updated
+- first_name is a non-empty string → valid, field updated
+
+### Criterion: last_name
+#### Predicate
+- last_name is None → field not updated
+- last_name is a non-empty string → valid, field updated
+
+### Criterion: email_notifications_enabled
+#### Predicate
+- email_notifications_enabled is None → field not updated
+- email_notifications_enabled is True → notifications enabled
+- email_notifications_enabled is False → notifications disabled
+
+### Criterion: profile_picture
+#### Predicate
+- profile_picture is None → field not updated
+- profile_picture is a valid FileStorage → valid, picture updated
+
+### Equivalence Classes
+#### Per username
+- EC1: None
+- EC2: unique new username
+- EC3: already taken username
+
+#### Per first_name
+- EC4: None
+- EC5: valid string
+
+#### Per last_name
+- EC6: None
+- EC7: valid string
+
+#### Per email_notifications_enabled
+- EC8: None
+- EC9: True
+- EC10: False
+
+#### Per profile_picture
+- EC11: None
+- EC12: valid FileStorage
+
+### Combinations of Equivalence Classes
+Using Base Choice coverage with EC1, EC4, EC6, EC8, EC11 as the base choice for each criterion:
+
+EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged
+EC2 × EC4 × EC6 × EC8 × EC11 → username updated
+EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError
+EC1 × EC5 × EC6 × EC8 × EC11 → first name updated
+EC1 × EC4 × EC7 × EC8 × EC11 → last name updated
+EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled
+EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled
+EC1 × EC4 × EC6 × EC8 × EC12 → profile picture updated
+EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated
+
