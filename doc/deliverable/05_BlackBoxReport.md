@@ -95,9 +95,39 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-| CN-01 | User |  |  |  |  |  |  |
-| CN-02 |  |  |  |  |  |  |  |
-| CN-03 |  |  |  |  |  |  |  |
+| CN-01 | User | NotificationType | Title | Body | Report | Notification Object | Valid User and Report Inserted |
+| CN-02 | User | NotificationType | Title | Body | None | Notification Object | Valid User and Report not Inserted |
+| CN-03 | None  | NotificationType | Title | Body | Report | None | None User Provided |
+| CN-04 | None  | NotificationType | Title | Body | None | None | None User Provided |
+
+## Additional Notes
+
+### Criterion: `user`
+#### Predicate
+- user is a valid persisted User → Notification returned
+- user is None → None returned
+
+### Criterion: `report`
+#### Predicate
+- report is a valid persisted Report → Notification linked to report
+- report is None → Notification not linked to any report
+
+### Equivalence Classes
+#### Per `user`
+- EC1: valid persisted User
+- EC2: None
+
+#### Per `report`
+- EC3: valid persisted Report
+- EC4: None
+
+### Combinations of Equivalence Classes
+Using Each Choice coverage (2 criteria, 2 values each — all combinations are meaningful):
+
+- EC1 × EC3 → Notification linked to report
+- EC1 × EC4 → Notification with no linked report
+- EC2 × EC3 → None (user is None, report irrelevant)
+- EC2 × EC4 → None (user is None, no report)
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 
@@ -171,13 +201,13 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 ### Combinations of Equivalence Classes
 Using Base Choice coverage with EC1, EC4, EC6, EC8, EC11 as the base choice for each criterion:
 
-EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged
-EC2 × EC4 × EC6 × EC8 × EC11 → username updated
-EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError
-EC1 × EC5 × EC6 × EC8 × EC11 → first name updated
-EC1 × EC4 × EC7 × EC8 × EC11 → last name updated
-EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled
-EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled
-EC1 × EC4 × EC6 × EC8 × EC12 → profile picture updated
-EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated
+- EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged
+- EC2 × EC4 × EC6 × EC8 × EC11 → username updated
+- EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError
+- EC1 × EC5 × EC6 × EC8 × EC11 → first name updated
+- EC1 × EC4 × EC7 × EC8 × EC11 → last name updated
+- EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled
+- EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled
+- EC1 × EC4 × EC6 × EC8 × EC12 → profile picture updated
+- EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated
 
