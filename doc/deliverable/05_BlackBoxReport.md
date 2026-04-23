@@ -94,7 +94,6 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 |EC13| "Resolved"|
 |EC14| NUll|
 
-#TODO aggiungi tutti i casi possibili anche quelli sbagliati poichè ho aggiutno EC7 e si sono spostati tutti 
 ### Combinations of Equivalence Classes
 - EC1 * EC7 -> valid
 - EC1 * EC8 -> valid
