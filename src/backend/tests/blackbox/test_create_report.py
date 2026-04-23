@@ -1,5 +1,5 @@
 from __future__ import annotations
-from backend.participium.models.report import Report
+from participium.models.report import Report
 import pytest
 
 from participium.services.report_service import ReportService
