@@ -32,74 +32,158 @@ Allowed transitions:
 `Rejected -> Rejected`;
 `Resolved -> Resolved`.
 
-### Criterion: `current_status`
-#### Predicate
-- current_status == "Pending Approval" → valid state
-- current_status == "Assigned" → valid state
-- current_status == "In Progress" → valid state
-- current_status == "Suspended" → valid state
-- current_status == "Rejected" → valid state
-- current_status == "Resolved" → valid state
+### Requirements
+Una transizione è considerata valida se, dato uno stato di partenza, lo stato successivo rientra tra quelli permessi. Il sistema permette sempre la auto-transizione (rimanere nello stesso stato).
+- Se current_status è "Pending Approval":
+    - Il next_status può essere solo: Pending Approval, Assigned o Rejected.
+- Se current_status è "Assigned":
+    - Il next_status può essere solo: Assigned, In Progress, Suspended o Resolved.
+- Se current_status è "In Progress":
+    - Il next_status può essere solo: In Progress, Suspended o Resolved.
+- Se current_status è "Suspended":
+    - Il next_status può essere solo: Suspended, In Progress o Resolved.
+- Se current_status è "Rejected":
+    - Il next_status può essere solo: Rejected (stato finale, non sono ammesse altre uscite).
+- Se current_status è "Resolved":
+    - Il next_status può essere solo: Resolved (stato finale, non sono ammesse altre uscite).
 
-### Criterion: `next_status`
-#### Predicate
-- next_status == "Pending Approval" → valid state
-- next_status == "Assigned" → valid state
-- next_status == "In Progress" → valid state
-- next_status == "Suspended" → valid state
-- next_status == "Rejected" → valid state
-- next_status == "Resolved" → valid state
-- next_status not in valid states → invalid type/value
+### Criterion
+- current_status
+
+### Predicate
+- current_status == "Pending Approval" --> valid state
+- current_status == "Assigned" --> valid state
+- current_status == "In Progress" --> valid state
+- current_status == "Suspended" --> valid state
+- current_status == "Rejected" --> valid state
+- current_status == "Resolved" --> valid state
+- current_status == Null--> invalid type/value
+
+### Criterion
+- next_status
+
+### Predicate
+- next_status == "Pending Approval" --> valid state
+- next_status == "Assigned" --> valid state
+- next_status == "In Progress" --> valid state
+- next_status == "Suspended" --> valid state
+- next_status == "Rejected" --> valid state
+- next_status == "Resolved" --> valid state
+- next_status == Null --> invalid type/value
 
 ### Equivalence Classes
 #### Per `current_status`
-- EC1: "Pending Approval"
-- EC2: "Assigned"
-- EC3: "In Progress"
-- EC4: "Suspended"
-- EC5: "Rejected"
-- EC6: "Resolved"
+| EC-ID | Description |
+| :--- | :---------- |
+|EC1| "Pending Approval"|
+|EC2| "Assigned"|
+|EC3| "In Progress"|
+|EC4| "Suspended"|
+|EC5| "Rejected"|
+|EC6| "Resolved"|
+|EC7| Null |
 
 #### Per `next_status`
-- EC7: "Pending Approval"
-- EC8: "Assigned"
-- EC9: "In Progress"
-- EC10: "Suspended"
-- EC11: "Rejected"
-- EC12: "Resolved"
-- EC13: other (invalid enum/value)
+| EC-ID | Description |
+| :--- | :---------- |
+|EC8| "Pending Approval"|
+|EC9| "Assigned"|
+|EC10| "In Progress"|
+|EC11| "Suspended"|
+|EC12| "Rejected"|
+|EC13| "Resolved"|
+|EC14| NUll|
 
+#TODO aggiungi tutti i casi possibili anche quelli sbagliati poichè ho aggiutno EC7 e si sono spostati tutti 
 ### Combinations of Equivalence Classes
-EC1 × EC7 → Allowed\
-EC1 × EC8 → Allowed\
-EC1 × EC12 → Forbidden\
-EC2 × EC9 → Allowed\
-EC2 × EC11 → Forbidden\
-EC3 × EC10 → Allowed\
-EC3 × EC7 → Forbidden\
-EC4 × EC12 → Allowed\
-EC5 × EC11 → Allowed\
-EC5 × EC8 → Forbidden\
-EC6 × EC12 → Allowed\
-EC6 × EC9 → Forbidden\
-Any × EC13 → Invalid
+- EC1 * EC7 -> valid
+- EC1 * EC8 -> valid
+- EC1 * EC9 -> invalid
+- EC1 * EC10 -> invalid
+- EC1 * EC11 -> valid
+- EC1 * EC12 -> invalid
+
+- EC2 * EC7 -> invalid
+- EC2 * EC8 -> valid
+- EC2 * EC9 -> valid
+- EC2 * EC10 -> valid
+- EC2 * EC11 -> invalid
+- EC2 * EC12 -> valid
+
+- EC3 * EC7 -> invalid
+- EC3 * EC8 -> invalid
+- EC3 * EC9 -> valid
+- EC3 * EC10 -> valid
+- EC3 * EC11 -> invalid
+- EC3 * EC12 -> valid
+
+- EC4 * EC7 -> invalid
+- EC4 * EC8 -> invalid
+- EC4 * EC9 -> valid
+- EC4 * EC10 -> valid
+- EC4 * EC11 -> invalid
+- EC4 * EC12 -> valid
+
+- EC5 * EC7 -> invalid
+- EC5 * EC8 -> invalid
+- EC5 * EC9 -> invalid
+- EC5 * EC10 -> invalid
+- EC5 * EC11 -> valid
+- EC5 * EC12 -> invalid
+
+- EC6 * EC7 -> invalid
+- EC6 * EC8 -> invalid
+- EC6 * EC9 -> invalid
+- EC6 * EC10 -> invalid
+- EC6 * EC11 -> invalid
+- EC6 * EC12 -> valid
 
 ### Test Cases
 
-| TC    | current_status     | next_status       | EC covered   | Expected        |Fixture |
-|-------|--------------------|-------------------|--------------|-----------------|:------ |
-| ETA1  | Pending Approval   | Assigned          | EC1, EC8     | True            |??|
-| ETA2  | Pending Approval   | Resolved          | EC1, EC12    | ValidationError |??|
-| ETA3  | Assigned           | In Progress       | EC2, EC9     | True            |??|
-| ETA4  | Assigned           | Rejected          | EC2, EC11    | ValidationError |??|
-| ETA5  | In Progress        | Suspended         | EC3, EC10    | True            |??|
-| ETA6  | In Progress        | Pending Approval  | EC3, EC7     | ValidationError |??|
-| ETA7  | Suspended          | Resolved          | EC4, EC12    | True            |??|
-| ETA8  | Rejected           | Rejected          | EC5, EC11    | True            |??|
-| ETA9  | Rejected           | Assigned          | EC5, EC8     | ValidationError |??|
-| ETA10 | Resolved           | Resolved          | EC6, EC12    | True            |??|
-| ETA11 | Resolved           | In Progress       | EC6, EC9     | ValidationError |??|
+| TC    | current_status   | next_status       | EC covered | Expected        | Fixture |
+|:-------|:------------------|:-------------------|:------------|:-----------------|:---------|
+| TC1  | Pending Approval | Pending Approval  | EC1, EC8     | True |//|
+| TC2  | Pending Approval | Assigned          | EC1, EC9     | True |//|
+| TC3  | Pending Approval | In Progress       | EC1, EC10    | ValidationError |//|
+| TC4  | Pending Approval | Suspended         | EC1, EC11    | ValidationError |//|
+| TC5  | Pending Approval | Rejected          | EC1, EC12    | True |//|
+| TC6  | Pending Approval | Resolved          | EC1, EC13    | ValidationError |//|
+| TC7  | Assigned         | Pending Approval  | EC2, EC8     | ValidationError |//|
+| TC8  | Assigned         | Assigned          | EC2, EC9     | True |//|
+| TC9  | Assigned         | In Progress       | EC2, EC10    | True |//|
+| TC10 | Assigned         | Suspended         | EC2, EC11    | True |//|
+| TC11 | Assigned         | Rejected          | EC2, EC12    | ValidationError |//|
+| TC12 | Assigned         | Resolved          | EC2, EC13    | True |//|
+| TC13 | In Progress      | Pending Approval  | EC3, EC8     | ValidationError |//|
+| TC14 | In Progress      | Assigned          | EC3, EC9     | ValidationError |//|
+| TC15 | In Progress      | In Progress       | EC3, EC10    | True |//|
+| TC16 | In Progress      | Suspended         | EC3, EC11    | True |//|
+| TC17 | In Progress      | Rejected          | EC3, EC12    | ValidationError |//|
+| TC18 | In Progress      | Resolved          | EC3, EC13    | True |//|
+| TC19 | Suspended        | Pending Approval  | EC4, EC8     | ValidationError |//|
+| TC20 | Suspended        | Assigned          | EC4, EC9     | ValidationError |//|
+| TC21 | Suspended        | In Progress       | EC4, EC10    | True |//|
+| TC22 | Suspended        | Suspended         | EC4, EC11    | True |//|
+| TC23 | Suspended        | Rejected          | EC4, EC12    | ValidationError |//|
+| TC24 | Suspended        | Resolved          | EC4, EC13    | True |//|
+| TC25 | Rejected         | Pending Approval  | EC5, EC8     | ValidationError |//|
+| TC26 | Rejected         | Assigned          | EC5, EC9     | ValidationError |//|
+| TC27 | Rejected         | In Progress       | EC5, EC10    | ValidationError |//|
+| TC28 | Rejected         | Suspended         | EC5, EC11    | ValidationError |//|
+| TC29 | Rejected         | Rejected          | EC5, EC12    | True |//|
+| TC30 | Rejected         | Resolved          | EC5, EC13    | ValidationError |//|
+| TC31 | Resolved         | Pending Approval  | EC6, EC8     | ValidationError |//|
+| TC32 | Resolved         | Assigned          | EC6, EC9     | ValidationError |//|
+| TC33 | Resolved         | In Progress       | EC6, EC10    | ValidationError |//|
+| TC34 | Resolved         | Suspended         | EC6, EC11    | ValidationError |//|
+| TC35 | Resolved         | Rejected          | EC6, EC12    | ValidationError |//|
+| TC36 | Resolved         | Resolved          | EC6, EC13    | True |//|
+| TC37 | None             | Assigned          | EC7, EC9     | ValidationError |//|
+| TC38 | Assigned         | None              | EC2, EC14    | ValidationError |//|
+| TC39 | None             | None              | EC7, EC14    | ValidationError |//|
 
+### Note
+- Abbiamo valutato di aggiungere i boundary ma non li abbiamo inseriti poichè qualunque valore al di fuori del enum non può essere inserito 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
 Suggested test file: `test_create_report.py`
@@ -111,69 +195,67 @@ Prototype:
 
 #### Predicate
 
-* valid persisted user → valid
+* valid persisted user --> valid
 
 ### Criterion: `category_id`
 
 #### Predicate
 
-* active and existing ID → valid
-* missing (`None`) → invalid
-* malformed (e.g., non-numeric string) → invalid
-* unknown (not in DB) → invalid
-* inactive category → invalid
+* active and existing ID --> valid
+* missing (`None`) --> invalid
+* malformed (e.g., non-numeric string) --> invalid
+* unknown (not in DB) --> invalid
+* inactive category --> invalid
 
 ### Criterion: `title`
 #### Predicate
 
-* provided (non-empty string) → valid
-* missing (`None` or empty) → invalid
+* provided (non-empty string) --> valid
+* missing (`None` or empty) --> invalid
 
 
 ### Criterion: `description`
 
 #### Predicate
 
-* provided (non-empty string) → valid
-* missing (`None` or empty) → invalid
+* provided (non-empty string) --> valid
+* missing (`None` or empty) --> invalid
 
 ### Criterion: `latitude`
 
 #### Predicate
 
-* valid numeric (float or convertible string) → valid
-* missing (`None`) → invalid
-* non-numeric string → invalid
+* valid numeric (float or convertible string) --> valid
+* missing (`None`) --> invalid
+* non-numeric string --> invalid
 
 
 ### Criterion: `longitude`
 
 #### Predicate
 
-* valid numeric (float or convertible string) → valid
-* missing (`None`) → invalid
-* non-numeric string → invalid
+* valid numeric (float or convertible string) --> valid
+* missing (`None`) --> invalid
+* non-numeric string --> invalid
 
 ### Criterion: `photos`
 
 #### Predicate
 
-* contains 1 to 3 valid photos → valid
-* contains 0 valid photos → invalid
-* contains > 3 valid photos → invalid
+* contains 1 to 3 valid photos --> valid
+* contains 0 valid photos --> invalid
+* contains > 3 valid photos --> invalid
 
 
 ### Criterion: `is_anonymous`
 
 #### Predicate
 
-* False → valid
-* True → valid
+* False --> valid
+* True --> valid
 
-
-
+#TODO fai tabella per equivalence Classes come function1
 ### Equivalence Classes
-
 #### Per `reporter`
 
 * EC1: Valid persisted user
@@ -223,22 +305,22 @@ Prototype:
 
 Using Base Choice coverage:
 
-* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 → Allowed (Public Report)
-* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC21 → Allowed (Anonymous Report)
+* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 --> Allowed (Public Report)
+* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC21 --> Allowed (Anonymous Report)
 
 Invalid cases:
 
-* EC3 × All valid → Forbidden
-* EC4 × All valid → Forbidden
-* EC5 × All valid → Forbidden
-* EC6 × All valid → Forbidden
-* EC8 × All valid → Forbidden
-* EC10 × All valid → Forbidden
-* EC12 × All valid → Forbidden
-* EC13 × All valid → Forbidden
-* EC15 × All valid → Forbidden
-* EC18 × All valid → Forbidden
-* EC19 × All valid → Forbidden
+* EC3 × All valid --> Forbidden
+* EC4 × All valid --> Forbidden
+* EC5 × All valid --> Forbidden
+* EC6 × All valid --> Forbidden
+* EC8 × All valid --> Forbidden
+* EC10 × All valid --> Forbidden
+* EC12 × All valid --> Forbidden
+* EC13 × All valid --> Forbidden
+* EC15 × All valid --> Forbidden
+* EC18 × All valid --> Forbidden
+* EC19 × All valid --> Forbidden
 
 ### Test Cases
 
