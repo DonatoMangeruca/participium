@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 import pytest
 from participium.services.auth_service import AuthService
 from participium.models.user import User

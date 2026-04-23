@@ -4,14 +4,46 @@ Suggested test file: `test_authenticate.py`
 
 Prototype: `authenticate(identifier: str, password: str) -> User`
 
+### Requirements
+
+Autenticare un utente tramite identificativo e password.
+
+Se l'identificativo, username/email non esiste, viene lanciata un'eccezione.
+
+Se l'identificativo è valido, ma la password non è corretta, viene lanciata un'eccezione.
+
+Se le credenziali sono valide, ma l'utente è inattivo, viene lanciata un'eccezione
+
+Se le credenziali sono valide, ma l'utente non è verificato, viene lanciata un'eccezione
+
+### Criterion
+- identifier
+
+### Predicate
+- identifier: email valida
+- identifier: email invalido
+- identifier: username valido
+- identifier: username invalido
+- identifier: utente non verificato
+- identifier: utente inattivo
+
+### Criterion
+- password
+
+### Predicate
+- password: valida
+- password: invalida
+
 ### Equivalence classes
-| TC-ID | EC-ID | Description |
-| :---- | :---- | :---------- |
-| TC01 | EC01 | identifier e password validi |
-| TC02 | EC02 | identifier valido e password invalida |
-| TC03 | EC03 | identifier non valido |
-| TC04 | EC04 | Utente inattivo |
-| TC05 | EC05 | Email non verificata |
+| EC-ID | Description |
+| :--- | :---------- |
+| EC01 | identifier e password validi |
+| EC02 | identifier valido e password invalida |
+| EC03 | identifier non valido |
+| EC04 | Utente inattivo |
+| EC05 | Email non verificata |
+
+### Test cases
 
 | TC-ID | identifier | password | Expected | Fixture |
 | :---- | :--------- | :------- | :------- | :------ |
@@ -52,6 +84,7 @@ Prototype: `authenticate(identifier: str, password: str) -> User`
 
 ### Note
 - Per le stringhe non possiamo rappresentare valori inferiori alla stringa vuota o al valore nullo.
+- I boundary non sono stati analizzati perchè qualsiasi boundary relativa a value equivale ad una data non valida
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -59,14 +92,26 @@ Suggested test file: `test_parse_date.py`
 
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
+### Requirements
+Eseguire il parsing di una data in formato ISO-8601.
+Se la data non è rappresentata in un formato valido, viene lanciata un'eccezione.
+Se la data è nulla, viene restituito un valore nullo.
+
+### Criterion
+- value
+
+### Predicate
+- value: Stringa in formato valido
+- value: Stringa in formato non valido
+- value: Valore nullo
+
 ### Equivalence classes
 
-| TC-ID | EC-ID | Description |
-| :---- | :---- | :---------- |
-| TC01 | EC01 | Data valida |
-| TC02 | EC02 | Valore non-nullo e non valido |
-| TC03 | EC03 | Valore nullo | 
-
+| EC-ID | Description |
+| :--- | :---------- |
+| EC01 | Data valida |
+| EC02 | Valore non-nullo e non valido |
+| EC03 | Valore nullo | 
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
@@ -75,7 +120,7 @@ Prototype: `parse_date(value: str | None) -> datetime | None`
 | TC03 | None | None | // |
 
 ### Note
-- Ci si aspetta che non sia necessario testare il funzionamento della libreria datetime
+- Ci si aspetta che non sia necessario testare il funzionamento della libreria datetime (non vengono eseguiti test sulle diverse rappresentazioni valide di una data in formato ISO-8601)
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
