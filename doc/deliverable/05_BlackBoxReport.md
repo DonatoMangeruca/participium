@@ -4,9 +4,54 @@ Suggested test file: `test_authenticate.py`
 
 Prototype: `authenticate(identifier: str, password: str) -> User`
 
+### Equivalence classes
+| TC-ID | EC-ID | Description |
+| :---- | :---- | :---------- |
+| TC01 | EC01 | identifier e password validi |
+| TC02 | EC02 | identifier valido e password invalida |
+| TC03 | EC03 | identifier non valido |
+| TC04 | EC04 | Utente inattivo |
+| TC05 | EC05 | Email non verificata |
+
 | TC-ID | identifier | password | Expected | Fixture |
 | :---- | :--------- | :------- | :------- | :------ |
-|  |  |  |  |  |
+| TC01 | "valid_user" | "valid_password" | User | User |
+| TC02 | "valid_email" | "valid_password" | User | User |
+| TC03 | "valid_user" | "invalid_password" | AuthenticationError | // |
+| TC04 | "valid_email" | "invalid_password" | AuthenticationError | // |
+| TC05 | "invalid_user" | "password" | AuthenticationError | // |
+| TC06 | "invalid_email" | "password" | AuthenticationError | // |
+| TC07 | "inactive_user" | "password" | AuthenticationError | // |
+| TC08 | "unverified_user" | "password" | AuthenticationError | // |
+
+### Boundaries
+
+- Boundary: identifier empty
+
+| TC-ID | identifier | Boundary covered | Expected |
+| :- | :- | :- | :- |
+| TCB01 | `""` | Exact boundary | AuthenticationError |
+
+- Boundary: password empty
+
+| TC-ID | password | Boundary covered | Expected |
+| :- | :- | :- | :- |
+| TCB01 | `""` | Exact boundary | AuthenticationError |
+
+- Boundary: identifier null
+
+| TC-ID | identifier | Boundary covered | Expected |
+| :- | :- | :- | :- |
+| TCB01 | None | Exact boundary | AuthenticationError |
+
+- Boundary: password null
+
+| TC-ID | password | Boundary covered | Expected |
+| :- | :- | :- | :- |
+| TCB01 | None | Exact boundary | AuthenticationError |
+
+### Note
+- Per le stringhe non possiamo rappresentare valori inferiori alla stringa vuota o al valore nullo.
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -14,9 +59,23 @@ Suggested test file: `test_parse_date.py`
 
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
+### Equivalence classes
+
+| TC-ID | EC-ID | Description |
+| :---- | :---- | :---------- |
+| TC01 | EC01 | Data valida |
+| TC02 | EC02 | Valore non-nullo e non valido |
+| TC03 | EC03 | Valore nullo | 
+
+
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-|  |  |  |  |
+| TC01 | "01-01-2026" | datetime | // |
+| TC02 | "InvalidDate" | ValueError | // |
+| TC03 | None | None | // |
+
+### Note
+- Ci si aspetta che non sia necessario testare il funzionamento della libreria datetime
 
 ## 3 `participium.core.status_flow.ensure_transition_allowed`
 
