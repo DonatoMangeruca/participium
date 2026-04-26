@@ -97,10 +97,16 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
 | CN-01 | User | NotificationType | Title | Body | Report | Notification Object | Valid User and Report Inserted |
 | CN-02 | User | NotificationType | Title | Body | None | Notification Object | Valid User and Report not Inserted |
-| CN-03 | None  | NotificationType | Title | Body | Report | None | None User Provided |
-| CN-04 | None  | NotificationType | Title | Body | None | None | None User Provided |
+| CN-03 | None  | NotificationType | Title | Body | Report | None | None User Provided and Report Inserted |
+| CN-04 | None  | NotificationType | Title | Body | None | None | None User Provided and No Report Inserted |
+| CN-05 | User  | NotificationType | Title | Body | Report | No Exception Raised | Valid User and Report Inserted |
 
 ## Additional Notes
+### Requirements
+R1: If user is not None, a Notification object must be returned.
+R2: If user is None, None must be returned.
+R3: No domain exception is propagated from the method, regardless of input.
+R4: Email delivery failures, if any, are internally swallowed and must not propagate.
 
 ### Criterion: `user`
 #### Predicate
@@ -120,6 +126,9 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 #### Per `report`
 - EC3: valid persisted Report
 - EC4: None
+
+### Boundary Cases
+There are no meaningful numeric or string boundaries for this function. The only boundary is the None / non-None distinction on user and report, which is already covered by the equivalence classes.
 
 ### Combinations of Equivalence Classes
 Using Each Choice coverage (2 criteria, 2 values each — all combinations are meaningful):

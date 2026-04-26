@@ -7,9 +7,32 @@ from participium.models.report import Report
 from participium.models.user import User
 from participium.services.notification_service import NotificationService
 
+from participium.models.enums import NotificationType
+
+
+# Approccio analizzando i singoli test cases
+# Stub per NotificationService
+class NotificationServiceStub(NotificationService):
+    def create_notification(self, user: User | None, notification_type: NotificationType, title: str, body: str, report: Report | None = None, ) -> Notification | None:
+        if user is None:
+            return None
+        return Notification(
+            id=1,
+            user_id=user.id if user else None,
+            type=notification_type,
+            title=title,
+            body=body,
+            report_id=report.id if report else None,
+            report=report
+        )
+
 @pytest.fixture
+# Quando avrò implementato il codice
 def notification_service():
-    return NotificationService()
+# Per ora uso uno stub
+# return NotificationService()
+    return NotificationServiceStub()
+
 
 @pytest.fixture
 def base_user():
@@ -39,6 +62,70 @@ def base_report():
         title="Buca in strada",
     )
 
+
+# @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
+def test_notification_with_report(notification_service, base_user, base_report):
+    result = notification_service.create_notification(
+        user = base_user,
+        notification_type = NotificationType.STATUS_CHANGE,
+        title = "Aggiornamento Report",
+        body = "Lo stato del tuo report è stato aggiornato.",
+        report = base_report
+    )
+    assert result is not None
+    assert isinstance(result, Notification)
+    assert result.report is not None
+
+# @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
+def test_notification_without_report(notification_service, base_user):
+    result = notification_service.create_notification(
+        user = base_user,
+        notification_type = NotificationType.SYSTEM,
+        title = "Annuncio Generale",
+        body = "Questo è un annuncio generale senza report associato.",
+        report = None
+    )
+    assert result is not None
+    assert isinstance(result, Notification)
+    assert result.report is None
+
+# @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
+def test_notification_no_user(notification_service, base_report):
+    result = notification_service.create_notification(
+        user = None,
+        notification_type = NotificationType.STATUS_CHANGE,
+        title = "Notifica senza utente",
+        body = "Questa notifica non ha un utente destinatario.",
+        report = base_report
+    )
+    assert result is None
+
+# @pytest.mark.skip(reason="Function for creating notifications, not yet implemented")
+def test_notification_no_user_no_report(notification_service):
+    result = notification_service.create_notification(
+        user=None,
+        notification_type=NotificationType.SYSTEM,
+        title="Notifica senza utente",
+        body="Questa notifica non ha un utente destinatario.",
+        report=None,
+    )
+    assert result is None
+
+def test_notification_no_exception_raised(notification_service, base_user, base_report):
+    try:
+        notification_service.create_notification(
+            user=base_user,
+            notification_type=NotificationType.STATUS_CHANGE,
+            title="Titolo",
+            body="Body",
+            report=base_report,
+        )
+    except Exception as e:
+        pytest.fail(f"create_notification ha sollevato un'eccezione inattesa: {e}")
+
+
+# Vecchia implementazione (non avevamo ancora visto gli stub)
+# Approccio analizzando i test cases in un unico test parametrizzato
 # @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
 @pytest.mark.parametrize("tc_id, has_user, has_report, expected_none, expected_has_report",
     [
@@ -67,7 +154,7 @@ def test_create_notification(
     report = base_report if has_report else None
     result = notification_service.create_notification(
         user=user,
-        notification_type=NotificationType.REPORT_STATUS_CHANGED,
+        notification_type=NotificationType.STATUS_CHANGE,
         title="Title",
         body="Body",
         report=report,
@@ -81,11 +168,6 @@ def test_create_notification(
             assert result.report is not None, tc_id
         else:
             assert result.report is None, tc_id
- 
-
-
-
-
 
 
 
