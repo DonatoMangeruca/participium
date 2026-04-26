@@ -146,17 +146,22 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 
 | TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Expected | Fixture |
 | :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :------- | :------ |
-| UP-01 | User | New Unique Username | None | None | None | None | Updated User | The user profile is existing and the username is not already taken |
-| UP-02 | User | Already Taken Username | None | None | None | None | ValidationError | The user profile is existing but the username inserted is already taken |
-| UP-03 | User | None | "Mario" | None | None | None | Updated User | The user profile is existing and the first name is being updated |
-| UP-04 | User | None | None | "Rossi" | None | None | Updated User | The user profile is existing and the last name is being updated |
-| UP-05 | User | None | None | None | False | None | Updated User | The user profile is existing and email notifications are being disabled |
-| UP-06 | User | None | None | None | True | None | Updated User | The user profile is existing and email notifications are being enabled |
-| UP-07 | User | None | None | None | None | Valid FileStorage | Updated User | The user profile is existing and a new profile picture is being uploaded |
-| UP-08 | User | None | None | None | None | None | User with no changes | The user profile is existing but no fields are being updated |
+| UP-01 | User | None | None | None | None | None | User with no changes | The user profile is existing but no fields are being updated |
+| UP-02 | User | New Unique Username | None | None | None | None | Updated User | The user profile is existing and the username is not already taken |
+| UP-03 | User | Already Taken Username | None | None | None | None | ValidationError | The user profile is existing but the username inserted is already taken |
+| UP-04 | User | None | "Mario" | None | None | None | Updated User | The user profile is existing and the first name is being updated |
+| UP-05 | User | None | None | "Rossi" | None | None | Updated User | The user profile is existing and the last name is being updated |
+| UP-06 | User | None | None | None | False | None | Updated User | The user profile is existing and email notifications are being disabled |
+| UP-07 | User | None | None | None | True | None | Updated User | The user profile is existing and email notifications are being enabled |
+| UP-08 | User | None | None | None | None | Valid FileStorage | Updated User | The user profile is existing and a new profile picture is being uploaded |
 | UP-09 | User | New Unique Username | "Mario" | "Rossi" | True | Valid FileStorage | Updated User | The user profile is existing and all fields are being updated with valid values |
 
 ## Additional Notes
+### Requirements
+- R1: The method returns the updated User with all non-None fields applied.
+- R2: Fields passed as None are not modified — the original value is preserved.
+- R3: Raises ValidationError if username is already used by another account.
+
 ### Criterion: username
 #### Predicate
 - username is None → field not updated
@@ -207,16 +212,18 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 - EC11: None
 - EC12: valid FileStorage
 
+### Boundary Cases
+There are no meaningful numeric or string boundaries for this function. The only boundaries are the None / non-None distinctions on each optional parameter, already covered by the equivalence classes. The boolean email_notifications_enabled has only two valid values (True / False), both covered by EC9 and EC10
+
 ### Combinations of Equivalence Classes
 Using Base Choice coverage with EC1, EC4, EC6, EC8, EC11 as the base choice for each criterion:
-
-- EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged
-- EC2 × EC4 × EC6 × EC8 × EC11 → username updated
-- EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError
-- EC1 × EC5 × EC6 × EC8 × EC11 → first name updated
-- EC1 × EC4 × EC7 × EC8 × EC11 → last name updated
-- EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled
-- EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled
+- EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged (R1, R2)
+- EC2 × EC4 × EC6 × EC8 × EC11 → username updated (R1, R2)
+- EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError (R3)
+- EC1 × EC5 × EC6 × EC8 × EC11 → first name updated (R1, R2)
+- EC1 × EC4 × EC7 × EC8 × EC11 → last name updated (R1, R2)
+- EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled (R1, R2)
+- EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled (R1, R2)
 - EC1 × EC4 × EC6 × EC8 × EC12 → profile picture updated
-- EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated
+- EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated (R1, R2)
 

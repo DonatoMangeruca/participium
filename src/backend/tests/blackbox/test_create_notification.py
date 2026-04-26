@@ -10,7 +10,6 @@ from participium.services.notification_service import NotificationService
 from participium.models.enums import NotificationType
 
 
-# Approccio analizzando i singoli test cases
 # Stub per NotificationService
 class NotificationServiceStub(NotificationService):
     def create_notification(self, user: User | None, notification_type: NotificationType, title: str, body: str, report: Report | None = None, ) -> Notification | None:
@@ -62,7 +61,7 @@ def base_report():
         title="Buca in strada",
     )
 
-
+# Approccio analizzando i singoli test cases
 # @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
 def test_notification_with_report(notification_service, base_user, base_report):
     result = notification_service.create_notification(
@@ -127,47 +126,47 @@ def test_notification_no_exception_raised(notification_service, base_user, base_
 # Vecchia implementazione (non avevamo ancora visto gli stub)
 # Approccio analizzando i test cases in un unico test parametrizzato
 # @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
-@pytest.mark.parametrize("tc_id, has_user, has_report, expected_none, expected_has_report",
-    [
-        # CN-01 — valid user + report → Notification linked to report
-        ("CN-01", True,  True,  False, True),
-        # CN-02 — valid user, no report → Notification with no linked report
-        ("CN-02", True,  False, False, False),
-        # CN-03 — no user, report present → None
-        ("CN-03", False, True,  True,  False),
-        # CN-04 — no user, no report → None
-        ("CN-04", False, False, True,  False),
-    ],
-    ids=["CN-01", "CN-02", "CN-03", "CN-04"],
-    )
-def test_create_notification(
-    notification_service,
-    base_user,
-    base_report,
-    tc_id,
-    has_user,
-    has_report,
-    expected_none,
-    expected_has_report,
-):
-    user = base_user if has_user else None
-    report = base_report if has_report else None
-    result = notification_service.create_notification(
-        user=user,
-        notification_type=NotificationType.STATUS_CHANGE,
-        title="Title",
-        body="Body",
-        report=report,
-    )
-    if expected_none:
-        assert result is None, tc_id
-    else:
-        assert result is not None, tc_id
-        assert isinstance(result, Notification), tc_id
-        if expected_has_report:
-            assert result.report is not None, tc_id
-        else:
-            assert result.report is None, tc_id
+# @pytest.mark.parametrize("tc_id, has_user, has_report, expected_none, expected_has_report",
+#     [
+#         # CN-01 — valid user + report → Notification linked to report
+#         ("CN-01", True,  True,  False, True),
+#         # CN-02 — valid user, no report → Notification with no linked report
+#         ("CN-02", True,  False, False, False),
+#         # CN-03 — no user, report present → None
+#         ("CN-03", False, True,  True,  False),
+#         # CN-04 — no user, no report → None
+#         ("CN-04", False, False, True,  False),
+#     ],
+#     ids=["CN-01", "CN-02", "CN-03", "CN-04"],
+#     )
+# def test_create_notification(
+#     notification_service,
+#     base_user,
+#     base_report,
+#     tc_id,
+#     has_user,
+#     has_report,
+#     expected_none,
+#     expected_has_report,
+# ):
+#     user = base_user if has_user else None
+#     report = base_report if has_report else None
+#     result = notification_service.create_notification(
+#         user=user,
+#         notification_type=NotificationType.STATUS_CHANGE,
+#         title="Title",
+#         body="Body",
+#         report=report,
+#     )
+#     if expected_none:
+#         assert result is None, tc_id
+#     else:
+#         assert result is not None, tc_id
+#         assert isinstance(result, Notification), tc_id
+#         if expected_has_report:
+#             assert result.report is not None, tc_id
+#         else:
+#             assert result.report is None, tc_id
 
 
 
