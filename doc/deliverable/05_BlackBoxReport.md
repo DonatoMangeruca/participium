@@ -190,6 +190,53 @@ Suggested test file: `test_create_report.py`
 Prototype:
 `create_report(reporter: User, category_id: int | str | None, title: str | None, description: str | None, latitude: float | str | None, longitude: float | str | None, photos: list[FileStorage], is_anonymous: bool = False) -> Report`
 
+### Requirements
+
+La creazione di un report è considerata valida solo se tutti i dati richiesti rispettano i vincoli definiti. In caso contrario deve essere sollevata un’eccezione `ValidationError`.
+
+- `reporter`:
+  - Deve essere un utente autenticato valido.
+  - Deve esistere nel sistema (persistito).
+
+- `category_id`:
+  - Non deve essere `None`.
+  - Deve essere convertibile in un identificatore valido.
+  - Deve corrispondere a una categoria esistente.
+  - La categoria deve essere attiva.
+  - In caso contrario → sollevare `ValidationError`.
+
+- `title`:
+  - Non deve essere `None` o vuoto.
+  - In caso contrario → sollevare `ValidationError`.
+
+- `description`:
+  - Non deve essere `None` o vuoto.
+  - In caso contrario → sollevare `ValidationError`.
+
+- `latitude` e `longitude`:
+  - Non devono essere `None`.
+  - Devono essere convertibili in valori numerici (`float`).
+  - Devono rappresentare coordinate valide.
+  - In caso contrario → sollevare `ValidationError`.
+
+- `photos`:
+  - Devono essere considerate valide solo le entry con `filename` presente.
+  - Deve esserci almeno una foto valida.
+  - Non possono esserci più di 3 foto valide.
+  - In caso contrario → sollevare `ValidationError`.
+
+- `is_anonymous`:
+  - Se `True`, il report non deve esporre pubblicamente l’identità del `reporter`.
+  - Se `False`, il `reporter` può essere visibile.
+
+- Persistenza:
+  - Il report deve essere salvato nel sistema.
+  - Il valore restituito deve essere il `Report` aggiornato dopo la persistenza (reload).
+
+- Output:
+  - Se tutte le validazioni sono soddisfatte:
+    - La funzione restituisce un oggetto `Report` valido e persistito.
+
 ### Criterion: `reporter`
 
 #### Predicate
@@ -253,52 +300,60 @@ Prototype:
 * False --> valid
 * True --> valid
 
-#TODO fai tabella per equivalence Classes come function1
 ### Equivalence Classes
-#### Per `reporter`
 
-* EC1: Valid persisted user
+#### Per `reporter`
+| EC-ID | Description |
+| :--- | :---------- |
+| EC1 | Valid persisted user |
 
 #### Per `category_id`
-
-* EC2: Valid active category ID
-* EC3: Missing (`None`)
-* EC4: Malformed string
-* EC5: Unknown ID
-* EC6: Inactive category ID
+| EC-ID | Description |
+| :--- | :---------- |
+| EC2 | Valid active category ID |
+| EC3 | Missing (`None`) |
+| EC4 | Malformed string |
+| EC5 | Unknown ID |
+| EC6 | Inactive category ID |
 
 #### Per `title`
-
-* EC7: Valid string
-* EC8: Missing (`None` or "")
+| EC-ID | Description |
+| :--- | :---------- |
+| EC7 | Valid string |
+| EC8 | Missing (`None` or "") |
 
 #### Per `description`
-
-* EC9: Valid string
-* EC10: Missing (`None` or "")
+| EC-ID | Description |
+| :--- | :---------- |
+| EC9 | Valid string |
+| EC10 | Missing (`None` or "") |
 
 #### Per `latitude`
-
-* EC11: Valid numeric
-* EC12: Missing (`None`)
-* EC13: Non-numeric
+| EC-ID | Description |
+| :--- | :---------- |
+| EC11 | Valid numeric |
+| EC12 | Missing (`None`) |
+| EC13 | Non-numeric |
 
 #### Per `longitude`
-
-* EC14: Valid numeric
-* EC15: Missing (`None`)
-* EC16: Non-numeric
+| EC-ID | Description |
+| :--- | :---------- |
+| EC14 | Valid numeric |
+| EC15 | Missing (`None`) |
+| EC16 | Non-numeric |
 
 #### Per `photos`
-
-* EC17: 1 to 3 photos
-* EC18: 0 photos
-* EC19: > 3 photos
+| EC-ID | Description |
+| :--- | :---------- |
+| EC17 | 1 to 3 photos |
+| EC18 | 0 photos |
+| EC19 | > 3 photos |
 
 #### Per `is_anonymous`
-
-* EC20: False
-* EC21: True
+| EC-ID | Description |
+| :--- | :---------- |
+| EC20 | False |
+| EC21 | True |
 
 ### Combinations of Equivalence Classes
 
