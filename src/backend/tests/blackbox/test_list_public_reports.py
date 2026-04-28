@@ -2,6 +2,7 @@ import pytest
 from participium.services.report_service import ReportService
 
 
+#todo: traforma date da stringa a datetime e status da stringa a enum
 @pytest.mark.parametrize(
     "category_id, status, date_from, date_to, sort, expected_count",
     [
