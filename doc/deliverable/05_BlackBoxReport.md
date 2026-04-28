@@ -355,15 +355,12 @@ La creazione di un report è considerata valida solo se tutti i dati richiesti r
 | EC20 | False |
 | EC21 | True |
 
-### Combinations of Equivalence Classes
+#TODO: aggiungi boundary
 
-Using Base Choice coverage:
+### Combinations of Equivalence Classes
 
 * EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 --> Allowed (Public Report)
 * EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC21 --> Allowed (Anonymous Report)
-
-Invalid cases:
-
 * EC3 × All valid --> Forbidden
 * EC4 × All valid --> Forbidden
 * EC5 × All valid --> Forbidden
