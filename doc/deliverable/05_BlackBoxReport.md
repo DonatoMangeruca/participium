@@ -137,11 +137,10 @@ Dato che la funzione ha più input, è significativo considerare tutte le possib
 
 | TC-ID | report | sender | body | Expected | Fixture | EC covered |
 | :---- | :----- | :----- | :--- | :------- | :------ | :--------- |
-| TC-01 | report_con_destinatario | sender_non_autorizzato | "  Messaggio di prova" | AuthorizationError | report con almeno un destinatario, sender non autorizzato e body non vuoto | EC1, EC4, EC6 |
-| TC-02 | report_con_destinatario | sender_autorizzato | "" | ValidationError | report con almeno un destinatario, sender autorizzato e body vuoto | EC1, EC3, EC5 |
-| TC-03 | report_con_destinatario | sender_autorizzato | "    " | ValidationError | report con almeno un destinatario, sender autorizzato e body con spazi vuoti | EC1, EC3, EC5 |
-| TC-04 | report_senza_destinatari | sender_autorizzato | "  Messaggio di prova" | ValidationError | report senza destinatari, sender autorizzato e body non vuoto | EC2, EC3, EC6 |
-| TC-05 | report_con_destinatario | sender_autorizzato | "  Messaggio di prova" | Message | report con almeno un destinatario, sender autorizzato e body non vuoto | EC1, EC3, EC6 |
+| TC-01 | report_con_destinatario | sender_non_autorizzato | "  Messaggio di prova" | AuthorizationError | Sender non autorizzato | EC1, EC4, EC6 |
+| TC-02 | report_con_destinatario | sender_autorizzato | "" | ValidationError | Report con almeno un destinatario, sender autorizzato e body vuoto | EC1, EC3, EC5 |
+| TC-03 | report_senza_destinatari | sender_autorizzato | "  Messaggio di prova" | ValidationError | Report senza destinatari, sender autorizzato e body non vuoto | EC2, EC3, EC6 |
+| TC-04 | report_con_destinatario | sender_autorizzato | "  Messaggio di prova" | Message | report con almeno un destinatario, sender autorizzato e body non vuoto | EC1, EC3, EC6 |
 
 ---
 
@@ -172,32 +171,6 @@ Altrimenti, il sistema deve restituire False.
 ---
 
 ### Criterion
-- password
-
-### Predicate
-- password è vuota --> invalid  
-- password non è vuota --> valid  
-
-### Equivalence Classes
-- EC1: password = ""  
-- EC2: password != ""  
-
----
-
-### Criterion
-- password_hash
-
-### Predicate
-- password_hash è vuoto --> invalid  
-- password_hash non è vuoto --> valid  
-
-### Equivalence Classes
-- EC3: password_hash = ""  
-- EC4: password_hash != ""  
-
----
-
-### Criterion
 - password rispetto a password_hash
 
 ### Predicate
@@ -205,18 +178,8 @@ Altrimenti, il sistema deve restituire False.
 - password non corrisponde a password_hash --> invalid  
 
 ### Equivalence Classes
-- EC5: match tra password-password_hash  
-- EC6: non match tra password-password_hash  
-
----
-
-Dato che ci sono più input, è significativo riportare la combinazione delle equivalence classes.
-
-### Combinazione delle equivalence classes
-- EC2 * EC4 * EC5 --> True  
-- EC2 * EC4 * EC6 --> False  
-- EC1 * EC4 --> False  
-- EC2 * EC3 --> False  
+- EC1: match tra password-password_hash  
+- EC2: non match tra password-password_hash  
 
 ---
 
@@ -224,8 +187,6 @@ Dato che ci sono più input, è significativo riportare la combinazione delle eq
 | :---- | :------- | :------------ | :------- | :------ | :--------- |
 | TC-01 | "correct_password" | "hash_password" | True | hash valido generato a partire da "correct_password" | EC2, EC4, EC5 |
 | TC-02 | "wrong_password" | "hash_password" | False | hash valido generato a partire da "correct_password", no match | EC2, EC4, EC6 |
-| TC-03 | "" | "hash_password" | False | password vuota | EC1, EC4, EC6 |
-| TC-04 | "correct_password" | "" | False | hash vuoto | EC2, EC3, EC6 |
 
 ---
 
@@ -251,16 +212,6 @@ Qui il confine è tra hash vuoto e non vuoto.
 
 Per la stringa vuota non ha senso controllare il boundary immediately below.
 
----
-
-### Boundary: password rispetto a password_hash
-Questo è il boundary più significativo: match/no-match.
-
-| TC-ID | password | password_hash | Boundary covered | Expected |
-| :---- | :------- | :------------ | :--------------- | :------- |
-| B-05 | "password" | "hash_password" | exact boundary | True |
-| B-06 | "password1" | "hash_password" | immediately above | False |
-| B-07 | "passwor" | "hash_password" | immediately below | False |
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 
