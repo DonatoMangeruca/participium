@@ -4,7 +4,7 @@ from participium.services.report_service import ReportService
 import pytest
 from participium.models import ReportStatus
 
-
+#TODO: crea istanze di user e non come stringhe
 @pytest.mark.parametrize(
     "report_id, operator, next_status_value, note, expected_exception",
     [
@@ -38,6 +38,9 @@ from participium.models import ReportStatus
         (3, "admin", "In Progress", None, Exception),  # US11 (from Resolved)
     ],
 )
+
+#TODO: crea oggetti per user admin/operator e per status enum
+
 def test_update_status(report_id, operator, next_status_value, note, expected_exception, setup_reports):
     service = ReportService()
 

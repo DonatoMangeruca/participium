@@ -54,21 +54,21 @@ Prototype: `update_status(report_id: int, operator: User, next_status_value: str
 
 ### Requirement
 
-The system shall update the workflow status of an existing report.
+* Il sistema deve modificare lo stato di un report esistente.
 
-If the given `report_id` does not identify an existing report, the system shall raise a `NotFoundError`.
+* Se il `report_id` fornito non identifica una segnalazione esistente, il sistema deve generare un errore `NotFoundError`.
 
-If the acting user is not an admin or operator, the system shall raise an `AuthorizationError`.
+* Se l’utente che esegue l’azione non è un amministratore o un operatore, il sistema deve generare un errore `AuthorizationError`.
 
-If the acting user is an operator and tries to update a report outside their category, the system shall raise an `AuthorizationError`.
+* Se l’utente che esegue l’azione è un operatore e tenta di aggiornare una segnalazione al di fuori della propria categoria, il sistema deve generare un errore `AuthorizationError`.
 
-If `next_status_value` is not one of the valid report statuses, the system shall raise a `ValidationError`.
+* Se `next_status_value` non corrisponde a uno degli stati validi della segnalazione, il sistema deve generare un errore `ValidationError`.
 
-If the requested status transition is not allowed by the workflow rules, the system shall raise a `ValidationError`.
+* Se la transizione di stato richiesta non è consentita dalle regole del workflow, il sistema deve generare un errore `ValidationError`.
 
-If the requested next status is `Rejected` and no note is provided, the system shall raise a `ValidationError`.
+* Se il nuovo stato richiesto è “Rejected” e non viene fornita alcuna nota, il sistema deve generare un errore `ValidationError`.
 
-Otherwise, the system shall return the updated report.
+* In tutti gli altri casi, il sistema deve restituire la segnalazione aggiornata.
 
 ### Criterion
 
@@ -88,7 +88,7 @@ Otherwise, the system shall return the updated report.
 - `operator` is admin → valid
 - `operator` is operator assigned to the report category → valid
 - `operator` is operator not assigned to the report category → invalid
-- `operator` is not allowed to update statuses (e.g. citizen) → invalid
+- `operator` is not allowed to update statuses → invalid
 
 ### Criterion
 
@@ -124,6 +124,7 @@ Allowed transitions:
 - `Rejected -> Rejected`
 - `Resolved -> Resolved`
 
+the test on the validity of the transaction function is executed on tests/blackbox/test_status_flow
 ### Criterion
 
 - `note`
@@ -136,40 +137,34 @@ Allowed transitions:
 - `next_status_value != "Rejected"` and `note` present → valid
 
 ### Equivalence Classes
+| EC-ID | Description                                           |
+| ----- | ----------------------------------------------------- |
+| EC1   | Existing report                                       |
+| EC2   | Non-existing report                                   |
+| EC3   | Admin                                                 |
+| EC4   | Operator of the same category                         |
+| EC5   | Operator of a different category                      |
+| EC6   | Unauthorized user                                     |
+| EC7   | Valid status value                                    |
+| EC8   | Invalid status value                                  |
+| EC9   | Allowed transition                                    |
+| EC10  | Forbidden transition                                  |
+| EC11  | Note provided when required for rejection             |
+| EC12  | Missing or empty note when required for rejection     |
+| EC13  | Note irrelevant because next status is not `Rejected` |
 
-Per `report_id`:
-- **EC1**: existing report
-- **EC2**: non-existing report
-
-Per `operator`:
-- **EC3**: admin
-- **EC4**: operator of same category
-- **EC5**: operator of different category
-- **EC6**: unauthorized user
-
-Per `next_status_value`:
-- **EC7**: valid status value
-- **EC8**: invalid status value
-
-Per transition, when report exists and status value is valid:
-- **EC9**: allowed transition
-- **EC10**: forbidden transition
-
-Per `note`:
-- **EC11**: note provided when required for rejection
-- **EC12**: missing/empty note when required for rejection
-- **EC13**: note irrelevant because next status is not `Rejected`
+#TODO: cambia predicate con nota presente e non presente e le relative classi di equivalenza e combinazioni 
 
 ### Combinations of equivalence classes
 
 Since the function has multiple dependent inputs, meaningful combinations must be considered.
 
-- `EC2` alone → report not found
-- `EC1 × EC6` → unauthorized actor
-- `EC1 × EC5` → operator outside category
-- `EC1 × (EC3 or EC4) × EC8` → invalid status value
-- `EC1 × (EC3 or EC4) × EC7 × EC10` → invalid transition
-- `EC1 × (EC3 or EC4) × EC7 × EC9 × EC12` with next status `Rejected` → missing mandatory note
+- `EC2` alone → report not found → invalid
+- `EC1 × EC6` → unauthorized actor → invalid
+- `EC1 × EC5` → operator outside category → invalid
+- `EC1 × (EC3 or EC4) × EC8` → invalid status value → invalid
+- `EC1 × (EC3 or EC4) × EC7 × EC10` → invalid transition → invalid
+- `EC1 × (EC3 or EC4) × EC7 × EC9 × EC12` with next status `Rejected` → missing mandatory note → invalid
 - `EC1 × (EC3 or EC4) × EC7 × EC9 × EC11` → success
 - `EC1 × (EC3 or EC4) × EC7 × EC9 × EC13` → success
 
@@ -186,10 +181,11 @@ Since the function has multiple dependent inputs, meaningful combinations must b
 | US9 | existing | admin | `Rejected` | `None` | `ValidationError` | existing report in `Pending Approval`, admin user |
 
 ### Boundary: status transition boundaries
-
+# TODO: correggi boundaries solo per nota vuota e valori nulli
+# TODO: correggi solo con valori validi o non validi di pending approval
 Here the main boundaries are between allowed and forbidden transitions.
 
-| TC-ID | current_status | next_status_value | Boundary covered | Expected |
+| TC-ID |  next_status_value | Boundary covered | Expected |
 | :---- | :------------- | :---------------- | :--------------- | :------- |
 | USB1 | `Pending Approval` | `Assigned` | allowed transition | success |
 | USB2 | `Pending Approval` | `Rejected` | allowed transition | success if note present |
@@ -202,11 +198,11 @@ Here the main boundaries are between allowed and forbidden transitions.
 
 ### Boundary: rejection note
 
-| TC-ID | next_status_value | note | Boundary covered | Expected |
-| :---- | :---------------- | :--- | :--------------- | :------- |
-| USB9 | `Rejected` | `"reason"` | exact valid boundary | success |
-| USB10 | `Rejected` | `""` | empty note boundary | `ValidationError` |
-| USB11 | `Rejected` | `None` | missing note boundary | `ValidationError` |
+| TC-ID | next_status_value | note  | Boundary covered | Expected          |
+| :---- |:------------------|:------| :--------------- |:------------------|
+| USB9 | `Rejected`        | `"r"` | exact valid boundary | success           |
+| USB10 | `Rejected`        | `""`  | empty note boundary | `ValidationError` |
+| USB11 | `Not Rejected`    | `""`    | missing note boundary | success           |
 
 ---
 
@@ -218,23 +214,24 @@ Prototype: `list_public_reports(category_id: int | None = None, status: ReportSt
 
 ### Requirement
 
-The system shall return the list of publicly visible reports.
+Il sistema deve restituire l’elenco delle segnalazioni visibili pubblicamente.
 
-If `category_id` is provided, only reports in that category shall be returned.
+Se viene fornito `category_id`, devono essere restituite solo le segnalazioni appartenenti a quella categoria.
 
-If `status` is provided, only reports with that status shall be returned.
+Se viene fornito `status`, devono essere restituite solo le segnalazioni con quello stato.
 
-If `date_from` is provided, only reports created on or after that date shall be returned.
+Se viene fornito `date_from`, devono essere restituite solo le segnalazioni create in quella data o successivamente.
 
-If `date_to` is provided, only reports created on or before that date shall be returned.
+Se viene fornito `date_to`, devono essere restituite solo le segnalazioni create in quella data o precedentemente.
 
-If `sort` is `"desc"`, reports shall be returned from newest to oldest.
+Se `sort` è `"desc"`, le segnalazioni devono essere ordinate dalla più recente alla meno recente.
 
-If `sort` is `"asc"`, reports shall be returned from oldest to newest.
+Se `sort` è `"asc"`, le segnalazioni devono essere ordinate dalla meno recente alla più recente.
 
-If filters exclude all reports, the system shall return an empty list.
+Se i filtri escludono tutte le segnalazioni, il sistema deve restituire una lista vuota.
 
-No documented domain exception is raised.
+Non viene generata alcuna eccezione di dominio documentata.
+
 
 ### Criterion
 
@@ -295,54 +292,46 @@ No documented domain exception is raised.
 
 - `sort == "desc"` → valid descending order
 - `sort == "asc"` → valid ascending order
-- `sort` other value → unspecified by requirement; behavior must be checked from implementation
 
 ### Equivalence Classes
 
-Per `category_id`:
-- **EC1**: `None`
-- **EC2**: existing category with matches
-- **EC3**: category with no matches / non-existing category producing empty result
+| EC-ID | Description                                                                |
+| ----- | -------------------------------------------------------------------------- |
+| EC1   | `category_id` is `None`                                                    |
+| EC2   | Existing category with matching results                                    |
+| EC3   | Category with no matches / non-existing category producing an empty result |
+| EC4   | `status` is `None`                                                         |
+| EC5   | Valid status with matching results                                         |
+| EC6   | Valid status with no matching results                                      |
+| EC7   | `date_from` is `None`                                                      |
+| EC8   | Valid lower bound with matching results                                    |
+| EC9   | Valid lower bound with no matching results                                 |
+| EC10  | `date_to` is `None`                                                        |
+| EC11  | Valid upper bound with matching results                                    |
+| EC12  | Valid upper bound with no matching results                                 |
+| EC13  | No interval specified                                                      |
+| EC14  | Valid interval with matching results                                       |
+| EC15  | Valid interval without matching results                                    |
+| EC16  | Invalid logical interval (`date_from > date_to`)                           |
+| EC17  | `sort = "desc"`                                                            |
+| EC18  | `sort = "asc"`                                                             |
+| EC19  | Invalid or unsupported sort value                                          |
 
-Per `status`:
-- **EC4**: `None`
-- **EC5**: valid status with matches
-- **EC6**: valid status with no matches
-
-Per `date_from`:
-- **EC7**: `None`
-- **EC8**: valid lower bound with matches
-- **EC9**: valid lower bound with no matches
-
-Per `date_to`:
-- **EC10**: `None`
-- **EC11**: valid upper bound with matches
-- **EC12**: valid upper bound with no matches
-
-Per interval:
-- **EC13**: no interval
-- **EC14**: valid interval with matches
-- **EC15**: valid interval without matches
-- **EC16**: invalid logical interval (`date_from > date_to`)
-
-Per `sort`:
-- **EC17**: `"desc"`
-- **EC18**: `"asc"`
-- **EC19**: other value
 
 ### Useful combinations of equivalence classes
 
 Since the function supports multiple optional filters, combinations must cover filtering and ordering behavior.
 
-- `EC1 × EC4 × EC13 × EC17` → all public reports, descending
-- `EC2 × EC4 × EC13 × EC17` → category-only filter
-- `EC1 × EC5 × EC13 × EC17` → status-only filter
-- `EC2 × EC5 × EC13 × EC17` → category + status filter
-- `EC1 × EC4 × EC14 × EC17` → date interval with matches
-- `EC1 × EC4 × EC15 × EC17` → date interval without matches
-- `EC1 × EC4 × EC13 × EC18` → ascending order
-- `EC3` or `EC6` or `EC15` → empty list
-- `EC16` → implementation-defined behavior to verify
+- `EC1 × EC4 × EC13 × EC17` → all public reports, descending → valid
+- `EC2 × EC4 × EC13 × EC17` → category-only filter → valid
+- `EC1 × EC5 × EC13 × EC17` → status-only filter → valid
+- `EC2 × EC5 × EC13 × EC17` → category + status filter → valid
+- `EC1 × EC4 × EC14 × EC17` → date interval with matches → valid
+- `EC1 × EC4 × EC15 × EC17` → date interval without matches → valid (empty list)
+- `EC1 × EC4 × EC13 × EC18` → ascending order → valid
+- `EC3 × EC4 × EC13 × EC17` → empty result due to category filter → valid (empty list)
+- `EC1 × EC6 × EC13 × EC17` → empty result due to status filter → valid (empty list)
+- `EC16` → `date_from > date_to` → invalid logical interval → implementation-defined behavior
 
 | TC-ID | category_id | status | date_from | date_to | sort | Expected | Fixture |
 | :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ |
