@@ -2,7 +2,7 @@
 
 ### Control Flow Graph
 
-- ![](../data/img/xxx.xxx)
+![](../../data/img/wb-cf-01.png)
 
 ### Atomic Conditions
 
