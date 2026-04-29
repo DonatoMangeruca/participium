@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 import pytest
-from participium.services.report_service import ReportService
+from datetime import datetime
+
+from src.backend.participium.models.enums import ReportStatus
+from src.backend.participium.services.report_service import ReportService
 
 
-#todo: traforma date da stringa a datetime e status da stringa a enum
 @pytest.mark.parametrize(
     "category_id, status, date_from, date_to, sort, expected_count",
     [
@@ -13,19 +17,26 @@ from participium.services.report_service import ReportService
         (1, None, None, None, "desc", 2),  # PR2
 
         # Status filter
-        (None, "Resolved", None, None, "desc", 1),  # PR3
+        (None, ReportStatus.RESOLVED, None, None, "desc", 1),  # PR3
 
         # Category + status
-        (1, "Resolved", None, None, "desc", 1),  # PR4
+        (1, ReportStatus.RESOLVED, None, None, "desc", 1),  # PR4
 
         # Date from
-        (None, None, "2026-04-10", None, "desc", 3),  # PR5
+        (None, None, datetime(2026, 4, 10), None, "desc", 3),  # PR5
 
         # Date to
-        (None, None, None, "2026-04-10", "desc", 3),  # PR6
+        (None, None, None, datetime(2026, 4, 10), "desc", 3),  # PR6
 
         # Date interval
-        (None, None, "2026-04-01", "2026-04-15", "desc", 2),  # PR7
+        (
+            None,
+            None,
+            datetime(2026, 4, 1),
+            datetime(2026, 4, 15),
+            "desc",
+            2,
+        ),  # PR7
 
         # Asc sort
         (None, None, None, None, "asc", 5),  # PR8
@@ -34,16 +45,38 @@ from participium.services.report_service import ReportService
         (999, None, None, None, "desc", 0),  # PR9
 
         # Status with no results
-        (None, "Suspended", None, None, "desc", 0),  # PR10
+        (None, ReportStatus.SUSPENDED, None, None, "desc", 0),  # PR10
 
         # Date interval empty
-        (None, None, "2030-01-01", "2030-02-01", "desc", 0),  # PR11
+        (
+            None,
+            None,
+            datetime(2030, 1, 1),
+            datetime(2030, 2, 1),
+            "desc",
+            0,
+        ),  # PR11
 
         # Invalid interval (behavior check)
-        (None, None, "2026-04-20", "2026-04-10", "desc", 0),  # PR12
+        (
+            None,
+            None,
+            datetime(2026, 4, 20),
+            datetime(2026, 4, 10),
+            "desc",
+            0,
+        ),  # PR12
     ],
 )
-def test_list_public_reports(category_id, status, date_from, date_to, sort, expected_count, setup_reports):
+def test_list_public_reports(
+    category_id,
+    status,
+    date_from,
+    date_to,
+    sort,
+    expected_count,
+    setup_reports,
+):
     service = ReportService()
 
     # setup_reports fixture should preload:

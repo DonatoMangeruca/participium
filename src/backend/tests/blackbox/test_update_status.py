@@ -1,60 +1,82 @@
 from __future__ import annotations
-
-from participium.services.report_service import ReportService
 import pytest
-from participium.models import ReportStatus
+from src.backend.participium.services.report_service import ReportService
+from src.backend.participium.models.enums import Role, ReportStatus
+from src.backend.participium.models.user import User
 
-#TODO: crea istanze di user e non come stringhe
+ADMIN_USER = User(
+    id=1,
+    username="admin",
+    email="admin@test.com",
+    role=Role.ADMIN,
+)
+
+OPERATOR_SAME_CATEGORY = User(
+    id=2,
+    username="operator_same_category",
+    email="operator1@test.com",
+    role=Role.OPERATOR,
+    category_id=1,
+)
+
+OPERATOR_DIFFERENT_CATEGORY = User(
+    id=3,
+    username="operator_different_category",
+    email="operator2@test.com",
+    role=Role.OPERATOR,
+    category_id=2,
+)
+
+CITIZEN_USER = User(
+    id=4,
+    username="citizen",
+    email="citizen@test.com",
+    role=Role.CITIZEN,
+)
+
 @pytest.mark.parametrize(
     "report_id, operator, next_status_value, note, expected_exception",
     [
         # Valid cases
-        (1, "admin", "Assigned", None, None),  # US1
-        (1, "operator_same_category", "In Progress", "Working", None),  # US2
+        (1, ADMIN_USER, ReportStatus.ASSIGNED, None, None),  # US1
+        (1, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),  # US2
 
         # Report not found
-        (999, "admin", "Assigned", None, Exception),  # US3
+        (999, ADMIN_USER, ReportStatus.ASSIGNED, None, Exception),  # US3
 
         # Authorization errors
-        (1, "operator_different_category", "In Progress", None, Exception),  # US4
-        (1, "citizen", "Assigned", None, Exception),  # US5
+        (1, OPERATOR_DIFFERENT_CATEGORY, ReportStatus.IN_PROGRESS, None, Exception),  # US4
+        (1, CITIZEN_USER, ReportStatus.ASSIGNED, None, Exception),  # US5
 
         # Invalid status
-        (1, "admin", "INVALID", None, Exception),  # US6
+        (1, ADMIN_USER, "INVALID", None, Exception),  # US6
 
         # Invalid transition
-        (1, "admin", "Resolved", None, Exception),  # US7 (from Pending)
+        (1, ADMIN_USER, ReportStatus.RESOLVED, None, Exception),  # US7
 
         # Rejection with note
-        (1, "admin", "Rejected", "Duplicate", None),  # US8
+        (1, ADMIN_USER, ReportStatus.REJECTED, "Duplicate", None),  # US8
 
         # Rejection without note
-        (1, "admin", "Rejected", None, Exception),  # US9
+        (1, ADMIN_USER, ReportStatus.REJECTED, None, Exception),  # US9
 
         # Self transition
-        (2, "admin", "Assigned", None, None),  # US10
+        (2, ADMIN_USER, ReportStatus.ASSIGNED, None, None),  # US10
 
         # Terminal invalid transition
-        (3, "admin", "In Progress", None, Exception),  # US11 (from Resolved)
+        (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, Exception),  # US11
     ],
 )
 
-#TODO: crea oggetti per user admin/operator e per status enum
 
-def test_update_status(report_id, operator, next_status_value, note, expected_exception, setup_reports):
+def test_update_status(report_id, operator, next_status_value, note, expected_exception):
     service = ReportService()
-
-    # setup_reports fixture should give you:
-    # - report with id=1 in Pending Approval
-    # - report with id=2 in Assigned
-    # - report with id=3 in Resolved
-    # - users: admin, operator_same_category, operator_different_category, citizen
-
-    user = setup_reports.get_user(operator)
 
     if expected_exception:
         with pytest.raises(expected_exception):
-            service.update_status(report_id, user, next_status_value, note)
+            service.update_status(report_id, operator, next_status_value, note)
     else:
-        result = service.update_status(report_id, user, next_status_value, note)
+        result = service.update_status(report_id, operator, next_status_value, note)
         assert result.status == next_status_value
+
+#TODO: devo creare fixture con report esistenti?
