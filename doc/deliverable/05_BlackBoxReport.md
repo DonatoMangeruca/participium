@@ -355,8 +355,6 @@ La creazione di un report è considerata valida solo se tutti i dati richiesti r
 | EC20 | False |
 | EC21 | True |
 
-#TODO: aggiungi boundary
-
 ### Combinations of Equivalence Classes
 
 * EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 --> Allowed (Public Report)
@@ -390,6 +388,31 @@ La creazione di un report è considerata valida solo se tutti i dati richiesti r
 | CR11  | User1 (active) | Valid         | Buca    | Buca grande | 45.0     | None      | [file1]       | False        | ValidationError | user, cat_active, files(1)   |
 | CR12  | User1 (active) | Valid         | Buca    | Buca grande | 45.0     | 9.0       | []            | False        | ValidationError | user, cat_active, files(0)   |
 | CR13  | User1 (active) | Valid         | Buca    | Buca grande | 45.0     | 9.0       | [file1, file2, file3, file4] | False        | ValidationError | user, cat_active, files(4)   |
+
+#### Boundary
+Per `description`
+| TC   | a    | Boundary covered  | Expected             |
+| ---- | ---: | ----------------- | -------------------- |
+|DEB1|""|exact boundary|ValidationError|
+|DEB2|" "|immediately above|report|
+
+Per `title`
+| TC   | a    | Boundary covered  | Expected             |
+| ---- | ---: | ----------------- | -------------------- |
+|TTB1|""|exact boundary|ValidationError|
+|TTB2|" "|immediately above|report|
+
+Per `latitude`
+| TC   | a    | Boundary covered  | Expected             |
+| ---- | ---: | ----------------- | -------------------- |
+|TCB1|""|exact boundary|ValidationError|
+|TCB2|" "|immediately above|report|
+
+Per `longitude`
+| TC   | a    | Boundary covered  | Expected             |
+| ---- | ---: | ----------------- | -------------------- |
+|TCB1|""|exact boundary|ValidationError|
+|TCB2|" "|immediately above|report|
 
 ## 5 `participium.services.report_service.ReportService.update_status`
 
