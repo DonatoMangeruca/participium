@@ -185,8 +185,8 @@ Altrimenti, il sistema deve restituire False.
 
 | TC-ID | password | password_hash | Expected | Fixture | EC-covered |
 | :---- | :------- | :------------ | :------- | :------ | :--------- |
-| TC-01 | "correct_password" | "hash_password" | True | hash valido generato a partire da "correct_password" | EC2, EC4, EC5 |
-| TC-02 | "wrong_password" | "hash_password" | False | hash valido generato a partire da "correct_password", no match | EC2, EC4, EC6 |
+| TC-01 | "correct_password" | hash("correct_password") | True | hash valido generato a partire da "correct_password" | EC2, EC4, EC5 |
+| TC-02 | "wrong_password" | hash("correct_password")| False | hash valido generato a partire da "correct_password", no match | EC2, EC4, EC6 |
 
 ---
 
@@ -195,8 +195,8 @@ Qui il confine è tra password vuota e non vuota.
 
 | TC-ID | password | password_hash | Boundary covered | Expected |
 | :---- | :------- | :------------ | :--------------- | :------- |
-| B-01 | "" | "hash_password" | exact boundary | False |
-| B-02 | "a" | "hash_a" | immediately above | True |
+| B-01 | "" | hash("password")| exact boundary | False |
+| B-02 | "a" | hash("a") | immediately above | True |
 
 Per la stringa vuota non ha senso controllare il boundary immediately below.
 
@@ -208,7 +208,7 @@ Qui il confine è tra hash vuoto e non vuoto.
 | TC-ID | password | password_hash | Boundary covered | Expected |
 | :---- | :------- | :------------ | :--------------- | :------- |
 | B-03 | "password" | "" | exact boundary | False |
-| B-04 | "password" | "hash_password" | immediately above | True |
+| B-04 | "password" | hash("password") | immediately above | True |
 
 Per la stringa vuota non ha senso controllare il boundary immediately below.
 
