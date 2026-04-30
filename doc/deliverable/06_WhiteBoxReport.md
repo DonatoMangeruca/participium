@@ -69,7 +69,7 @@
 
 ### Control Flow Graph
 
-- ![Control Flow Graph](../../data/img/function4CF.png)
+- ![Control Flow Graph](../../data/img/function4cf.png)
 
 ### Atomic Conditions
 - C1: i<len(notifications)
