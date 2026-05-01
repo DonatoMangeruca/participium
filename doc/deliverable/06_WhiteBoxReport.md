@@ -116,39 +116,54 @@ Ogni loop dovrebbe essere eseguito:
 
 | Test | Input | Iterations | Purpose |
 | :--- | :--- | :--- | :--- |
-| L0 | `[]` | 0 | loop skipped |
-| L1 | `[user1]` | 1 | single iteration |
-| L2 | `[user1, user2]` | 2+ | repeated execution |
+| T1 | `[]` | 0 | Loop skipped |
+| T3 | `[user1]` | 1 | Single iteration |
+| T5 | `[user1, user2]` | 2+ | Multiple loop iterations |
 
 Eseguendo questi test è possibile osservare il comportamento del loop in ogni scenario.
 
 ### Path Coverage
-A path is a sequence of nodes traversed during execution in the Control Flow Graph (CFG).
-
-Path coverage attempts to execute all possible execution paths.
-
-Since loops may generate an infinite number of paths, complete path coverage is generally infeasible. Therefore, bounded path coverage is considered by identifying the main independent paths.
-
-The following independent paths exist in the CFG:
 
 | Path ID | Path Description | Covered By |
-| :--- | :--- | :--- |
-| P1 | Entry → initialization → loop condition = False → Exit | T1 |
-| P2 | Entry → loop entered → `recipient is None` → continue → loop exit | T2 |
-| P3 | Entry → loop entered → valid recipient → `seen.add()` → `create_notification()` → loop exit | T3 |
-| P4 | Entry → loop entered → duplicate recipient (`recipient.id in seen`) → continue → loop exit | T4 |
-| P5 | Entry → loop entered multiple times → multiple valid recipients → repeated notification creation → exit | T5 |
+| :--- | :--- |:-----------|
+| P1 | Entry → initialization → loop condition = False → Exit | T1         |
+| P2 | Entry → loop entered → `recipient is None` → continue → loop exit | T2         |
+| P3 | Entry → loop entered → valid recipient → `seen.add()` → `create_notification()` → loop exit | T3         |
+| P4 | Entry → loop entered → duplicate recipient (`recipient.id in seen`) → continue → loop exit | T4         |
+| P5 | Entry → loop entered multiple times → multiple valid recipients → repeated notification creation → exit | T5         |
 
 #### Path Descriptions
 
-##### P1 — Empty recipient list
-##### P2 — Empty recipient list
-##### P3 — Empty recipient list
-##### P4 — Empty recipient list
-##### P5 — Empty recipient list
+##### P1 — Recipient vuoto
+Entry → seen=set() → i < len(recipients)=False → Exit
+##### P2 — Recipient nullo
+Entry → loop=True → recipient is None=True → continue → loop=False → Exit
+##### P3 — Un solo elemento nel recipient
+Entry → loop=True → condition=False → seen.add() → create_notification() → loop=False → Exit
+##### P4 — Recipient duplicato
+Entry → loop=True → recipient.id in seen=True → continue → loop=False → Exit
+##### P5 — Più recipient validi
+Entry → loop=True → valid recipient → notification → loop=True → valid recipient → notification → Exit
 
 ### Minimal Suite Test
 
+| Criterio | Min Tests | Test utilizzati |
+| :--- | :--- | :--- |
+| Node | 3 | T1, T2, T3 |
+| Edge | 4 | T1, T2, T3, T4 |
+| Condition | 4 | T1, T2, T3, T4 |
+| Path | ∞ | Approssimata tramite bounded path coverage |
+| Loop | 3 | T1, T3, T5 |
+
+### Suite di test selezionata
+
+| Test ID | Input (`recipients`) | Risultato Atteso |
+| :--- | :--- | :--- |
+| T1 | `[]` | Nessuna notifica creata |
+| T2 | `[None]` | Nessuna notifica creata |
+| T3 | `[user1]` | Una notifica creata |
+| T4 | `[user1, user1]` | Una sola notifica creata (duplicato ignorato) |
+| T5 | `[user1, user2]` | Due notifiche create |
 
 ## 4 `NotificationService.count_unread_message_notifications_by_report`
 
