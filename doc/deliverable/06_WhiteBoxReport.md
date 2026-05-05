@@ -110,8 +110,8 @@
 | C11 | if payload.get("email_notifications_enabled") != None |
 
 ### Structural Lower Bound
-- Calcolabile come il numero di condizioni atomiche + 1: 11 + 1 = 12
-- Oppure calcolabile con la metrica di McCabe: E - N + 2P con P=1 -> 37 - 28 + 2 = 11
+- Calcolabile come il numero di Condizioni Atomiche per 2 -> 11 * 2 = 22
+- Oppuew calcolabile con la metrica di McCabe: E - N + 2P con P=1 -> 37 - 28 + 2 = 11
 
 
 ### Node Coverage
@@ -150,15 +150,15 @@
 
 
 ### Loop Coverage
-- Normalmente, per raggiungere il 100% di Loop Coverage, è necessario testare i loop con 0 iterazioni, 1 iterazione e più di 1 iterazione. Nel caso di `UserService.update_user`, abbiamo questa esatta situazione, infatti nel caso in cui si abbiano 0 iterazioni avremo un payload senza campi da aggiornare e passeremo dal ramo false che collega il nodo N7 con il nodo N12, nel caso in cui si abbia 1 iterazione avremo un payload con un solo campo da aggiornare e passeremo dal ramo true che collega N7 con N8, dove poi controlleremo se il campo è una stringa o no, e infine nel caso in cui si abbiano più di 1 iterazione avremo un payload con più campi da aggiornare e passeremo più volte dal ramo true che collega N7 con N8, dove poi controlleremo se i campi sono stringhe o no.
+- Normalmente, per raggiungere il 100% di Loop Coverage, è necessario testare i loop con 0 iterazioni, 1 iterazione e più di 1 iterazione. Nel caso di `UserService.update_user`, abbiamo questa esatta situazione, infatti nel caso in cui si abbiano 0 iterazioni avremo un payload senza campi da aggiornare e passeremo dal ramo false che collega il nodo N7 con il nodo N12, nel caso in cui si abbia 1 iterazione avremo un payload con un solo campo da aggiornare e passeremo dal ramo true che collega N7 con N8, dove poi controlleremo se il campo è una stringa o no, e infine nel caso in cui si abbiano più di 1 iterazione avremo un payload con piu campi da aggiornare e passeremo piu volte dal ramo true che collega N7 con N8, dove poi controlleremo se i campi sono stringhe o no.
 - Quindi questi 3 casi coprono tutte le possibili iterazioni del ciclo, raggiungendo così il 100% di Loop Coverage.
-- Qui sotto riportata per semplicità la tabella di Loop Coverage per i casi 0, 1, 2+ iterazioni:
+- Qui sotto riportata per semplicità la tabella di Loop Coverage per i casi 0, 1, 2+ iterazioni, con i test che li coprono:
 
-| Step | Description | Expected Result |
-| ------- | ----------- | --------------- |
-| 1 | 0 iterazioni, payload senza campi da aggiornare | entrata nel ramo false e aggiornamento ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
-| 2 | 1 iterazione, payload con un solo campo da aggiornare | entro nel ramo true e controllo se è stringa o no, poi aggiorno il ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
-| 3 | 2+ iterazioni, payload con più campi da aggiornare | entro più volte nel ramo true e controllo se i campi sono stringhe o no, poi aggiorno il ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
+| Step | Test | Description | Expected Result |
+| ------- | ---- | ----------- | --------------- |
+| 1 | test_update_user_loop_zero_updates_without_loop_fields | 0 iterazioni, payload senza campi del loop (`username`, `first_name`, `last_name`, `email`) | entrata nel ramo false e aggiornamento ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
+| 2 | test_update_user_loop_one_update_strips_string | 1 iterazione, payload con un solo campo del loop | entro nel ramo true e controllo se è stringa o no, poi aggiorno il ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
+| 3 | test_update_user_nc3_full_valid_update | 2+ iterazioni, payload con più campi del loop | entro più volte nel ramo true e controllo se i campi sono stringhe o no, poi aggiorno il ciclo finché non esco dal loop e continuo il programma per aggiornare username e email |
 
 
 ### Path Coverage
