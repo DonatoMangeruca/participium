@@ -67,12 +67,44 @@ Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati (vedi la tabe
 | :--- | :--- | :--- | :--- |
 |L0| `messages = []`, `status_history = []` | 0 | Entrambi i cicli saltati immediatamente (può essere un test dedicato o simile alla logica di C2=F/C5=F in T3 e T4). |
 |L1| `messages = [msg(ADMIN)]`, `status_history = [event(ADMIN)]` | 1 | Il corpo del ciclo viene eseguito esattamente una volta. |
-|L2| `messages = [msg(A), msg(U)]` | 2 | Due iterazioni, interazione con molteplici elementi della lista (coperto dal test **T2** e T3 precedenti). |
+|L2| `messages = [msg(A), msg(U)]` | 2 | Due iterazioni, interazione con molteplici elementi della lista (coperto dal test T2 e T3 precedenti). |
 
 ### Path Coverage
 
+**Infinito (approssimato)**
+
+Poiché la funzione contiene due cicli `for` (`messages` e `status_history`) i cui limiti dipendono dall'input, il numero di cammini distinti è potenzialmente infinito. Seguendo il principio di equivalenza comportamentale, approssimiamo il set infinito selezionando i percorsi che producono traiettorie qualitativamente differenti verso i quattro punti di uscita:
+
+* **P1**: Uscita immediata tramite il primo `if` (mittente ADMIN o OPERATOR).
+* **P2**: Mittente USER; il primo ciclo trova un destinatario tra i messaggi e termina con `return message.sender`.
+* **P3**: Mittente USER; il primo ciclo non trova nulla, il secondo ciclo trova un destinatario nella cronologia stati e termina con `return status_event.changed_by`.
+* **P4**: Mittente USER; entrambi i cicli vengono completati senza trovare corrispondenze, raggiungendo il `return None` finale.
+
+Questa selezione, combinata con il test dei cicli nei regimi 0, 1 e 2+ iterazioni, costituisce una solida approssimazione della path coverage.
+
 ### Minimal Suite Test
 
+La suite minimale cumulativa è l'insieme più piccolo di test che soddisfa simultaneamente tutti i criteri applicabili. Per questa funzione, sono necessari **4 test**.
+
+| Test | Input (Scenario) | Iterazioni Loop (1 / 2) | Esito Finale (Return) |
+| :--- | :--- | :--- | :--- |
+| **T1** | `sender.role = ADMIN` | 0 / 0 | `report.reporter` |
+| **T2** | `sender.role = USER`, `messages = [msg(OPERATOR), msg(USER)]` | 2+ / 0 | `message.sender` |
+| **T3** | `sender.role = USER`, `messages = []`, `status_history = [event(ADMIN)]` | 0 / 1 | `status_event.changed_by` |
+| **T4** | `sender.role = USER`, `messages = [msg(USER)]`, `status_history = [event(USER)]` | 1 / 1 | `None` |
+
+**Note sulla copertura:**
+* **Node/Edge/Path**: I 4 test visitano ogni nodo e arco del CFG, coprendo tutti i punti di uscita mutuamente esclusivi.
+* **Condition**: Tutti i rami delle condizioni atomiche sono esercitati (inclusi i casi di short-circuit e le diverse valutazioni dei ruoli ADMIN/USER/OPERATOR).
+* **Loop**: Vengono testati i tre regimi (0, 1, 2+) per entrambi i cicli presenti nella funzione.
+
+| Criterio | Min Test |
+| :--- | :--- |
+| Node | 4 |
+| Edge | 4 |
+| Condition | 4 |
+| Path | ∞ (approssimato con 4 test) |
+| Loop | 3 (0, 1, 2+) |
 ## 3 `NotificationService.notify_status_change`
 
 ### Control Flow Graph
