@@ -1,8 +1,14 @@
 from __future__ import annotations
+
 import pytest
-from src.backend.participium.services.report_service import ReportService
-from src.backend.participium.models.enums import Role, ReportStatus
-from src.backend.participium.models.user import User
+from unittest.mock import Mock
+
+from participium.services.report_service import ReportService
+from participium.repositories.report_repository import ReportRepository
+from participium.models.report import Report
+from participium.models.user import User
+from participium.models.enums import Role, ReportStatus
+
 
 ADMIN_USER = User(
     id=1,
@@ -34,49 +40,121 @@ CITIZEN_USER = User(
     role=Role.CITIZEN,
 )
 
+
+@pytest.fixture
+def report_repository_mock():
+    return Mock(spec=ReportRepository)
+
+
+@pytest.fixture
+def report_service(report_repository_mock):
+    return ReportService(report_repository=report_repository_mock)
+
+
+@pytest.fixture
+def pending_report():
+    return Report(
+        id=1,
+        title="Broken streetlight",
+        description="The streetlight is not working",
+        category_id=1,
+        reporter_id=4,
+        status=ReportStatus.PENDING_APPROVAL,
+    )
+
+
+@pytest.fixture
+def assigned_report():
+    return Report(
+        id=2,
+        title="Damaged road",
+        description="There is a hole in the road",
+        category_id=1,
+        reporter_id=4,
+        status=ReportStatus.ASSIGNED,
+    )
+
+
+@pytest.fixture
+def resolved_report():
+    return Report(
+        id=3,
+        title="Resolved report",
+        description="Already resolved",
+        category_id=1,
+        reporter_id=4,
+        status=ReportStatus.RESOLVED,
+    )
+
+
 @pytest.mark.parametrize(
     "report_id, operator, next_status_value, note, expected_exception",
     [
         # Valid cases
-        (1, ADMIN_USER, ReportStatus.ASSIGNED, None, None),  # US1
-        (1, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),  # US2
+        (1, ADMIN_USER, ReportStatus.ASSIGNED, None, None),
+        (1, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),
 
         # Report not found
-        (999, ADMIN_USER, ReportStatus.ASSIGNED, None, Exception),  # US3
+        (999, ADMIN_USER, ReportStatus.ASSIGNED, None, Exception),
 
         # Authorization errors
-        (1, OPERATOR_DIFFERENT_CATEGORY, ReportStatus.IN_PROGRESS, None, Exception),  # US4
-        (1, CITIZEN_USER, ReportStatus.ASSIGNED, None, Exception),  # US5
+        (1, OPERATOR_DIFFERENT_CATEGORY, ReportStatus.IN_PROGRESS, None, Exception),
+        (1, CITIZEN_USER, ReportStatus.ASSIGNED, None, Exception),
 
         # Invalid status
-        (1, ADMIN_USER, "INVALID", None, Exception),  # US6
+        (1, ADMIN_USER, "INVALID", None, Exception),
 
         # Invalid transition
-        (1, ADMIN_USER, ReportStatus.RESOLVED, None, Exception),  # US7
+        (1, ADMIN_USER, ReportStatus.RESOLVED, None, Exception),
 
         # Rejection with note
-        (1, ADMIN_USER, ReportStatus.REJECTED, "Duplicate", None),  # US8
+        (1, ADMIN_USER, ReportStatus.REJECTED, "Duplicate", None),
 
         # Rejection without note
-        (1, ADMIN_USER, ReportStatus.REJECTED, None, Exception),  # US9
+        (1, ADMIN_USER, ReportStatus.REJECTED, None, Exception),
 
         # Self transition
-        (2, ADMIN_USER, ReportStatus.ASSIGNED, None, None),  # US10
+        (2, ADMIN_USER, ReportStatus.ASSIGNED, None, None),
 
         # Terminal invalid transition
-        (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, Exception),  # US11
+        (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, Exception),
     ],
 )
+def test_update_status(
+    report_service,
+    report_repository_mock,
+    pending_report,
+    assigned_report,
+    resolved_report,
+    report_id,
+    operator,
+    next_status_value,
+    note,
+    expected_exception,
+):
+    reports_by_id = {
+        1: pending_report,
+        2: assigned_report,
+        3: resolved_report,
+    }
 
-
-def test_update_status(report_id, operator, next_status_value, note, expected_exception):
-    service = ReportService()
+    report_repository_mock.get_by_id.side_effect = lambda report_id: reports_by_id.get(report_id)
 
     if expected_exception:
         with pytest.raises(expected_exception):
-            service.update_status(report_id, operator, next_status_value, note)
+            report_service.update_status(
+                report_id=report_id,
+                operator=operator,
+                next_status_value=next_status_value,
+                note=note,
+            )
     else:
-        result = service.update_status(report_id, operator, next_status_value, note)
-        assert result.status == next_status_value
+        result = report_service.update_status(
+            report_id=report_id,
+            operator=operator,
+            next_status_value=next_status_value,
+            note=note,
+        )
 
-#TODO: devo creare fixture con report esistenti?
+        assert result.status == next_status_value
+        report_repository_mock.save.assert_called()

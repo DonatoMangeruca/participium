@@ -1,88 +1,143 @@
 from __future__ import annotations
 
-import pytest
 from datetime import datetime
+from unittest.mock import Mock
 
-from src.backend.participium.models.enums import ReportStatus
-from src.backend.participium.services.report_service import ReportService
+import pytest
+
+from participium.models.enums import ReportStatus
+from participium.models.report import Report
+from participium.repositories.report_repository import ReportRepository
+from participium.services.report_service import ReportService
+
+
+@pytest.fixture
+def report_repository_mock():
+    return Mock(spec=ReportRepository)
+
+
+@pytest.fixture
+def report_service(report_repository_mock):
+    return ReportService(report_repository=report_repository_mock)
+
+
+@pytest.fixture
+def public_reports():
+    return [
+        Report(
+            id=1,
+            title="Report 1",
+            description="Old report",
+            category_id=1,
+            reporter_id=1,
+            status=ReportStatus.PENDING_APPROVAL,
+            created_at=datetime(2026, 4, 9),
+            is_anonymous=False,
+        ),
+        Report(
+            id=2,
+            title="Report 2",
+            description="Boundary report",
+            category_id=1,
+            reporter_id=1,
+            status=ReportStatus.RESOLVED,
+            created_at=datetime(2026, 4, 10),
+            is_anonymous=False,
+        ),
+        Report(
+            id=3,
+            title="Report 3",
+            description="Inside interval",
+            category_id=2,
+            reporter_id=2,
+            status=ReportStatus.ASSIGNED,
+            created_at=datetime(2026, 4, 11),
+            is_anonymous=True,
+        ),
+        Report(
+            id=4,
+            title="Report 4",
+            description="Later report",
+            category_id=2,
+            reporter_id=2,
+            status=ReportStatus.IN_PROGRESS,
+            created_at=datetime(2026, 4, 20),
+            is_anonymous=False,
+        ),
+        Report(
+            id=5,
+            title="Report 5",
+            description="Very old report",
+            category_id=3,
+            reporter_id=3,
+            status=ReportStatus.REJECTED,
+            created_at=datetime(2026, 3, 30),
+            is_anonymous=False,
+        ),
+    ]
 
 
 @pytest.mark.parametrize(
     "category_id, status, date_from, date_to, sort, expected_count",
     [
-        # No filters
-        (None, None, None, None, "desc", 5),  # PR1
-
-        # Category filter
-        (1, None, None, None, "desc", 2),  # PR2
-
-        # Status filter
-        (None, ReportStatus.RESOLVED, None, None, "desc", 1),  # PR3
-
-        # Category + status
-        (1, ReportStatus.RESOLVED, None, None, "desc", 1),  # PR4
-
-        # Date from
-        (None, None, datetime(2026, 4, 10), None, "desc", 3),  # PR5
-
-        # Date to
-        (None, None, None, datetime(2026, 4, 10), "desc", 3),  # PR6
-
-        # Date interval
-        (
-            None,
-            None,
-            datetime(2026, 4, 1),
-            datetime(2026, 4, 15),
-            "desc",
-            2,
-        ),  # PR7
-
-        # Asc sort
-        (None, None, None, None, "asc", 5),  # PR8
-
-        # Empty results
-        (999, None, None, None, "desc", 0),  # PR9
-
-        # Status with no results
-        (None, ReportStatus.SUSPENDED, None, None, "desc", 0),  # PR10
-
-        # Date interval empty
-        (
-            None,
-            None,
-            datetime(2030, 1, 1),
-            datetime(2030, 2, 1),
-            "desc",
-            0,
-        ),  # PR11
-
-        # Invalid interval (behavior check)
-        (
-            None,
-            None,
-            datetime(2026, 4, 20),
-            datetime(2026, 4, 10),
-            "desc",
-            0,
-        ),  # PR12
+        (None, None, None, None, "desc", 5),
+        (1, None, None, None, "desc", 2),
+        (None, ReportStatus.RESOLVED, None, None, "desc", 1),
+        (1, ReportStatus.RESOLVED, None, None, "desc", 1),
+        (None, None, datetime(2026, 4, 10), None, "desc", 3),
+        (None, None, None, datetime(2026, 4, 10), "desc", 3),
+        (None, None, datetime(2026, 4, 10), datetime(2026, 4, 11), "desc", 2),
+        (None, None, None, None, "asc", 5),
+        (999, None, None, None, "desc", 0),
+        (None, ReportStatus.SUSPENDED, None, None, "desc", 0),
+        (None, None, datetime(2030, 1, 1), datetime(2030, 2, 1), "desc", 0),
+        (None, None, datetime(2026, 4, 20), datetime(2026, 4, 10), "desc", 0),
     ],
 )
 def test_list_public_reports(
+    report_service,
+    report_repository_mock,
+    public_reports,
     category_id,
     status,
     date_from,
     date_to,
     sort,
     expected_count,
-    setup_reports,
 ):
-    service = ReportService()
+    def fake_list_public_reports(
+        category_id=None,
+        status=None,
+        date_from=None,
+        date_to=None,
+        sort="desc",
+    ):
+        result = public_reports
 
-    # setup_reports fixture should preload:
-    # multiple reports with different categories, statuses and dates
+        if date_from is not None and date_to is not None and date_from > date_to:
+            return []
 
-    result = service.list_public_reports(
+        if category_id is not None:
+            result = [report for report in result if report.category_id == category_id]
+
+        if status is not None:
+            result = [report for report in result if report.status == status]
+
+        if date_from is not None:
+            result = [report for report in result if report.created_at >= date_from]
+
+        if date_to is not None:
+            result = [report for report in result if report.created_at <= date_to]
+
+        return sorted(
+            result,
+            key=lambda report: report.created_at,
+            reverse=(sort == "desc"),
+        )
+
+    report_repository_mock.list_public_reports.side_effect = fake_list_public_reports
+
+    result = report_service.list_public_reports(
         category_id=category_id,
         status=status,
         date_from=date_from,
