@@ -24,7 +24,7 @@
 
 ### Control Flow Graph
 
-- ![_resolve_recipient](../../data/img/Control_Flow_Graph_2.png)
+![_resolve_recipient](../../data/img/Control_Flow_Graph_2.png)
 
 ### Atomic Conditions
 
@@ -43,14 +43,14 @@ La funzione produce 4 risultati mutuamente esclusivi (report.reporter, message.s
 
 | Test | Return raggiunti | Note |
 | :--- | :--- | :--- |
-|T1| `return report.reporter` | Uscita immediata. |
-|T2| `return message.sender` | Entra nel primo ciclo, salta il primo elemento (USER), effettua il return sul secondo (ADMIN). |
-|T3| `return status_event.changed_by` | Salta il primo ciclo. Entra nel secondo, effettua il return sul secondo elemento (ADMIN). |
-|T4| `return None` | Itera entrambi i cicli con entità `None`, non trova corrispondenze, raggiunge il return finale. |
+|T1|`return report.reporter`| Uscita immediata. |
+|T2|`return message.sender`| Entra nel primo ciclo, salta il primo elemento (USER), effettua il return sul secondo (ADMIN). |
+|T3|`return status_event.changed_by`| Salta il primo ciclo. Entra nel secondo, effettua il return sul secondo elemento (ADMIN). |
+|T4|`return None`| Itera entrambi i cicli con entità `None`, non trova corrispondenze, raggiunge il return finale. |
 
 ### Edge Coverage
 
-I test attraversano tutti i rami True/False di ogni nodo decisionale: C1 (entry if): T (T1), F (T2, T3, T4), C2 (loop 1): T (T2, T4), F (T3, T4 uscita dal ciclo), C3 + C4 (if msg...): T (T2 seconda iterazione), F (T4 copre C3=F; T2 prima iterazione copre C4=F),C5 (loop 2): T (T3, T4), F (T2 non lo raggiunge; T4 uscita dal ciclo), C6 + C7 (if status...): T (T3 seconda iterazione), F (T4 copre C6=F; T3 prima iterazione copre C7=F)
+I test attraversano tutti i rami True/False di ogni nodo decisionale:C1 (entry if): T (T1), F (T2, T3, T4), C2 (loop 1): T (T2, T4), F (T3, T4 uscita dal ciclo), C3 + C4 (if msg...): T (T2 seconda iterazione), F (T4 copre C3=F; T2 prima iterazione copre C4=F),C5 (loop 2): T (T3, T4), F (T2 non lo raggiunge; T4 uscita dal ciclo), C6 + C7 (if status...): T (T3 seconda iterazione), F (T4 copre C6=F; T3 prima iterazione copre C7=F)
 
 4 test sufficenti
 
