@@ -56,7 +56,7 @@ I test attraversano tutti i rami True/False di ogni nodo decisionale: C1 (entry 
 
 ### Condition Coverage
 
-Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati (vedi la tabella sottostante). Il minimo è ancora 4, perché le uscite anticipate (come C1=T o i return all'interno dei cicli) interrompono immediatamente l'esecuzione del metodo. Non potendo coprire più di un esito finale per singola esecuzione, ognuno richiede un test separato, mantenendo il limite inferiore a 4.
+Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati. Il minimo è ancora 4, perché le uscite anticipate (come C1=T o i return all'interno dei cicli) interrompono immediatamente l'esecuzione del metodo. Non potendo coprire più di un esito finale per singola esecuzione, ognuno richiede un test separato, mantenendo il limite inferiore a 4.
 
 
 ### Loop Coverage
@@ -65,7 +65,7 @@ Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati (vedi la tabe
 
 | Test | Input | Iterazioni | Note |
 | :--- | :--- | :--- | :--- |
-|L0| `messages = []`, `status_history = []` | 0 | Entrambi i cicli saltati immediatamente (può essere un test dedicato o simile alla logica di C2=F/C5=F in T3 e T4). |
+|L0| `messages = []`, `status_history = []` | 0 | Entrambi i cicli saltati immediatamente|
 |L1| `messages = [msg(ADMIN)]`, `status_history = [event(ADMIN)]` | 1 | Il corpo del ciclo viene eseguito esattamente una volta. |
 |L2| `messages = [msg(A), msg(U)]` | 2 | Due iterazioni, interazione con molteplici elementi della lista (coperto dal test T2 e T3 precedenti). |
 
