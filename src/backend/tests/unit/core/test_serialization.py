@@ -149,3 +149,155 @@ def test_serialize_party_user(first, last, username, expected_display):
     assert result["display_name"] == expected_display
     assert result["role"] == "operator"
 
+
+def test_serialize_message():
+    msg = Mock()
+    msg.id = 1000
+    msg.report_id = 10
+    msg.body = "Hello"
+    msg.sender = Mock(id=1, first_name="A", last_name="B", role=Role.ADMIN)
+    msg.recipient = Mock(id=2, first_name="C", last_name="D", role=Role.CITIZEN)
+    msg.created_at = datetime(2023, 7, 1)
+
+    result = serialize_message(msg)
+    assert result["id"] == 1000
+    assert result["sender"]["display_name"] == "A B"
+    assert result["recipient"]["display_name"] == "C D"
+
+
+def test_serialize_photo():
+    photo = Mock()
+    photo.id = 500
+    photo.file_path = "photo.jpg"
+    photo.original_filename = "orig.jpg"
+    photo.content_type = "image/jpeg"
+
+    result = serialize_photo(photo)
+    assert result == {
+        "id": 500,
+        "file_path": "photo.jpg",
+        "url": "/static/uploads/photo.jpg",
+        "original_filename": "orig.jpg",
+        "content_type": "image/jpeg",
+    }
+
+
+@pytest.mark.parametrize(
+    "is_anonymous, viewer_role, viewer_id, expected_identity, has_reporter",
+    [
+        (False, Role.CITIZEN, 999, "Real Name", True),  # Not anonymous -> Real Name
+        (True, None, None, "Anonymous Citizen", True),  # Anonymous, no viewer -> Anon
+        (True, Role.ADMIN, 999, "Real Name", True),  # Anonymous, viewer is Admin -> Real Name
+        (True, Role.CITIZEN, 1, "Real Name", True),  # Anonymous, viewer is the Reporter -> Real Name
+        (True, Role.CITIZEN, 999, "Anonymous Citizen", True),  # Anonymous, viewer is other Citizen -> Anon
+        (True, Role.OPERATOR, 888, "Real Name", True),  # Anonymous, viewer is Operator in category -> Real Name
+        (False, None, None, "Deleted Citizen", False),  # No reporter -> Deleted Citizen
+    ],
+)
+def test_serialize_reporter_logic(is_anonymous, viewer_role, viewer_id, expected_identity, has_reporter):
+    if has_reporter:
+        reporter = Mock()
+        reporter.id = 1
+        reporter.first_name = "Real"
+        reporter.last_name = "Name"
+        reporter.username = "realname"
+        reporter.role = Role.CITIZEN
+    else:
+        reporter = None
+
+    report = Mock()
+    report.reporter = reporter
+    report.reporter_id = 1 if has_reporter else None
+    report.is_anonymous = is_anonymous
+    report.category_id = 10
+
+    viewer = None
+    if viewer_role:
+        viewer = Mock()
+        viewer.id = viewer_id
+        viewer.role = viewer_role
+        viewer.category_id = 10 if viewer_role == Role.OPERATOR else 20
+
+    result = _serialize_reporter(report, viewer)
+    assert result["display_name"] == expected_identity
+
+
+def test_serialize_report_summary():
+    report = Mock()
+    report.id = 1
+    report.title = "Title"
+    report.description = "Desc"
+    report.category = Mock(id=1, name="Cat", is_active=True, created_at=None)
+    report.status = ReportStatus.ASSIGNED
+    report.rejection_reason = None
+    report.is_anonymous = False
+    report.reporter = Mock(id=2, first_name="R", last_name="P", role=Role.CITIZEN)
+    report.reporter_id = 2
+    report.latitude = 1.0
+    report.longitude = 2.0
+    report.photos = []
+    report.followers = [Mock(user_id=10)]
+    report.created_at = None
+    report.updated_at = None
+
+    # Case 1: No viewer
+    result = serialize_report_summary(report)
+    assert result["id"] == 1
+    assert result["is_public"] is True
+    assert result["is_followed_by_current_user"] is False
+
+    # Case 2: Viewer follows
+    viewer = Mock(id=10)
+    result = serialize_report_summary(report, viewer=viewer)
+    assert result["is_followed_by_current_user"] is True
+
+    # Case 3: Viewer does not follow
+    viewer = Mock(id=11)
+    result = serialize_report_summary(report, viewer=viewer)
+    assert result["is_followed_by_current_user"] is False
+
+
+def test_serialize_report_detail():
+    report = Mock()
+    report.id = 1
+    report.title = "Title"
+    report.description = "Desc"
+    report.category = Mock(id=1, name="Cat", is_active=True, created_at=None)
+    report.status = ReportStatus.PENDING_APPROVAL
+    report.rejection_reason = None
+    report.is_anonymous = False
+    report.reporter = Mock(id=2, first_name="R", last_name="P", role=Role.CITIZEN)
+    report.reporter_id = 2
+    report.latitude = 1.0
+    report.longitude = 2.0
+    report.photos = []
+    report.followers = []
+    report.created_at = None
+    report.updated_at = None
+
+    # Status History
+    h1 = Mock(id=1)
+    h1.previous_status = None
+    h1.new_status = ReportStatus.PENDING_APPROVAL
+    h1.note = "Initial"
+    h1.changed_by = None
+    h1.created_at = datetime(2023, 1, 1)
+    report.status_history = [h1]
+
+    # Messages
+    m1 = Mock(id=1, body="M1", created_at=datetime(2023, 1, 2))
+    m1.report_id = 1
+    m1.sender = report.reporter
+    m1.recipient = None
+    report.messages = [m1]
+
+    # Case 1: Without messages
+    result = serialize_report_detail(report, include_messages=False)
+    assert "messages" not in result
+    assert len(result["status_history"]) == 1
+    assert result["is_public"] is False # PENDING_APPROVAL is not public
+
+    # Case 2: With messages
+    result = serialize_report_detail(report, include_messages=True)
+    assert len(result["messages"]) == 1
+    assert result["messages"][0]["body"] == "M1"
