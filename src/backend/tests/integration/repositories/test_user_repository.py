@@ -4,6 +4,7 @@ from participium.database import open_connection, create_all, get_session, close
 from participium.repositories.user_repository import UserRepository
 from participium.models.user import User
 from participium.models.enums import Role
+from tests.integration.fixtures import session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
 
@@ -24,15 +25,7 @@ USER3 = _get_user(3, "user3", "user3@mail.com", "first_name3", "last_name3")
 USERS = [USER1, USER2, USER3]
 
 @pytest.fixture
-def session(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
-    open_connection()
-    create_all()
-    yield get_session()
-    close_connection()
-
-@pytest.fixture
-def prepared_session(session):
+def user_session(session):
     session.add_all(USERS)
     session.commit()
     return session
@@ -63,8 +56,8 @@ def test_add(session):
     ["user_id", "expected_user"],
     [[USER1.id, USER1], [4, None], [None, None]]
 )
-def test_get_by_id(prepared_session, user_id, expected_user):
-    repository = UserRepository(prepared_session)
+def test_get_by_id(user_session, user_id, expected_user):
+    repository = UserRepository(user_session)
     retrieved = repository.get_by_id(user_id)
     if expected_user is not None:
         assert retrieved.id == expected_user.id
@@ -76,8 +69,8 @@ def test_get_by_id(prepared_session, user_id, expected_user):
     ["email", "expected_user"],
     [[USER1.email, USER1], ["invalid@mail.com", None], [None, None]]
 )
-def test_get_by_email(prepared_session, email, expected_user):
-    repository = UserRepository(prepared_session)
+def test_get_by_email(user_session, email, expected_user):
+    repository = UserRepository(user_session)
     retrieved = repository.get_by_email(email)
     if expected_user is not None:
         assert retrieved.id == expected_user.id
@@ -89,8 +82,8 @@ def test_get_by_email(prepared_session, email, expected_user):
     ["username", "expected_user"],
     [[USER1.username, USER1], ["invalidusername", None], [None, None]]
 )
-def test_get_by_username(prepared_session, username, expected_user):
-    repository = UserRepository(prepared_session)
+def test_get_by_username(user_session, username, expected_user):
+    repository = UserRepository(user_session)
     retrieved = repository.get_by_username(username)
     if expected_user is not None:
         assert retrieved.id == expected_user.id
@@ -102,8 +95,8 @@ def test_get_by_username(prepared_session, username, expected_user):
     ["username_or_email", "expected_user"],
     [[USER1.email, USER1], [USER1.username, USER1.username], ["invalid_identifier", None], [None, None]]
 )
-def test_get_by_username_or_email(prepared_session, username_or_email, expected_user):
-    repository = UserRepository(prepared_session)
+def test_get_by_username_or_email(user_session, username_or_email, expected_user):
+    repository = UserRepository(user_session)
     retrieved = repository.get_by_username_or_email(username_or_email)
     if expected_user is not None:
         assert retrieved.id == expected_user.id
@@ -111,8 +104,8 @@ def test_get_by_username_or_email(prepared_session, username_or_email, expected_
         assert retrieved is None
 
 @pytest.mark.integration
-def test_list_all(prepared_session):
-    repository = UserRepository(prepared_session)
+def test_list_all(user_session):
+    repository = UserRepository(user_session)
     retrieved = repository.list_all()
     retrieved_ids = [ret.id for ret in retrieved]
     user_ids = [USER1.id, USER2.id, USER3.id]
@@ -121,11 +114,11 @@ def test_list_all(prepared_session):
         assert id in user_ids
 
 @pytest.mark.integration
-def test_delete(prepared_session):
-    repository = UserRepository(prepared_session)
+def test_delete(user_session):
+    repository = UserRepository(user_session)
     repository.delete(USER1)
-    prepared_session.commit()
-    remaining_users = list(prepared_session.scalars(select(User)))
+    user_session.commit()
+    remaining_users = list(user_session.scalars(select(User)))
     remaining_users_ids = [user.id for user in remaining_users]
     user_ids = [USER2.id, USER3.id]
     assert len(remaining_users_ids) == 2
