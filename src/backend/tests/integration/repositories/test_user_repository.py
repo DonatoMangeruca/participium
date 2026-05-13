@@ -104,7 +104,7 @@ def test_get_by_username(prepared_session, username, expected_user):
 )
 def test_get_by_username_or_email(prepared_session, username_or_email, expected_user):
     repository = UserRepository(prepared_session)
-    retrieved = repository.get_by_username(username_or_email)
+    retrieved = repository.get_by_username_or_email(username_or_email)
     if expected_user is not None:
         assert retrieved.id == expected_user.id
     else:
