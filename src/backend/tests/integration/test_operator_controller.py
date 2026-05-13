@@ -67,6 +67,59 @@ def test_build_dashboard_admin(operator_controller, db_session):
     assert dashboard.unread_message_counts == {1: 5}
 
 @pytest.mark.integration
+def test_build_dashboard_admin_with_filters(operator_controller, db_session):
+    # Setup data
+    admin = User(username="admin_filtered", role=Role.ADMIN, first_name="A", last_name="D", email="af@ex.com", password_hash="h")
+    cat1 = Category(name="CatF1")
+    cat2 = Category(name="CatF2")
+    db_session.add_all([admin, cat1, cat2])
+    db_session.commit()
+    
+    # Only CatF1 should be matched by filters
+    r1 = Report(title="P1", description="D", latitude=0, longitude=0, category_id=cat1.id, status=ReportStatus.PENDING_APPROVAL)
+    r2 = Report(title="P2", description="D", latitude=0, longitude=0, category_id=cat2.id, status=ReportStatus.PENDING_APPROVAL)
+    db_session.add_all([r1, r2])
+    db_session.commit()
+    
+    dashboard = operator_controller.build_dashboard(admin, filters={"category_id": cat1.id})
+    
+    assert len(dashboard.pending_reports) == 1
+    assert dashboard.pending_reports[0].id == r1.id
+
+@pytest.mark.integration
+def test_build_dashboard_operator_with_filters(operator_controller, db_session):
+    # Setup data
+    cat1 = Category(name="CatOp1")
+    db_session.add(cat1)
+    db_session.commit()
+    
+    op = User(username="op_f", role=Role.OPERATOR, category_id=cat1.id, first_name="O", last_name="P", email="of@ex.com", password_hash="h")
+    db_session.add(op)
+    db_session.commit()
+    
+    # Reports in op's category
+    r1 = Report(title="R1", description="D", latitude=0, longitude=0, category_id=cat1.id, status=ReportStatus.PENDING_APPROVAL)
+    db_session.add(r1)
+    db_session.commit()
+    
+    # Test with filters
+    dashboard = operator_controller.build_dashboard(op, filters={"some_filter": "value"})
+    assert len(dashboard.pending_reports) == 1
+    assert dashboard.pending_reports[0].id == r1.id
+
+@pytest.mark.integration
+def test_build_dashboard_citizen(operator_controller, db_session):
+    # Setup data
+    citizen = User(username="citizen", role=Role.CITIZEN, first_name="C", last_name="Z", email="c@ex.com", password_hash="h")
+    db_session.add(citizen)
+    db_session.commit()
+    
+    dashboard = operator_controller.build_dashboard(citizen)
+    
+    # Citizen should see no pending reports as per controller logic
+    assert len(dashboard.pending_reports) == 0
+
+@pytest.mark.integration
 def test_build_dashboard_operator(operator_controller, db_session):
     # Setup data
     cat1 = Category(name="Cat1")
