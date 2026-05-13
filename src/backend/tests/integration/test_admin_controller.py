@@ -77,3 +77,64 @@ def test_category_management(admin_controller, db_session):
     # List active only
     active_cats = admin_controller.list_categories(active_only=True)
     assert not any(c.id == cat.id for c in active_cats)
+
+@pytest.mark.integration
+def test_create_category_duplicate(admin_controller, db_session):
+    admin_controller.create_category("Duplicate")
+    with pytest.raises(ValidationError, match="already exists"):
+        admin_controller.create_category("Duplicate")
+
+@pytest.mark.integration
+def test_update_category_not_found(admin_controller):
+    with pytest.raises(NotFoundError):
+        admin_controller.update_category(999, {"name": "New"})
+
+@pytest.mark.integration
+def test_user_management(admin_controller, db_session):
+    # Create User
+    payload = {
+        "username": "adminuser",
+        "first_name": "A",
+        "last_name": "U",
+        "email": "au@ex.com",
+        "password": "pass",
+        "role": Role.CITIZEN
+    }
+    user = admin_controller.create_user(payload)
+    assert user.username == "adminuser"
+    
+    # List Users
+    users = admin_controller.list_users()
+    assert any(u.username == "adminuser" for u in users)
+    
+    # Update User (changing role to operator requires category)
+    cat = admin_controller.create_category("OpCat")
+    updated_user = admin_controller.update_user(user.id, {"role": Role.OPERATOR, "category_id": cat.id})
+    assert updated_user.role == Role.OPERATOR
+    assert updated_user.category_id == cat.id
+
+@pytest.mark.integration
+def test_admin_statistics(admin_controller, db_session):
+    # Setup some data for stats
+    cat = Category(name="StatsCat")
+    db_session.add(cat)
+    db_session.commit()
+    
+    user = User(username="u", first_name="F", last_name="L", email="e@ex.com", password_hash="h")
+    db_session.add(user)
+    db_session.commit()
+    
+    report = Report(
+        title="T", description="D", latitude=0, longitude=0, 
+        category_id=cat.id, reporter_id=user.id, status=ReportStatus.RESOLVED
+    )
+    db_session.add(report)
+    db_session.commit()
+    
+    stats = admin_controller.admin_statistics()
+    assert "reports_by_status" in stats
+    assert stats["reports_by_status"][ReportStatus.RESOLVED.value] == 1
+    assert "reports_by_type" in stats
+    assert stats["reports_by_type"]["StatsCat"] == 1
+    assert "reports_by_reporter" in stats
+    assert f"u ({user.id})" in stats["reports_by_reporter"]
