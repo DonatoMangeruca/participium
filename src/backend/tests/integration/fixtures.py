@@ -1,10 +1,6 @@
 import pytest
 
 from participium.database import open_connection, close_connection, create_all, get_session, remove_session
-from participium.models.enums import Role
-from participium.models.user import User
-from participium.models.token import EmailVerificationToken
-from datetime import datetime
 import typing
 
 class TestSession:
@@ -31,54 +27,31 @@ def session(monkeypatch: pytest.MonkeyPatch):
         close_connection()
         remove_session()
 
-@pytest.fixture
-def user_factory(session):
-    def _create_user(
-            username,
-            email,
-            first_name,
-            last_name,
-            password_hash="hash",
-            role=Role.CITIZEN,
-            category_id=None,
-            is_active=True,
-            is_email_verified=False,
-            email_notifications_enabled=True,
-            profile_picture_path=None
-        ):
-        user = User(
-            username=username,
-            email=email,
-            first_name=first_name,
-            last_name=last_name,
-            password_hash=password_hash,
-            role=role,
-            category_id=category_id,
-            is_active=is_active,
-            is_email_verified=is_email_verified,
-            email_notifications_enabled=email_notifications_enabled,
-            profile_picture_path=profile_picture_path
-        )
-        session.add(user)
+class TestData:
+    __test__ = False
+    def __init__(self, data: dict[str, tuple[type, dict[str, typing.Any]]]):
+        self.data = data
+        self._setup_data = None
+    
+    def setup_and_commit(self, session):
+        self._setup_data = {}
+        for item_id in self.data.keys():
+            self._setup_data[item_id] = self._setup(session, item_id)
         session.commit()
-        return user
-    return _create_user
 
-@pytest.fixture
-def token_factory(session):
-    def _create_token(
-            user_id,
-            token,
-            expires_at,
-            is_used=False
-    ):
-        token = EmailVerificationToken(
-            user_id=user_id,
-            token=token,
-            expires_at=datetime.fromisoformat(expires_at),
-            is_used=is_used
-        )
-        session.add(token)
-        session.commit()
-        return token
-    return _create_token
+    def _setup(self, session, item_id):
+        model, args = self.data[item_id]
+        kwargs = {}
+        for k, v in args.items():
+            if isinstance(v, str) and v in self._setup_data:
+                kwargs[k] = self._setup_data[v]
+            elif isinstance(v, str) and v in self.data:
+                kwargs[k] = self._setup(session, v)
+            else:
+                kwargs[k] = v
+        obj = model(**kwargs)
+        session.add(obj)
+        return obj
+
+    def get_by_id(self, id: str) -> None | typing.Any:
+        return self._setup_data.get(id, None)
