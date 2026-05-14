@@ -1,6 +1,6 @@
 import pytest
 
-from participium.database import open_connection, close_connection, create_all, get_session
+from participium.database import open_connection, close_connection, create_all, get_session, remove_session
     
 class TestSession:
     @pytest.fixture(autouse=True)
@@ -9,5 +9,8 @@ class TestSession:
         open_connection()
         create_all()
         self.session = get_session()
-        yield
-        close_connection()
+        try:
+            yield
+        finally:
+            close_connection()
+            remove_session()
