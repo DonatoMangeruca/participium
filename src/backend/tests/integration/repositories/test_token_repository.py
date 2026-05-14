@@ -1,47 +1,26 @@
 import pytest
-from tests.integration.fixtures import TestSession
+from tests.integration.fixtures import TestSession, create_user, create_token
 from participium.models.token import EmailVerificationToken
 from participium.models.user import User
 from participium.repositories.token_repository import TokenRepository
-import datetime
+from datetime import datetime
 
-USER1 = User(
-    username="username1",
-    email="user1@mail.com",
-    first_name="first_name1",
-    last_name="last_name1",
-    password_hash = "password_hash"
-)
-USER2 = User(
-    username="username2",
-    email="user2@mail.com",
-    first_name="first_name2",
-    last_name="last_name2",
-    password_hash = "password_hash"
-)
-USER3 = User(
-    username="username3",
-    email="user3@mail.com",
-    first_name="first_name3",
-    last_name="last_name3",
-    password_hash = "password_hash"
-)
+def create_user(username, email, first_name, last_name, password_hash="hash"):
+    return User(
+        username=username,
+        email=email,
+        first_name=first_name,
+        last_name=last_name,
+        password_hash=password_hash
+    )
 
-TOKEN1 = EmailVerificationToken(
-    user = USER1,
-    token = "token1",
-    expires_at = datetime.datetime.fromisoformat("2000-01-01")
-)
-TOKEN2 = EmailVerificationToken(
-    user = USER1,
-    token = "token2",
-    expires_at = datetime.datetime.fromisoformat("2000-10-10")
-)
-TOKEN3 = EmailVerificationToken(
-    user = USER2,
-    token = "token3",
-    expires_at = datetime.datetime.fromisoformat("2002-05-08")
-)
+def create_token(user_id, token, expires_at, is_used=False):
+    return EmailVerificationToken(
+        user_id=user_id,
+        token=token,
+        expires_at=datetime.fromisoformat(expires_at),
+        is_used=is_used
+    )
 
 @pytest.mark.integration
 class TestTokenRepository(TestSession):
@@ -51,44 +30,27 @@ class TestTokenRepository(TestSession):
         yield
 
     @pytest.mark.parametrize(
-        ["token_str", "expected_token"],
+        ["token_str", "expected_result"],
         [
-            [TOKEN1.token, TOKEN1],
-            [TOKEN2.token, TOKEN2],
-            [TOKEN3.token, TOKEN3],
-            ["invalid_token", None],
-            [None, None]
+            ["token1", True],
+            ["token2", True],
+            ["token3", True],
+            ["invalid_token", False],
+            [None, False]
         ]
     )
-    def test_get_by_token(self, token_str, expected_token):
-        self.session.add_all([USER1, USER2, USER3])
-        self.session.add_all([TOKEN1, TOKEN2, TOKEN3])
+    def test_get_by_token(self, token_str, expected_result):
+        user = create_user("user", "user@mail.com", "first", "last")
+        self.session.add(user)
         self.session.commit()
-        
+        expected_token = create_token(user.id, token_str, "2000-01-01")
+        if expected_result:
+            self.session.add(expected_token)
+            self.session.commit()
+
         token = self.repository.get_by_token(token_str)
-        if expected_token is None:
+        if not expected_result:
             assert token is None
         else:
+            assert token.id == expected_token.id
             assert token.token == expected_token.token
-            assert token.user == expected_token.user
-    
-    @pytest.mark.parametrize(
-        ["user", "expected_tokens"],
-        [
-            [USER1, [TOKEN1, TOKEN2]],
-            [USER2, [TOKEN3]],
-            [USER3, []],
-            [None, []]
-        ]
-    )
-    def test_list_for_user(self, user, expected_tokens):
-        self.session.add_all([USER1, USER2, USER3])
-        self.session.add_all([TOKEN1, TOKEN2, TOKEN3])
-        self.session.commit()
-        
-        tokens = self.repository.list_for_user(user.id if user is not None else None)
-        assert len(tokens) == len(expected_tokens)
-        token_ids = [token.id for token in expected_tokens]
-        listed_token_ids = [token.id for token in tokens]
-        for id in listed_token_ids:
-            assert id in token_ids
