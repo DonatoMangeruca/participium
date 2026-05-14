@@ -139,6 +139,62 @@ class TestNotificationRepository(TestSession):
 
         assert notifications == [matching]
 
+    def test_list_unread_message_notifications_without_report_id_returns_all_unread_messages_for_user(self):
+        user = self._create_user("alice")
+
+        category = self._create_category()
+
+        report_1 = self._create_report(
+            user.id,
+            category.id,
+            title="Broken light",
+        )
+
+        report_2 = self._create_report(
+            user.id,
+            category.id,
+            title="Broken bench",
+        )
+
+        matching_1 = self._create_notification(
+            user_id=user.id,
+            report_id=report_1.id,
+            notification_type=NotificationType.MESSAGE,
+            title="Message 1",
+            is_read=False,
+        )
+
+        matching_2 = self._create_notification(
+            user_id=user.id,
+            report_id=report_2.id,
+            notification_type=NotificationType.MESSAGE,
+            title="Message 2",
+            is_read=False,
+        )
+
+        self._create_notification(
+            user_id=user.id,
+            report_id=report_1.id,
+            notification_type=NotificationType.MESSAGE,
+            title="Read message",
+            is_read=True,
+        )
+
+        self._create_notification(
+            user_id=user.id,
+            report_id=report_1.id,
+            notification_type=NotificationType.STATUS_CHANGE,
+            title="Status change",
+            is_read=False,
+        )
+
+        notifications = self.repository.list_unread_message_notifications(
+            user_id=user.id,
+            report_id=None,
+        )
+
+        assert notifications == [matching_1, matching_2]
+
     def test_delete_for_user_removes_only_that_users_notifications(self):
         alice = self._create_user("alice")
         bob = self._create_user("bob")
