@@ -1,7 +1,8 @@
 import pytest
 
 from participium.database import open_connection, close_connection, create_all, get_session, remove_session
-    
+from participium.models.category import Category
+
 class TestSession:
     @pytest.fixture(autouse=True)
     def setup_session(self, monkeypatch):
@@ -14,3 +15,10 @@ class TestSession:
         finally:
             close_connection()
             remove_session()
+
+
+def create_category(name, is_active=True):
+    return Category(
+        name=name,
+        is_active=is_active,
+    )
