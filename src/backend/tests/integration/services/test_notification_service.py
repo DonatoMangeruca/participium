@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 import pytest
 
 from participium.core.exceptions import AuthorizationError, NotFoundError
-from participium.database import close_connection, create_all, get_session, open_connection
 from participium.models.category import Category
 from participium.models.enums import NotificationType, ReportStatus, Role
 from participium.models.notification import Notification
@@ -13,6 +12,8 @@ from participium.models.report import Report
 from participium.models.user import User
 from participium.repositories.notification_repository import NotificationRepository
 from participium.services.notification_service import NotificationService
+
+from tests.integration.fixtures import TestSession
 
 
 class FakeEmailGateway:
@@ -24,22 +25,16 @@ class FakeEmailGateway:
 
 
 @pytest.mark.integration
-class TestNotificationService:
+class TestNotificationService(TestSession):
     @pytest.fixture(autouse=True)
-    def setup_database(self, monkeypatch: pytest.MonkeyPatch):
-        monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
-
-        open_connection()
-        create_all()
-        self.session = get_session()
+    def setup_service(self, setup_session):
         self.repository = NotificationRepository(self.session)
         self.email_gateway = FakeEmailGateway()
-        self.service = NotificationService(self.session, self.repository, self.email_gateway)
-
-        try:
-            yield
-        finally:
-            close_connection()
+        self.service = NotificationService(
+            self.session,
+            self.repository,
+            self.email_gateway,
+        )
 
     def test_create_notification_persists_notification_and_sends_email_when_enabled(self):
         user = self._create_user("alice", email_notifications_enabled=True)
@@ -119,17 +114,30 @@ class TestNotificationService:
         alice = self._create_user("alice")
         bob = self._create_user("bob")
         now = datetime(2026, 5, 13, 10, 0, 0)
+
         older = self._create_notification(
             user_id=alice.id,
             title="Older",
             created_at=now - timedelta(minutes=5),
         )
-        newer = self._create_notification(user_id=alice.id, title="Newer", created_at=now)
-        self._create_notification(user_id=bob.id, title="Bob", created_at=now + timedelta(minutes=5))
+        newer = self._create_notification(
+            user_id=alice.id,
+            title="Newer",
+            created_at=now,
+        )
+
+        self._create_notification(
+            user_id=bob.id,
+            title="Bob",
+            created_at=now + timedelta(minutes=5),
+        )
 
         notifications = self.service.list_notifications(alice.id)
 
-        assert [notification.id for notification in notifications] == [newer.id, older.id]
+        assert [notification.id for notification in notifications] == [
+            newer.id,
+            older.id,
+        ]
 
     def test_count_unread_message_notifications_by_report_counts_only_unread_messages_with_report(self):
         user = self._create_user("alice")
@@ -140,6 +148,7 @@ class TestNotificationService:
         self._create_notification(user.id, "First message", first_report.id, NotificationType.MESSAGE)
         self._create_notification(user.id, "Second message", first_report.id, NotificationType.MESSAGE)
         self._create_notification(user.id, "Other report", second_report.id, NotificationType.MESSAGE)
+
         self._create_notification(
             user.id,
             "Read message",
@@ -147,6 +156,7 @@ class TestNotificationService:
             NotificationType.MESSAGE,
             is_read=True,
         )
+
         self._create_notification(user.id, "Status", first_report.id, NotificationType.STATUS_CHANGE)
         self._create_notification(user.id, "No report", None, NotificationType.MESSAGE)
 
@@ -162,13 +172,21 @@ class TestNotificationService:
         category = self._create_category()
         report = self._create_report(user.id, category.id, title="Broken light")
         other_report = self._create_report(user.id, category.id, title="Broken bench")
-        matching = self._create_notification(user.id, "Message", report.id, NotificationType.MESSAGE)
+
+        matching = self._create_notification(
+            user.id,
+            "Message",
+            report.id,
+            NotificationType.MESSAGE,
+        )
+
         other_report_notification = self._create_notification(
             user.id,
             "Other report",
             other_report.id,
             NotificationType.MESSAGE,
         )
+
         status_notification = self._create_notification(
             user.id,
             "Status",
@@ -176,7 +194,10 @@ class TestNotificationService:
             NotificationType.STATUS_CHANGE,
         )
 
-        updated_count = self.service.mark_report_message_notifications_as_read(user.id, report.id)
+        updated_count = self.service.mark_report_message_notifications_as_read(
+            user.id,
+            report.id,
+        )
 
         assert updated_count == 1
         assert matching.is_read is True
@@ -212,7 +233,66 @@ class TestNotificationService:
         assert notification.is_read is True
         assert self.repository.get_by_id(notification.id).is_read is True
 
-    def _create_user(self, username: str, email_notifications_enabled: bool = True) -> User:
+    def test_create_notification_does_not_send_email_when_email_notifications_disabled(self):
+        user = self._create_user("alice", email_notifications_enabled=False)
+
+        notification = self.service.create_notification(
+            user=user,
+            notification_type=NotificationType.SYSTEM,
+            title="System notification",
+            body="This should not send an email.",
+        )
+        self.session.commit()
+
+        assert notification is not None
+        assert self.repository.get_by_id(notification.id) is not None
+        assert self.email_gateway.sent_messages == []
+
+    def test_create_notification_persists_notification_even_when_email_delivery_fails(self):
+        class FailingEmailGateway:
+            def send(self, recipient: str, subject: str, body: str) -> None:
+                raise RuntimeError("SMTP unavailable")
+
+        user = self._create_user("alice", email_notifications_enabled=True)
+
+        service = NotificationService(
+            self.session,
+            self.repository,
+            FailingEmailGateway(),
+        )
+
+        notification = service.create_notification(
+            user=user,
+            notification_type=NotificationType.SYSTEM,
+            title="System notification",
+            body="Email will fail.",
+        )
+        self.session.commit()
+
+        assert notification is not None
+        stored = self.repository.get_by_id(notification.id)
+        assert stored is not None
+        assert stored.user_id == user.id
+        assert stored.title == "System notification"
+        assert stored.body == "Email will fail."
+
+    def test_mark_report_message_notifications_as_read_returns_zero_when_no_notifications_exist(self):
+        user = self._create_user("alice")
+        category = self._create_category()
+        report = self._create_report(user.id, category.id)
+
+        updated_count = self.service.mark_report_message_notifications_as_read(
+            user.id,
+            report.id,
+        )
+
+        assert updated_count == 0
+
+    def _create_user(
+        self,
+        username: str,
+        email_notifications_enabled: bool = True,
+    ) -> User:
         user = User(
             username=username,
             first_name=username.title(),
@@ -234,7 +314,12 @@ class TestNotificationService:
         self.session.commit()
         return category
 
-    def _create_report(self, reporter_id: int, category_id: int, title: str = "Broken light") -> Report:
+    def _create_report(
+        self,
+        reporter_id: int,
+        category_id: int,
+        title: str = "Broken light",
+    ) -> Report:
         report = Report(
             title=title,
             description="Description",
@@ -266,6 +351,7 @@ class TestNotificationService:
             body=f"{title} body",
             is_read=is_read,
         )
+
         if created_at is not None:
             notification.created_at = created_at
             notification.updated_at = created_at
