@@ -1,11 +1,13 @@
 import pytest
 
-from participium.database import *
-
-@pytest.fixture
-def session(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
-    open_connection()
-    create_all()
-    yield get_session()
-    close_connection()
+from participium.database import open_connection, close_connection, create_all, get_session
+    
+class TestSession:
+    @pytest.fixture(autouse=True)
+    def setup_session(self, monkeypatch):
+        monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+        open_connection()
+        create_all()
+        self.session = get_session()
+        yield
+        close_connection()
