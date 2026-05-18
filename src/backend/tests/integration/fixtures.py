@@ -11,6 +11,7 @@ class TestSession:
         open_connection()
         create_all()
         self.session = get_session()
+
         try:
             yield self.session
         finally:
