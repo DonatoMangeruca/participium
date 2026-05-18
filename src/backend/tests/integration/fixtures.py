@@ -3,7 +3,6 @@ import pytest
 from participium.database import open_connection, close_connection, create_all, get_session, remove_session
 import typing
 
-
 class TestSession:
     @pytest.fixture(autouse=True)
     def setup_session(self, monkeypatch):
@@ -45,9 +44,9 @@ class TestData:
         model, args = self.data[item_id]
         kwargs = {}
         for k, v in args.items():
-            if isinstance(v, str) and v in self._setup_data:
+            if isinstance(v, str) and v in self._setup_data.keys():
                 kwargs[k] = self._setup_data[v]
-            elif isinstance(v, str) and v in self.data:
+            elif isinstance(v, str) and v in self.data.keys():
                 kwargs[k] = self._setup(session, v)
             else:
                 kwargs[k] = v
