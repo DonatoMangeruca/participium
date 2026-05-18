@@ -1,7 +1,7 @@
 import pytest
-import typing
 
 from participium.database import open_connection, close_connection, create_all, get_session, remove_session
+import typing
 
 class TestSession:
     @pytest.fixture(autouse=True)
@@ -11,7 +11,7 @@ class TestSession:
         create_all()
         self.session = get_session()
         try:
-            yield
+            yield self.session
         finally:
             close_connection()
             remove_session()
