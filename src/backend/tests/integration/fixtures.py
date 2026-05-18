@@ -3,6 +3,7 @@ import pytest
 from participium.database import open_connection, close_connection, create_all, get_session, remove_session
 import typing
 
+
 class TestSession:
     @pytest.fixture(autouse=True)
     def setup_session(self, monkeypatch):
