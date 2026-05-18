@@ -16,7 +16,7 @@ def test_get_categories_after_inserting_category_with_flask_test_client(monkeypa
     # This is an end-to-end Flask test: we create the real application object
     # and then call it through Flask's test client.
     # Because create_app() is executed, these startup flags are actually read.
-    monkeypatch.setenv("AUTO_INIT_DB", "true")
+    monkeypatch.setenv("AUTO_INIT_DB","t rue")
     monkeypatch.setenv("BOOTSTRAP_REFERENCE_DATA", "false")
     monkeypatch.setenv("BOOTSTRAP_DEMO_DATA", "false")
 
