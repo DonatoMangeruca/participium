@@ -48,6 +48,28 @@ def test_local_file_storage_save_unsafe_filename(tmp_path: Path):
     assert ".." not in saved_name
     assert (media_root / saved_name).exists()
 
+def test_local_file_storage_init_creates_dir(tmp_path: Path):
+    media_root = tmp_path / "new_media_dir"
+    assert not media_root.exists()
+    LocalFileStorageService(media_root)
+    assert media_root.exists()
+
+def test_local_file_storage_multiple_saves_uniqueness(tmp_path: Path):
+    media_root = tmp_path / "media"
+    service = LocalFileStorageService(media_root)
+    
+    file_content = b"content"
+    file_name = "test.txt"
+    file1 = FileStorage(stream=BytesIO(file_content), filename=file_name)
+    file2 = FileStorage(stream=BytesIO(file_content), filename=file_name)
+    
+    saved_name1 = service.save(file1)
+    saved_name2 = service.save(file2)
+    
+    assert saved_name1 != saved_name2
+    assert (media_root / saved_name1).exists()
+    assert (media_root / saved_name2).exists()
+
 def test_base_storage_service_simulation():
     service = StorageService()
     file = FileStorage(stream=BytesIO(b""), filename="test.txt")
