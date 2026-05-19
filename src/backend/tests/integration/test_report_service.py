@@ -172,3 +172,70 @@ def test_list_pending_and_operator_reports(db_setup):
     op_reports = service.list_operator_reports(op)
     assert len(op_reports) == 1
     assert op_reports[0].id == r_assigned.id
+
+@pytest.mark.integration
+def test_assign_report(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    mock_notif = MagicMock()
+    service = ReportService(session, repo, cat_repo, storage_service=None, notification_service=mock_notif)
+
+    cat = Category(name="Cat")
+    session.add(cat)
+    session.flush()
+
+    op = User(username="op", role=Role.OPERATOR, category_id=cat.id, first_name="F", last_name="L", email="o@ex.com", password_hash="h")
+    session.add(op)
+    session.flush()
+
+    r = Report(title="T", description="D", latitude=0, longitude=0, category_id=cat.id, status=ReportStatus.PENDING_APPROVAL)
+    session.add(r)
+    session.commit()
+
+    updated = service.assign_report(r.id, op)
+    assert updated.status == ReportStatus.ASSIGNED
+    mock_notif.notify_status_change.assert_called_once()
+
+@pytest.mark.integration
+def test_update_status(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    mock_notif = MagicMock()
+    service = ReportService(session, repo, cat_repo, storage_service=None, notification_service=mock_notif)
+
+    cat = Category(name="Cat")
+    session.add(cat)
+    session.flush()
+
+    op = User(username="op", role=Role.OPERATOR, category_id=cat.id, first_name="F", last_name="L", email="o@ex.com", password_hash="h")
+    session.add(op)
+    session.flush()
+
+    r = Report(title="T", description="D", latitude=0, longitude=0, category_id=cat.id, status=ReportStatus.ASSIGNED)
+    session.add(r)
+    session.commit()
+
+    updated = service.update_status(r.id, op, ReportStatus.IN_PROGRESS.value, note="Work started")
+    assert updated.status == ReportStatus.IN_PROGRESS
+    mock_notif.notify_status_change.assert_called_once()
+
+@pytest.mark.integration
+def test_export_rows(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    service = ReportService(session, repo, cat_repo, storage_service=None)
+
+    cat = Category(name="Export")
+    session.add(cat)
+    session.commit()
+
+    r = Report(title="ExportMe", description="D", latitude=10.0, longitude=20.0, category_id=cat.id, status=ReportStatus.RESOLVED)
+    session.add(r)
+    session.commit()
+
+    rows = service.export_rows(category_id=cat.id)
+    assert len(rows) == 1
+    assert rows[0]["title"] == "ExportMe"
