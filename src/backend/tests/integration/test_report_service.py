@@ -3,10 +3,14 @@ from __future__ import annotations
 import pytest
 from datetime import datetime
 
+from unittest.mock import MagicMock
+from io import BytesIO
+from werkzeug.datastructures import FileStorage
+
 from participium.database import close_connection, create_all, get_session, open_connection
 from participium.models.user import User
 from participium.models.category import Category
-from participium.models.report import Report
+from participium.models.report import Report, ReportPhoto, ReportStatusHistory
 from participium.models.enums import Role, ReportStatus
 from participium.repositories.report_repository import ReportRepository
 from participium.repositories.category_repository import CategoryRepository
@@ -20,6 +24,43 @@ def db_setup(monkeypatch):
     session = get_session()
     yield session
     close_connection()
+
+@pytest.mark.integration
+def test_create_report_success(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    mock_storage = MagicMock()
+    mock_storage.save.return_value = "photo_path.jpg"
+    
+    service = ReportService(session, repo, cat_repo, storage_service=mock_storage)
+
+    user = User(username="reporter", first_name="F", last_name="L", email="r@ex.com", password_hash="h")
+    cat = Category(name="Active Cat", is_active=True)
+    session.add_all([user, cat])
+    session.commit()
+
+    photo = FileStorage(stream=BytesIO(b"content"), filename="img.jpg", content_type="image/jpeg")
+    
+    report = service.create_report(
+        reporter=user,
+        category_id=cat.id,
+        title="New Report",
+        description="Desc",
+        latitude=10.0,
+        longitude=20.0,
+        photos=[photo]
+    )
+
+    assert report.id is not None
+    assert report.status == ReportStatus.PENDING_APPROVAL
+    assert len(report.photos) == 1
+    assert report.photos[0].file_path == "photo_path.jpg"
+    
+    # Check history
+    history = session.query(ReportStatusHistory).filter_by(report_id=report.id).all()
+    assert len(history) == 1
+    assert history[0].new_status == ReportStatus.PENDING_APPROVAL
 
 @pytest.mark.integration
 def test_list_and_get_reports(db_setup):
