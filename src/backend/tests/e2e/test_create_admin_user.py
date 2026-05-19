@@ -159,5 +159,42 @@ def test_create_admin_user_success_operator(client: FlaskClient, session):
     data = response.get_json()
     assert data["username"] == "new_operator"
     assert data["role"] == "operator"
+
+@pytest.mark.e2e
+def test_create_admin_user_persistence_and_login(client: FlaskClient, session):
+    admin = User(
+        username="admin_boss_3",
+        first_name="Admin",
+        last_name="Boss",
+        email="boss3@test.com",
+        password_hash=hash_password("password"),
+        role=Role.ADMIN,
+        is_email_verified=True
+    )
+    session.add(admin)
+    session.commit()
+
+    client.post("/api/v1/auth/login", json={"identifier": "admin_boss_3", "password": "password"})
+    
+    # Create new user
+    client.post("/api/v1/admin/users", json={
+        "username": "login_test_user",
+        "first_name": "F", "last_name": "L",
+        "email": "login_test@test.com",
+        "password": "LoginPass123!",
+        "role": "citizen"
+    })
+    
+    # Logout admin
+    client.post("/api/v1/auth/logout")
+    
+    # Login with new user
+    response = client.post("/api/v1/auth/login", json={
+        "identifier": "login_test_user",
+        "password": "LoginPass123!"
+    })
+    assert response.status_code == 200
+    # The response is {"message": "...", "user": UserDTO}
+    assert response.get_json()["user"]["username"] == "login_test_user"
     # Note: serialize_user might not include category_id if it follows standard DTOs
     # but the creation logic should be covered.
