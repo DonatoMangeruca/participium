@@ -130,4 +130,59 @@ def test_create_report(report_controller, session):
     assert report.title == "New Report"
     assert len(report.photos) == 1
 
+@pytest.mark.integration
+def test_follow_unfollow_report(report_controller, session):
+    user = User(username="u", first_name="F", last_name="L", email="e@ex.com", password_hash="h")
+    cat = Category(name="Cat")
+    session.add_all([user, cat])
+    session.flush()
+    
+    r = Report(title="T", description="D", latitude=0, longitude=0, category_id=cat.id, status=ReportStatus.RESOLVED)
+    session.add(r)
+    session.commit()
+    
+    # Follow
+    report_followed = report_controller.follow_report(r.id, user)
+    session.refresh(report_followed)
+    assert len(report_followed.followers) == 1
+    
+    # Unfollow
+    report_unfollowed = report_controller.unfollow_report(r.id, user)
+    session.refresh(report_unfollowed)
+    assert len(report_unfollowed.followers) == 0
 
+@pytest.mark.integration
+def test_export_rows(report_controller, session):
+    cat = Category(name="Export")
+    session.add(cat)
+    session.commit()
+    
+    r = Report(title="ExportMe", description="D", latitude=10.0, longitude=20.0, category_id=cat.id, status=ReportStatus.RESOLVED)
+    session.add(r)
+    session.commit()
+    
+    rows = report_controller.export_rows(category_id=cat.id)
+    assert len(rows) == 1
+    assert rows[0]["title"] == "ExportMe"
+    assert rows[0]["latitude"] == 10.0
+
+@pytest.mark.integration
+def test_messages_workflow(report_controller, session):
+    u1 = User(username="u1", first_name="F1", last_name="L1", email="e1@ex.com", password_hash="h", role=Role.ADMIN)
+    u2 = User(username="u2", first_name="F2", last_name="L2", email="e2@ex.com", password_hash="h")
+    cat = Category(name="Cat")
+    session.add_all([u1, u2, cat])
+    session.flush()
+    
+    r = Report(title="T", description="D", latitude=0, longitude=0, category_id=cat.id, reporter_id=u2.id, status=ReportStatus.RESOLVED)
+    session.add(r)
+    session.commit()
+    
+    # Send message
+    msg = report_controller.send_message(r, u1, "Hello from admin")
+    assert msg.body == "Hello from admin"
+    
+    # List messages
+    messages = report_controller.list_messages(r, u2)
+    assert len(messages) == 1
+    assert messages[0].body == "Hello from admin"
