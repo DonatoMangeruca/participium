@@ -95,3 +95,28 @@ def test_create_category_validation_duplicate(client: FlaskClient, session):
     response = client.post("/api/v1/admin/categories", json={"name": "Existing Cat"})
     assert response.status_code == 400
     assert "already exists" in response.get_json()["error"]
+
+@pytest.mark.e2e
+def test_create_category_persistence(client: FlaskClient, session):
+    admin = User(
+        username="admin_creator_4",
+        first_name="Admin",
+        last_name="Creator",
+        email="admin4@test.com",
+        password_hash=hash_password("password"),
+        role=Role.ADMIN,
+        is_email_verified=True
+    )
+    session.add(admin)
+    session.commit()
+
+    client.post("/api/v1/auth/login", json={"identifier": "admin_creator_4", "password": "password"})
+    
+    # Create
+    client.post("/api/v1/admin/categories", json={"name": "Persistent Category"})
+    
+    # Verify persistence via list API
+    response = client.get("/api/v1/categories")
+    assert response.status_code == 200
+    names = [c["name"] for c in response.get_json()]
+    assert "Persistent Category" in names
