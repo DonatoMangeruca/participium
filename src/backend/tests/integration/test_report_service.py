@@ -115,3 +115,60 @@ def test_list_user_reports(db_setup):
     user_reports = service.list_user_reports(user)
     assert len(user_reports) == 1
     assert user_reports[0].id == r.id
+
+@pytest.mark.integration
+def test_follow_unfollow_report(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    service = ReportService(session, repo, cat_repo, storage_service=None)
+
+    user = User(username="u", first_name="F", last_name="L", email="e@ex.com", password_hash="h")
+    cat = Category(name="Cat")
+    session.add_all([user, cat])
+    session.flush()
+
+    r = Report(title="T", description="D", latitude=0, longitude=0, category_id=cat.id, status=ReportStatus.RESOLVED)
+    session.add(r)
+    session.commit()
+
+    # Follow
+    service.follow_report(r.id, user)
+    session.refresh(r)
+    assert len(r.followers) == 1
+
+    # Unfollow
+    service.unfollow_report(r.id, user)
+    session.refresh(r)
+    assert len(r.followers) == 0
+
+@pytest.mark.integration
+def test_list_pending_and_operator_reports(db_setup):
+    session = db_setup
+    repo = ReportRepository(session)
+    cat_repo = CategoryRepository(session)
+    service = ReportService(session, repo, cat_repo, storage_service=None)
+
+    cat1 = Category(name="C1")
+    cat2 = Category(name="C2")
+    session.add_all([cat1, cat2])
+    session.commit()
+
+    r_pending = Report(title="P", description="D", latitude=0, longitude=0, category_id=cat1.id, status=ReportStatus.PENDING_APPROVAL)
+    r_assigned = Report(title="A", description="D", latitude=0, longitude=0, category_id=cat2.id, status=ReportStatus.ASSIGNED)
+    session.add_all([r_pending, r_assigned])
+    session.commit()
+
+    # Pending list
+    pending = service.list_pending_reports({})
+    assert len(pending) == 1
+    assert pending[0].id == r_pending.id
+
+    # Operator list
+    op = User(username="op", role=Role.OPERATOR, category_id=cat2.id, first_name="F", last_name="L", email="o@ex.com", password_hash="h")
+    session.add(op)
+    session.commit()
+    
+    op_reports = service.list_operator_reports(op)
+    assert len(op_reports) == 1
+    assert op_reports[0].id == r_assigned.id
