@@ -133,3 +133,23 @@ def test_public_stats(client, application):
         # If there are reports, trends should not be empty
         if data["total_reports"] > 0:
             assert len(data["trends"]) > 0
+
+@pytest.mark.e2e
+def test_admin_stats_empty(client, application):
+    # Login as demo admin
+    client.post("/api/v1/auth/login", json={
+        "identifier": "admin",
+        "password": "Admin123!"
+    })
+
+    with application.app_context():
+        session = get_session()
+        # Wipe all reports for this test
+        session.query(Report).delete()
+        session.commit()
+
+    response = client.get("/api/v1/admin/stats")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["reports_by_status"] == {}
+    assert data["top_1_percent_by_type"] == {}
