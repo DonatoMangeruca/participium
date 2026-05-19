@@ -1,26 +1,4 @@
-from tests.e2e.fixtures import client, application
-
-def register_user_for_test_login(client):
-    payload = {
-        "username": "rebecca_laurenti",
-        "first_name" : "Rebecca", 
-        "last_name": "Laurenti",
-        "email": "rebecca.laurenti@gmail.com",
-        "password": "password_prova",
-    }
-
-    response = client.post("/api/v1/auth/register", json=payload)
-    assert response.status_code == 201
-
-    verification_url = response.get_json()["verification_url"]
-    verify_path = verification_url.replace("http://localhost", "")
-
-    verify_response = client.get(verify_path)
-    assert verify_response.status_code == 200
-
-    return payload
-
-
+from tests.e2e.fixtures import client, application, register_user_for_test_login
 
 def test_login_api_success_with_username(client):
     user = register_user_for_test_login(client)
