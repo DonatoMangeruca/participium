@@ -96,3 +96,78 @@ def test_update_report_status_api_success_admin_with_note(client: FlaskClient, s
     data = response.get_json()
     assert data["status"] == "Rejected"
     assert data["rejection_reason"] == "Duplicate report."
+
+@pytest.mark.e2e
+def test_update_report_status_api_unauthorized(client: FlaskClient):
+    """
+    Test that an unauthenticated user cannot update a report status.
+    """
+    # Act: Attempt to update status without logging in.
+    response = client.post("/api/v1/operator/reports/1/status", json={"status": "Assigned"})
+    
+    # Assert: Verify 401 Unauthorized response.
+    assert response.status_code == 401
+
+@pytest.mark.e2e
+def test_update_report_status_api_forbidden_citizen(client: FlaskClient, session):
+    """
+    Test that a user with the Citizen role cannot update a report status.
+    """
+    # Arrange: Create a citizen user.
+    citizen = User(
+        username="citizen_test",
+        first_name="Citizen",
+        last_name="Test",
+        email="citizen_test@test.com",
+        password_hash=hash_password("password"),
+        role=Role.CITIZEN,
+        is_email_verified=True
+    )
+    session.add(citizen)
+    session.commit()
+
+    # Act: Log in as citizen and attempt to update status.
+    client.post("/api/v1/auth/login", json={"identifier": "citizen_test", "password": "password"})
+    response = client.post("/api/v1/operator/reports/1/status", json={"status": "Assigned"})
+    
+    # Assert: Verify 403 Forbidden response.
+    assert response.status_code == 403
+
+@pytest.mark.e2e
+def test_update_report_status_api_forbidden_cross_category(client: FlaskClient, session):
+    """
+    Test that an operator cannot update a report that belongs to a different category.
+    """
+    # Arrange: Create two categories, an operator for cat1, and a report in cat2.
+    cat1 = Category(name="Cat 1", is_active=True)
+    cat2 = Category(name="Cat 2", is_active=True)
+    session.add_all([cat1, cat2])
+    session.commit()
+    
+    operator = User(
+        username="op_cross",
+        first_name="Op",
+        last_name="Cross",
+        email="op_cross@test.com",
+        password_hash=hash_password("password"),
+        role=Role.OPERATOR,
+        category_id=cat1.id,
+        is_email_verified=True
+    )
+    report = Report(
+        title="Cross Report",
+        description="Report in Cat 2",
+        latitude=0, longitude=0,
+        category_id=cat2.id,
+        status=ReportStatus.PENDING_APPROVAL
+    )
+    session.add_all([operator, report])
+    session.commit()
+
+    # Act: Log in as op1 and attempt to update report in cat2.
+    client.post("/api/v1/auth/login", json={"identifier": "op_cross", "password": "password"})
+    response = client.post(f"/api/v1/operator/reports/{report.id}/status", json={"status": "Assigned"})
+    
+    # Assert: Verify 403 Forbidden response.
+    assert response.status_code == 403
+    assert "does not belong to your category" in response.get_json()["error"]
