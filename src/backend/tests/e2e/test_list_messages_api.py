@@ -10,7 +10,7 @@ from tests.integration.fixtures import TestData
 
 TEST_LIST_MESSAGES_DATA = TestData(
     {
-        "citizen": (
+        "citizen1": (
             User,
             {
                 "id": 1,
@@ -48,7 +48,7 @@ TEST_LIST_MESSAGES_DATA = TestData(
                 "is_active": True,
             },
         ),
-        "report": (
+        "report1": (
             Report,
             {
                 "id": 1,
@@ -62,7 +62,7 @@ TEST_LIST_MESSAGES_DATA = TestData(
                 "category_id": 1,
             },
         ),
-        "message": (
+        "message1": (
             Message,
             {
                 "id": 1,
@@ -80,7 +80,7 @@ TEST_LIST_MESSAGES_DATA = TestData(
     ["input_data", "user", "report_id", "expected_status_code"],
     [
         [TEST_LIST_MESSAGES_DATA, None, 1, 401],
-        [TEST_LIST_MESSAGES_DATA, "citizen", 1, 200],
+        [TEST_LIST_MESSAGES_DATA, "citizen1", 1, 200],
         [TEST_LIST_MESSAGES_DATA, "other_user", 1, 403],
     ],
 )
