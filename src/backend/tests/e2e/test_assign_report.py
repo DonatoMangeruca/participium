@@ -4,6 +4,7 @@ from tests.e2e.fixtures import session, application, client
 from tests.integration.fixtures import TestData
 from sqlalchemy import select
 from flask import g
+import flask
 
 from participium.core.auth import login_user, current_user
 from participium.core.exceptions import AuthenticationError, AuthorizationError, NotFoundError
@@ -33,7 +34,7 @@ TEST_ASSIGN_REPORT_DATA = TestData({
         "first_name": "first_name2",
         "last_name": "last_name2",
         "password_hash": "pass_hash2",
-        "role": Role.CITIZEN,
+        "role": Role.OPERATOR,
         "category": "category1"
     }),
     "operator2": (User, {
@@ -42,7 +43,7 @@ TEST_ASSIGN_REPORT_DATA = TestData({
         "first_name": "first_name3",
         "last_name": "last_name3",
         "password_hash": "pass_hash3",
-        "role": Role.CITIZEN,
+        "role": Role.OPERATOR,
         "category": "category2"
     }),
     "report1": (Report, {
@@ -70,26 +71,27 @@ TEST_ASSIGN_REPORT_DATA = TestData({
     ["input_data", "user", "report_id", "expected_status_code"],
     [
         [TEST_ASSIGN_REPORT_DATA, "operator1", 1, 200],
-        [TEST_ASSIGN_REPORT_DATA, "operator1", 2, 403],
+        [TEST_ASSIGN_REPORT_DATA, "operator1", 2, 400],
         [TEST_ASSIGN_REPORT_DATA, "operator2", 1, 403],
         [TEST_ASSIGN_REPORT_DATA, "citizen1", 1, 403],
-        [TEST_ASSIGN_REPORT_DATA, "operator1", 2, 404],
-        [TEST_ASSIGN_REPORT_DATA, None, 1, 403],
+        [TEST_ASSIGN_REPORT_DATA, "operator1", 3, 404],
+        [TEST_ASSIGN_REPORT_DATA, None, 1, 401],
     ]
 )
-def test_assign_report(session, application, client, input_data, user, report_id, expected_status_code):
-    with application.app_context():
-        input_data.setup_and_commit(session)
-        logged_user = input_data.get_by_id(user)
-        g.current_user = logged_user
-
-        res = client.post(f"/api/v1/operator/reports/{report_id}/assign")
-        assert res.status_code == expected_status_code
+def test_assign_report(session, client, input_data, user, report_id, expected_status_code):
+    input_data.setup_and_commit(session)
+    logged_user = input_data.get_by_id(user)
     
-        if res.status_code == 200:
-            report = session.get(Report, report_id)
-            assert report.status == ReportStatus.ASSIGNED
-            report_history = session.scalar(select(ReportStatusHistory).where(ReportStatusHistory.changed_by_id == logged_user.id))
-            assert report_history is not None
-            assert report_history.previous_status == ReportStatus.PENDING_APPROVAL
-            assert report_history.new_status == ReportStatus.ASSIGNED
+    with client.session_transaction() as sess:
+        sess["user_id"] = logged_user.id if logged_user else None
+    
+    res = client.post(f"/api/v1/operator/reports/{report_id}/assign")
+    assert res.status_code == expected_status_code
+    
+    if expected_status_code == 200:
+        report = session.get(Report, report_id)
+        assert report.status == ReportStatus.ASSIGNED
+        report_history = session.scalar(select(ReportStatusHistory).where(ReportStatusHistory.changed_by_id == logged_user.id))
+        assert report_history is not None
+        assert report_history.previous_status == ReportStatus.PENDING_APPROVAL
+        assert report_history.new_status == ReportStatus.ASSIGNED
