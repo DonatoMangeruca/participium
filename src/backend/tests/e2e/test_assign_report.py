@@ -3,9 +3,10 @@ import pytest
 from tests.e2e.fixtures import session, application, client
 from tests.integration.fixtures import TestData
 from sqlalchemy import select
+from flask import g
 
+from participium.core.auth import login_user, current_user
 from participium.core.exceptions import AuthenticationError, AuthorizationError, NotFoundError
-from participium.core.auth import login_user
 from participium.models import User, Report, Category, ReportStatusHistory
 from participium.models.enums import Role, ReportStatus
 
@@ -77,19 +78,18 @@ TEST_ASSIGN_REPORT_DATA = TestData({
     ]
 )
 def test_assign_report(session, application, client, input_data, user, report_id, expected_status_code):
-    input_data.setup_and_commit(session)
-    logged_user = input_data.get_by_id(user)
-    if logged_user:
-        with application.app_context():
-            login_user(logged_user) 
-            res = client.post(f"/api/v1/operator/reports/{report_id}/assign")
+    with application.app_context():
+        input_data.setup_and_commit(session)
+        logged_user = input_data.get_by_id(user)
+        g.current_user = logged_user
+
+        res = client.post(f"/api/v1/operator/reports/{report_id}/assign")
+        assert res.status_code == expected_status_code
     
-    assert res.status_code == expected_status_code
-    
-    if res.status_code == 200:
-        report = session.get(Report, report_id)
-        assert report.status == ReportStatus.ASSIGNED
-        report_history = session.scalar(select(ReportStatusHistory).where(ReportStatusHistory.changed_by_id == logged_user.id))
-        assert report_history is not None
-        assert report_history.previous_status == ReportStatus.PENDING_APPROVAL
-        assert report_history.new_status == ReportStatus.ASSIGNED
+        if res.status_code == 200:
+            report = session.get(Report, report_id)
+            assert report.status == ReportStatus.ASSIGNED
+            report_history = session.scalar(select(ReportStatusHistory).where(ReportStatusHistory.changed_by_id == logged_user.id))
+            assert report_history is not None
+            assert report_history.previous_status == ReportStatus.PENDING_APPROVAL
+            assert report_history.new_status == ReportStatus.ASSIGNED
