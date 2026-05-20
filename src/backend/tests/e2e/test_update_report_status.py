@@ -181,3 +181,113 @@ def test_update_report_status_operator_cross_category(client: FlaskClient, sessi
     response = client.post(f"/api/v1/operator/reports/{report.id}/status", json={"status": "Assigned"})
     assert response.status_code == 403
     assert "does not belong to your category" in response.get_json()["error"]
+
+@pytest.mark.e2e
+def test_update_report_status_success_operator(client: FlaskClient, session):
+    cat = Category(name="Test Category", is_active=True)
+    session.add(cat)
+    session.commit()
+    
+    operator = User(
+        username="op_status_2",
+        first_name="Op",
+        last_name="Two",
+        email="op2@test.com",
+        password_hash=hash_password("password"),
+        role=Role.OPERATOR,
+        category_id=cat.id,
+        is_email_verified=True
+    )
+    report = Report(
+        title="Valid Report",
+        description="Desc",
+        latitude=0, longitude=0,
+        category_id=cat.id,
+        status=ReportStatus.PENDING_APPROVAL
+    )
+    session.add(operator)
+    session.add(report)
+    session.commit()
+
+    client.post("/api/v1/auth/login", json={"identifier": "op_status_2", "password": "password"})
+    
+    # 1. Pending -> Assigned
+    response = client.post(f"/api/v1/operator/reports/{report.id}/status", json={"status": "Assigned"})
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "Assigned"
+    
+    # 2. Assigned -> In Progress
+    response = client.post(f"/api/v1/operator/reports/{report.id}/status", json={"status": "In Progress"})
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "In Progress"
+
+@pytest.mark.e2e
+def test_update_report_status_success_admin_rejection(client: FlaskClient, session):
+    admin = User(
+        username="admin_status_5",
+        first_name="Admin",
+        last_name="Status",
+        email="admin_status5@test.com",
+        password_hash=hash_password("password"),
+        role=Role.ADMIN,
+        is_email_verified=True
+    )
+    cat = Category(name="Test Category", is_active=True)
+    session.add(admin)
+    session.add(cat)
+    session.commit()
+    
+    report = Report(
+        title="To Be Rejected",
+        description="Desc",
+        latitude=0, longitude=0,
+        category_id=cat.id,
+        status=ReportStatus.PENDING_APPROVAL
+    )
+    session.add(report)
+    session.commit()
+
+    client.post("/api/v1/auth/login", json={"identifier": "admin_status_5", "password": "password"})
+    
+    # Pending -> Rejected with note
+    response = client.post(f"/api/v1/operator/reports/{report.id}/status", json={
+        "status": "Rejected",
+        "note": "Spam report"
+    })
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["status"] == "Rejected"
+    assert data["rejection_reason"] == "Spam report"
+
+@pytest.mark.e2e
+def test_assign_report_success(client: FlaskClient, session):
+    cat = Category(name="Test Category", is_active=True)
+    session.add(cat)
+    session.commit()
+
+    operator = User(
+        username="op_assign",
+        first_name="Op",
+        last_name="Assign",
+        email="op_assign@test.com",
+        password_hash=hash_password("password"),
+        role=Role.OPERATOR,
+        category_id=cat.id,
+        is_email_verified=True
+    )
+    report = Report(
+        title="To Be Assigned",
+        description="Desc",
+        latitude=0, longitude=0,
+        category_id=cat.id,
+        status=ReportStatus.PENDING_APPROVAL
+    )
+    session.add(operator)
+    session.add(report)
+    session.commit()
+
+    client.post("/api/v1/auth/login", json={"identifier": "op_assign", "password": "password"})
+    
+    response = client.post(f"/api/v1/operator/reports/{report.id}/assign")
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "Assigned"
