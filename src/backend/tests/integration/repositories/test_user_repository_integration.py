@@ -2,6 +2,7 @@ import pytest
 
 from participium.repositories.user_repository import UserRepository
 from participium.models.user import User
+from participium.core.exceptions import NotFoundError
 from tests.integration.fixtures import TestData, session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
@@ -153,15 +154,19 @@ class TestUserRepository:
         assert len(retrieved) == len(users)
         for user in retrieved:
             assert user in users
-    
+
     @pytest.mark.parametrize(
         ["to_delete"],
-        [[0],[1],[2],[3]]
+        [["user1"], ["user2"], ["user3"]]
     )
-    def test_delete(self, session, repository, setup_users, to_delete):
-        deleted = setup_users[to_delete]
-        repository.delete(deleted)
+    def test_delete(self, session, repository, to_delete):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        to_delete = self.TEST_INPUT_DATA.get_by_id(to_delete)
+        users = list(session.scalars(select(User)))
+        
+        repository.delete(to_delete)
         session.commit()
+        
         remaining_users = list(session.scalars(select(User)))
-        assert len(remaining_users) == len(setup_users)-1
-        assert deleted not in remaining_users
+        assert len(remaining_users) == len(users)-1
+        assert to_delete not in remaining_users
