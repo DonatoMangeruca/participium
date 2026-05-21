@@ -105,6 +105,16 @@ def test_resolve_recipient():
     msg_repo.list_for_report.return_value = []
     assert service._resolve_recipient(report, citizen) is None
     
+    # Sender is Citizen, message history exists but from a non-staff user
+    citizen_user = MagicMock(spec=User)
+    citizen_user.role = Role.CITIZEN
+    msg_citizen = MagicMock()
+    msg_citizen.sender = citizen_user
+    msg_repo.list_for_report.return_value = [msg_citizen]
+    # No status history either
+    report.status_history = []
+    assert service._resolve_recipient(report, citizen) is None
+
     # Sender is Citizen, message history exists from staff
     staff_user = MagicMock(spec=User)
     staff_user.role = Role.OPERATOR
@@ -112,7 +122,7 @@ def test_resolve_recipient():
     msg.sender = staff_user
     msg_repo.list_for_report.return_value = [msg]
     assert service._resolve_recipient(report, citizen) == staff_user
-    
+
     # Sender is Citizen, no message history but status history exists from staff
     msg_repo.list_for_report.return_value = []
     status_event = MagicMock()
