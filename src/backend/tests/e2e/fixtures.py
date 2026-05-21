@@ -25,7 +25,6 @@ def client(application):
     return application.test_client()
 
 
-
 def register_user_for_test_login(client):
     payload = {
         "username": "rebecca_laurenti",
