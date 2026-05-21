@@ -128,3 +128,92 @@ def test_resolve_recipient():
     other_citizen.role = Role.CITIZEN
     status_event.changed_by = other_citizen
     assert service._resolve_recipient(report, citizen) is None
+
+def test_ensure_access():
+    service = MessagingService()
+    report = MagicMock(spec=Report)
+    report.reporter_id = 1
+    
+    user = MagicMock(spec=User)
+    user.id = 1
+    user.role = Role.CITIZEN
+    
+    # Should not raise
+    service._ensure_access(report, user)
+    
+    # Should raise AuthorizationError
+    user.id = 2
+    with pytest.raises(AuthorizationError):
+        service._ensure_access(report, user)
+
+def test_list_messages():
+    msg_repo = MagicMock()
+    service = MessagingService(message_repository=msg_repo)
+    
+    report = MagicMock(spec=Report)
+    report.reporter_id = 1
+    user = MagicMock(spec=User)
+    user.id = 1
+    user.role = Role.CITIZEN
+    
+    msg_repo.list_for_report.return_value = ["msg1", "msg2"]
+    
+    assert service.list_messages(report, user) == ["msg1", "msg2"]
+    msg_repo.list_for_report.assert_called_with(report.id)
+
+def test_send_message_success():
+    msg_repo = MagicMock()
+    notif_service = MagicMock()
+    session = MagicMock()
+    service = MessagingService(
+        session=session,
+        message_repository=msg_repo,
+        notification_service=notif_service
+    )
+    
+    reporter = MagicMock(spec=User)
+    reporter.id = 1
+    report = MagicMock(spec=Report)
+    report.id = 10
+    report.reporter = reporter
+    
+    staff = MagicMock(spec=User)
+    staff.id = 5
+    staff.role = Role.ADMIN
+    staff.first_name = "Admin"
+    staff.last_name = "User"
+    
+    # Act
+    message = service.send_message(report, staff, "  Hello World  ")
+    
+    # Assert
+    assert message.body == "Hello World"
+    assert message.report_id == 10
+    assert message.sender_id == 5
+    assert message.recipient_id == 1
+    
+    msg_repo.add.assert_called_once()
+    notif_service.notify_new_message.assert_called_once_with(
+        recipient=reporter,
+        report=report,
+        sender_name="Admin User",
+        body="Hello World"
+    )
+    session.commit.assert_called_once()
+
+def test_send_message_validation_errors():
+    service = MessagingService()
+    report = MagicMock(spec=Report)
+    report.reporter_id = 1
+    sender = MagicMock(spec=User)
+    sender.id = 1
+    sender.role = Role.CITIZEN
+    
+    # Empty body
+    with pytest.raises(ValidationError, match="cannot be empty"):
+        service.send_message(report, sender, "   ")
+        
+    # No recipient resolved
+    service._resolve_recipient = MagicMock(return_value=None)
+    with pytest.raises(ValidationError, match="No recipient available"):
+        service.send_message(report, sender, "Hello")
