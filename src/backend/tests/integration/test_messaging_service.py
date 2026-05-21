@@ -83,3 +83,48 @@ def test_can_access_thread():
     other.role = Role.CITIZEN
     other.id = 2
     assert service.can_access_thread(report, other) is False
+
+def test_resolve_recipient():
+    msg_repo = MagicMock()
+    service = MessagingService(message_repository=msg_repo)
+    
+    reporter = MagicMock(spec=User)
+    report = MagicMock(spec=Report)
+    report.reporter = reporter
+    report.id = 1
+    report.status_history = []
+    
+    # Sender is staff (Admin) -> returns reporter
+    admin = MagicMock(spec=User)
+    admin.role = Role.ADMIN
+    assert service._resolve_recipient(report, admin) == reporter
+    
+    # Sender is Citizen, no history -> returns None
+    citizen = MagicMock(spec=User)
+    citizen.role = Role.CITIZEN
+    msg_repo.list_for_report.return_value = []
+    assert service._resolve_recipient(report, citizen) is None
+    
+    # Sender is Citizen, message history exists from staff
+    staff_user = MagicMock(spec=User)
+    staff_user.role = Role.OPERATOR
+    msg = MagicMock()
+    msg.sender = staff_user
+    msg_repo.list_for_report.return_value = [msg]
+    assert service._resolve_recipient(report, citizen) == staff_user
+    
+    # Sender is Citizen, no message history but status history exists from staff
+    msg_repo.list_for_report.return_value = []
+    status_event = MagicMock()
+    status_event.changed_by = staff_user
+    report.status_history = [status_event]
+    assert service._resolve_recipient(report, citizen) == staff_user
+    
+    # Sender is Citizen, status history exists but changed_by is None or not staff
+    status_event.changed_by = None
+    assert service._resolve_recipient(report, citizen) is None
+    
+    other_citizen = MagicMock(spec=User)
+    other_citizen.role = Role.CITIZEN
+    status_event.changed_by = other_citizen
+    assert service._resolve_recipient(report, citizen) is None
