@@ -1,6 +1,3 @@
-#TODO NOTA Raggiunto il 98.92% di copertura. Manca una sola riga (la 338), che corrisponde a un'istruzione di return in un metodo statico di controllo permessi per l'Admin. 
-# Nonostante io abbia aggiunto test che chiamano direttamente quel metodo, lo strumento di copertura continua a segnarla come non eseguita
-
 from __future__ import annotations
 
 import pytest
