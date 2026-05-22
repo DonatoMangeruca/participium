@@ -1,25 +1,18 @@
 {
   "info": {
+    "_postman_id": "f6d17585-4817-451a-960f-b44d276befd7",
     "name": "Participium API Acceptance Testing",
-    "_postman_id": "participium-api-acceptance-testing",
     "description": "Acceptance testing suite for Participium backend APIs.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54757404",
+    "_collection_link": "https://go.postman.co/collection/54757404-f6d17585-4817-451a-960f-b44d276befd7?source=collection_link"
   },
   "item": [
     {
       "name": "00 - System & Reference Data",
       "item": [
         {
-          "name": "GET Health",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/health",
-              "host": ["{{base_url}}"],
-              "path": ["health"]
-            }
-          },
+          "name": "Health",
           "event": [
             {
               "listen": "test",
@@ -32,39 +25,87 @@
                 "type": "text/javascript"
               }
             }
-          ]
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
         },
         {
-          "name": "GET Reference Data",
+          "name": "Reference Data",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{base_url}}/meta/reference-data",
-              "host": ["{{base_url}}"],
-              "path": ["meta", "reference-data"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "meta",
+                "reference-data"
+              ]
             }
-          }
-        },
-        {
-          "name": "GET Active Categories",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/categories",
-              "host": ["{{base_url}}"],
-              "path": ["categories"]
-            }
-          }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "01 - Authentication",
+      "name": "01 - Admin",
+      "item": []
+    },
+    {
+      "name": "02 - Authentication",
       "item": [
         {
-          "name": "POST Login Citizen",
+          "name": "LOGIN Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains user object\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user has citizen role\", function () {",
+                  "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user email matches environment\", function () {",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"User has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -75,30 +116,28 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}"
+              "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status code is 200', function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "POST Login Operator",
+          "name": "LOGIN Operator",
           "request": {
             "method": "POST",
             "header": [
@@ -113,13 +152,19 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
-          "name": "POST Login Admin",
+          "name": "LOGIN Admin",
           "request": {
             "method": "POST",
             "header": [
@@ -134,27 +179,257 @@
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
-          "name": "POST Logout",
+          "name": "LOGOUT",
           "request": {
             "method": "POST",
             "header": [],
             "url": {
               "raw": "{{base_url}}/auth/logout",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "logout"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
             }
-          }
+          },
+          "response": []
+        },
+        {
+          "name": "REGISTER",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \"string\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "verification token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is an object\", function () {",
+                  "    pm.expect(jsonData).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Verification response contains message\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"message\");",
+                  "    pm.expect(jsonData.message).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Verified user exists\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"User email is now verified\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"is_email_verified\");",
+                  "    pm.expect(jsonData.user.is_email_verified).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Verified user matches registered user\", function () {",
+                  "    pm.expect(jsonData.user.id).to.eql(Number(pm.environment.get(\"created_user_id\")));",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"unique_email\"));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/verify/{{verification_token}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "verify",
+                "{{verification_token}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "02 - Reports - Public",
+      "name": "03 - Categories",
+      "item": [
+        {
+          "name": "Active Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - System",
+      "item": []
+    },
+    {
+      "name": "05 - Operator",
+      "item": [
+        {
+          "name": "Assigned Reports - Operator",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Pending Reports — Operator/Admin (200)",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Assign Report - valid (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}​/operator​/reports​/{report_id}​/assign",
+              "host": [
+                "{{base_url}}​"
+              ],
+              "path": [
+                "operator​",
+                "reports​",
+                "{report_id}​",
+                "assign"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change Report Status - valid (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status update succeeds\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Updated report is returned\", function () {",
+                  "    pm.expect(jsonData).to.be.an(\"object\");",
+                  "    pm.expect(jsonData).to.have.property(\"id\");",
+                  "    pm.expect(jsonData).to.have.property(\"status\");",
+                  "});",
+                  "",
+                  "pm.test(\"Report id matches assigned report\", function () {",
+                  "    pm.expect(jsonData.id)",
+                  "        .to.eql(Number(pm.environment.get(\"assigned_report_id\")));",
+                  "});",
+                  "",
+                  "pm.test(\"Report status becomes In Progress\", function () {",
+                  "    pm.expect(jsonData.status)",
+                  "        .to.eql(\"In Progress\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"updated_report_status\", jsonData.status);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Status updated by Postman operator workflow.\",\n  \"status\": \"In Progress\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/operator/reports/{{assigned_report_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "operator",
+                "reports",
+                "{{assigned_report_id}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Reports",
       "item": [
         {
           "name": "GET List Published Reports",
@@ -163,10 +438,15 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/reports",
-              "host": ["{{base_url}}"],
-              "path": ["reports"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "GET Report Detail",
@@ -175,10 +455,16 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/reports/{{created_report_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["reports", "{{created_report_id}}"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{created_report_id}}"
+              ]
             }
-          }
+          },
+          "response": []
         },
         {
           "name": "GET Export Published Reports CSV",
@@ -187,126 +473,750 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/reports/export",
-              "host": ["{{base_url}}"],
-              "path": ["reports", "export"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "export"
+              ]
             }
-          }
-        }
-      ]
-    },
-    {
-      "name": "03 - Reports - Citizen Workflow",
-      "item": [
+          },
+          "response": []
+        },
         {
           "name": "POST Create Report",
           "event": [
             {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Report is created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Created report has id\", function () {",
+                  "    pm.expect(json).to.have.property(\"id\");",
+                  "    pm.environment.set(\"created_report_id\", json.id);",
+                  "});",
+                  "",
+                  "pm.test(\"Created report has expected title\", function () {",
+                  "    pm.expect(json.title).to.eql(pm.environment.get(\"unique_report_title\"));",
+                  "});",
+                  "",
+                  "pm.test(\"Created report has uploaded photos\", function () {",
+                  "    pm.expect(json.photos).to.be.an(\"array\");",
+                  "    pm.expect(json.photos.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Status is Pending Approval\", function () {",
+                  "    pm.expect(json.status).to.eql(\"Pending Approval\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
               "listen": "prerequest",
               "script": {
                 "exec": [
-                  "const timestamp = Date.now();",
-                  "pm.environment.set('unique_report_title', 'Postman Report ' + timestamp);"
+                  "pm.environment.set(\"unique_report_title\", \"Postman Report\" + Date.now());"
                 ],
-                "type": "text/javascript"
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
               }
             }
           ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"{{unique_report_title}}\",\n  \"description\": \"Created from Postman acceptance suite\",\n  \"category_id\": 1,\n  \"latitude\": 45.07,\n  \"longitude\": 7.68,\n  \"is_anonymous\": false\n}"
+              "raw": "{\n  \"title\": \"{{unique_report_title}}\",\n  \"description\": \"Created from Postman acceptance suite\",\n  \"category_id\": 1,\n  \"latitude\": 45.07,\n  \"longitude\": 7.68,\n  \"is_anonymous\": false\n  \"photos\": []\n}"
             },
             "url": {
               "raw": "{{base_url}}/reports",
-              "host": ["{{base_url}}"],
-              "path": ["reports"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports"
+              ]
             }
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status code is 201', function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "",
-                  "const jsonData = pm.response.json();",
-                  "pm.environment.set('created_report_id', jsonData.id);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          "response": []
+        },
+        {
+          "name": "POST Create Report Without Login",
+          "request": {
+            "method": "POST",
+            "header": []
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "10 - Negative - Authentication & Validation",
+      "name": "07 - Messaging",
       "item": [
         {
-          "name": "POST Login Wrong Password",
+          "name": "GET Report Messages",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{citizen_email}}\",\n  \"password\": \"WrongPassword123\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["auth", "login"]
-            }
+            "method": "GET",
+            "header": []
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Authentication fails', function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([400, 401, 403]);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
+          "response": []
         },
         {
-          "name": "GET Non Existing Report",
+          "name": "POST Report Message",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Statistics",
+      "item": []
+    },
+    {
+      "name": "09 - Users",
+      "item": [
+        {
+          "name": "GET users me",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports/{{invalid_report_id}}",
-              "host": ["{{base_url}}"],
-              "path": ["reports", "{{invalid_report_id}}"]
+              "raw": "{{base_url}}/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
             }
           },
-          "event": [
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "99 - NEGATIVE TESTS",
+      "item": [
+        {
+          "name": "Authentication",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status code is 404', function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});"
+              "name": "verification invalid token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Response is an object\", function () {",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Verification response contains message\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"message\");",
+                      "    pm.expect(jsonData.message).to.be.a(\"string\");",
+                      "});",
+                      "",
+                      "pm.test(\"Verified user exists\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"user\");",
+                      "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"User email is now verified\", function () {",
+                      "    pm.expect(jsonData.user).to.have.property(\"is_email_verified\");",
+                      "    pm.expect(jsonData.user.is_email_verified).to.eql(true);",
+                      "});",
+                      "",
+                      "pm.test(\"Verified user matches registered user\", function () {",
+                      "    pm.expect(jsonData.user.id).to.eql(Number(pm.environment.get(\"created_user_id\")));",
+                      "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"unique_email\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/verify/{{verification_token}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verify",
+                    "{{verification_token}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "LOGIN wrong password",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Invalid credentials are rejected\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Error response is returned\", function () {",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
                 ],
-                "type": "text/javascript"
-              }
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"wrong password\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "LOGIN empty credentials",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \" \",\n  \"password\": \" \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "REGISTER empty credentials (BUG: returns 500 instead of 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \" \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "REGISTER empty \"  \" username - 500 instead of 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Empty email is rejected\", function () {",
+                      "    pm.expect.response.code.eql(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Must not return server error\", function () {",
+                      "    pm.expect(pm.response.code)",
+                      "        .to.not.eql(500);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"Mario\",\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"username\": \"test_empty_email\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "REGISTER empty password",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \" \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "REGISTER empty username",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \" \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "REGISTER duplicate email",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \" \"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Operator",
+          "item": [
+            {
+              "name": "Assigned Reports - Citizen Forbidden (403)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "Assigned Reports - Unauthenticated (401)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "Pending Reports — Unauthenticated (401)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "Pending Reports — Citizen Forbidden (403)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Report - Unauthenticated (401)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}​/operator​/reports​/{report_id}​/assign",
+                  "host": [
+                    "{{base_url}}​"
+                  ],
+                  "path": [
+                    "operator​",
+                    "reports​",
+                    "{report_id}​",
+                    "assign"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Report - Not found (404)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}​/operator​/reports​/{report_id}​/assign",
+                  "host": [
+                    "{{base_url}}​"
+                  ],
+                  "path": [
+                    "operator​",
+                    "reports​",
+                    "{report_id}​",
+                    "assign"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Report - Not pending (400)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}​/operator​/reports​/{{created_report_id}}​/assign",
+                  "host": [
+                    "{{base_url}}​"
+                  ],
+                  "path": [
+                    "operator​",
+                    "reports​",
+                    "{{created_report_id}}​",
+                    "assign"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Assign Report - Forbidden (403)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}​/operator​/reports​/{{created_report_id}}​/assign",
+                  "host": [
+                    "{{base_url}}​"
+                  ],
+                  "path": [
+                    "operator​",
+                    "reports​",
+                    "{{created_report_id}}​",
+                    "assign"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change Report Status - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status update succeeds\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated report is returned\", function () {",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData).to.have.property(\"id\");",
+                      "    pm.expect(jsonData).to.have.property(\"status\");",
+                      "});",
+                      "",
+                      "pm.test(\"Report id matches assigned report\", function () {",
+                      "    pm.expect(jsonData.id)",
+                      "        .to.eql(Number(pm.environment.get(\"assigned_report_id\")));",
+                      "});",
+                      "",
+                      "pm.test(\"Report status becomes In Progress\", function () {",
+                      "    pm.expect(jsonData.status)",
+                      "        .to.eql(\"In Progress\");",
+                      "});",
+                      "",
+                      "pm.environment.set(\"updated_report_status\", jsonData.status);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Status updated by Postman operator workflow.\",\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/operator/reports/{{assigned_report_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "operator",
+                    "reports",
+                    "{{assigned_report_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change Report Status - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status update succeeds\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated report is returned\", function () {",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData).to.have.property(\"id\");",
+                      "    pm.expect(jsonData).to.have.property(\"status\");",
+                      "});",
+                      "",
+                      "pm.test(\"Report id matches assigned report\", function () {",
+                      "    pm.expect(jsonData.id)",
+                      "        .to.eql(Number(pm.environment.get(\"assigned_report_id\")));",
+                      "});",
+                      "",
+                      "pm.test(\"Report status becomes In Progress\", function () {",
+                      "    pm.expect(jsonData.status)",
+                      "        .to.eql(\"In Progress\");",
+                      "});",
+                      "",
+                      "pm.environment.set(\"updated_report_status\", jsonData.status);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Status updated by Postman operator workflow.\",\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/operator/reports/{{assigned_report_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "operator",
+                    "reports",
+                    "{{assigned_report_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Change Report Status - Validation error (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status update succeeds\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated report is returned\", function () {",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "    pm.expect(jsonData).to.have.property(\"id\");",
+                      "    pm.expect(jsonData).to.have.property(\"status\");",
+                      "});",
+                      "",
+                      "pm.test(\"Report id matches assigned report\", function () {",
+                      "    pm.expect(jsonData.id)",
+                      "        .to.eql(Number(pm.environment.get(\"assigned_report_id\")));",
+                      "});",
+                      "",
+                      "pm.test(\"Report status becomes In Progress\", function () {",
+                      "    pm.expect(jsonData.status)",
+                      "        .to.eql(\"In Progress\");",
+                      "});",
+                      "",
+                      "pm.environment.set(\"updated_report_status\", jsonData.status);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"note\": \"Status updated by Postman operator workflow.\",\n  \"status\": \"In Progress\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/operator/reports/{{assigned_report_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "operator",
+                    "reports",
+                    "{{assigned_report_id}}",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         }
