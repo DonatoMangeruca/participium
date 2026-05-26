@@ -1,37 +1,23 @@
-import pytest
+from pages.login_page import LoginPage
 
-from conftest import (
-    BASE_URL,
-    login,
-    logout,
-    wait_for,
-)
 
-class TestLogout:
-    """UC-16: Registered citizen logout."""
+def test_uc16_logout_success(driver, base_url):
+    login_page = LoginPage(driver, base_url)
 
-    def test_logout_success(self, driver, wait):
-        login(driver, wait)
+    login_page.login("citizen@example.com", "Citizen123!")
+    login_page.assert_visible("app-shell")
 
-        wait_for(wait, "app-shell")
+    login_page.click_id("logout-button")
 
-        logout(driver, wait)
+    login_page.assert_login_form_visible()
 
-        login_form = wait_for(wait, "login-form")
+    driver.get(f"{base_url}/dashboard")
 
-        assert login_form.is_displayed()
+    login_page.assert_login_form_visible()
+    
 
-    def test_redirect_login_after_logout(self, driver, wait):
-        login(driver, wait)
+def test_uc16_logout_expired_session(driver, base_url):
+    driver.get(f"{base_url}/dashboard")
 
-        wait_for(wait, "app-shell")
-
-        logout(driver, wait)
-
-        driver.get(f"{BASE_URL}/profile")
-        print("CURRENT URL:", driver.current_url)
-        print("PAGE SOURCE:", driver.page_source[:500])
-
-        login_form = wait_for(wait, "login-form")
-
-        assert login_form.is_displayed()
+    login_page = LoginPage(driver, base_url)
+    login_page.assert_login_form_visible()
