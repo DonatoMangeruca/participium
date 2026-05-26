@@ -1,17 +1,24 @@
 import os
 import pytest
 from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
+BASE_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+CITIZEN_EMAIL = "citizen@example.com"
+CITIZEN_PASSWORD = "Citizen123!"
+
+EXPLICIT_WAIT = 10
 
 @pytest.fixture
 def base_url():
-    return os.getenv("FRONTEND_URL", "http://localhost:5173")
-
+    return BASE_URL
 
 @pytest.fixture
 def driver():
     options = webdriver.ChromeOptions()
-
     options.add_argument("--window-size=1440,1000")
 
     if os.getenv("HEADLESS", "false").lower() == "true":
@@ -22,3 +29,30 @@ def driver():
     yield driver
 
     driver.quit()
+    
+@pytest.fixture
+def wait(driver):
+    return WebDriverWait(driver, EXPLICIT_WAIT)
+
+def find(driver, element_id):
+    return driver.find_element(By.ID, element_id)
+
+def wait_for(wait, element_id):
+    return wait.until(EC.visibility_of_element_located((By.ID, element_id)))
+
+def wait_clickable(wait, element_id):
+    return wait.until(EC.element_to_be_clickable((By.ID, element_id)))
+
+def login(driver, wait, email=CITIZEN_EMAIL, password=CITIZEN_PASSWORD):
+    driver.get(BASE_URL)
+    wait_for(wait, "login-form")
+
+    find(driver, "login-identifier").clear()
+    find(driver, "login-identifier").send_keys(email)
+
+    find(driver, "login-password").clear()
+    find(driver, "login-password").send_keys(password)
+
+    find(driver, "login-submit").click()
+
+    wait_for(wait, "app-shell")
