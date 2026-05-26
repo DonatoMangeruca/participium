@@ -56,3 +56,7 @@ def login(driver, wait, email=CITIZEN_EMAIL, password=CITIZEN_PASSWORD):
     find(driver, "login-submit").click()
 
     wait_for(wait, "app-shell")
+    
+def logout(driver, wait):
+    wait_clickable(wait,  "logout-button").click()
+    wait_for(wait, "login-form")
