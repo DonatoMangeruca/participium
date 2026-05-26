@@ -41,6 +41,30 @@ def test_uc03_citizen_can_submit_report(driver, base_url):
     assert "/reports/" in driver.current_url
     assert driver.find_element(By.ID, "report-detail-title").text == title
 
+def test_uc03_submit_report_requires_photo(driver, base_url):
+    """UC-03 extension: report creation fails without required photo."""
+
+    LoginPage(driver, base_url).login(
+        CITIZEN_EMAIL,
+        CITIZEN_PASSWORD,
+    )
+
+    page = BasePage(driver, base_url)
+    page.open("/reports/new")
+
+    page.type_id("report-title", "Selenium invalid report")
+    page.type_id("report-description", "Missing required photo.")
+    page.type_id("report-latitude", "45.0703")
+    page.type_id("report-longitude", "7.6869")
+
+    page.click_id_prefix("category-option-")
+    page.click_id("new-report-submit")
+
+    photos_input = driver.find_element(By.ID, "report-photos")
+
+    assert photos_input.get_attribute("validationMessage") != ""
+    assert "/reports/new" in driver.current_url
+
 
 
 
