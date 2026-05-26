@@ -1,3 +1,4 @@
+import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -18,7 +19,6 @@ SMTP_HOST = "smtp.example.com"
 SMTP_PORT = 587
 SMTP_USERNAME = "smtp-user"
 SMTP_PASSWORD = "smtp-password"
-
 
 def make_settings(
     mail_backend="console",

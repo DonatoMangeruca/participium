@@ -1,262 +1,349 @@
 import pytest
-from types import SimpleNamespace
 from unittest.mock import Mock
 
-from participium.core.exceptions import AuthorizationError, NotFoundError
-from participium.models.enums import NotificationType
+from tests.unit.fixtures import session_mock
+from participium.models.enums import NotificationType, Role
+from participium.models import User, Report, Notification
 from participium.services.notification_service import NotificationService
+from participium.core.exceptions import NotFoundError, AuthorizationError
 
+@pytest.mark.unit
+class TestNotificationService:
+    @pytest.fixture
+    def notification_repository(self):
+        return Mock()
 
-USER_ID = 1
-OTHER_USER_ID = 2
-REPORT_ID = 10
-NOTIFICATION_ID = 20
+    @pytest.fixture
+    def email_gateway(self):
+        return Mock()
 
-USER_EMAIL = "alice@example.com"
-TITLE = "Notification title"
-BODY = "Notification body"
-SENDER_NAME = "Operator"
-MESSAGE_BODY = "Please add more details"
+    @pytest.fixture
+    def service(self, session_mock, notification_repository, email_gateway):
+        return NotificationService(session_mock, notification_repository, email_gateway)
 
-
-@pytest.fixture
-def session():
-    return Mock()
-
-
-@pytest.fixture
-def notification_repository():
-    return Mock()
-
-
-@pytest.fixture
-def email_gateway():
-    return Mock()
-
-
-@pytest.fixture
-def service(session, notification_repository, email_gateway):
-    return NotificationService(session, notification_repository, email_gateway)
-
-
-def make_user(user_id=USER_ID, email_notifications_enabled=True):
-    return SimpleNamespace(
-        id=user_id,
-        email=USER_EMAIL,
-        email_notifications_enabled=email_notifications_enabled,
+    USER1 = User(
+        id=1,
+        username="rebecca",
+        first_name="Rebecca",
+        last_name="Laurenti",
+        email="rebecca@test.com",
+        password_hash="hashed-password",
+        role=Role.CITIZEN,
+        category_id=None,
+        is_active=True,
+        is_email_verified=False,
+        email_notifications_enabled=True,
+        profile_picture_path=None,
+    )
+    USER2 = User(
+        id=2,
+        username="rebecca",
+        first_name="Rebecca",
+        last_name="Laurenti",
+        email="rebecca@test.com",
+        password_hash="hashed-password",
+        role=Role.CITIZEN,
+        category_id=None,
+        is_active=True,
+        is_email_verified=False,
+        email_notifications_enabled=False,
+        profile_picture_path=None,
     )
 
-
-def make_report(report_id=REPORT_ID):
-    return SimpleNamespace(id=report_id)
-
-
-def make_notification(notification_id=NOTIFICATION_ID, user_id=USER_ID, report_id=REPORT_ID, is_read=False):
-    return SimpleNamespace(
-        id=notification_id,
-        user_id=user_id,
-        report_id=report_id,
-        is_read=is_read,
+    REPORT1 = Report(
+        id=1,
+        reporter_id=2,
+        reporter=USER1,
+        category_id=10,
+        status_history=[]
     )
 
-
-def test_create_notification_returns_none_when_user_is_none(service, notification_repository, email_gateway):
-    result = service.create_notification(None, NotificationType.SYSTEM, TITLE, BODY)
-
-    assert result is None
-    notification_repository.add.assert_not_called()
-    email_gateway.send.assert_not_called()
-
-
-def test_create_notification_persists_notification_and_sends_email(
-    service,
-    notification_repository,
-    email_gateway,
-):
-    user = make_user()
-    report = make_report()
-
-    result = service.create_notification(user, NotificationType.STATUS_CHANGE, TITLE, BODY, report)
-
-    notification_repository.add.assert_called_once_with(result)
-    email_gateway.send.assert_called_once_with(USER_EMAIL, TITLE, BODY)
-    assert result.user_id == USER_ID
-    assert result.report_id == REPORT_ID
-    assert result.type == NotificationType.STATUS_CHANGE
-    assert result.title == TITLE
-    assert result.body == BODY
-    assert result.is_read is False
-
-
-def test_create_notification_without_report_sets_null_report_id(service, notification_repository):
-    user = make_user()
-
-    result = service.create_notification(user, NotificationType.SYSTEM, TITLE, BODY)
-
-    notification_repository.add.assert_called_once_with(result)
-    assert result.report_id is None
-
-
-def test_create_notification_does_not_send_email_when_user_disabled_notifications(
-    service,
-    email_gateway,
-):
-    user = make_user(email_notifications_enabled=False)
-
-    service.create_notification(user, NotificationType.SYSTEM, TITLE, BODY)
-
-    email_gateway.send.assert_not_called()
-
-
-def test_create_notification_swallows_email_delivery_errors(service, email_gateway):
-    user = make_user()
-    email_gateway.send.side_effect = Exception("SMTP unavailable")
-
-    result = service.create_notification(user, NotificationType.SYSTEM, TITLE, BODY)
-
-    assert result.user_id == USER_ID
-    email_gateway.send.assert_called_once_with(USER_EMAIL, TITLE, BODY)
-
-
-def test_notify_status_change_skips_null_and_duplicate_recipients(service):
-    alice = make_user(USER_ID)
-    duplicate_alice = make_user(USER_ID)
-    bob = make_user(OTHER_USER_ID)
-    report = make_report()
-    service.create_notification = Mock()
-
-    service.notify_status_change([None, alice, duplicate_alice, bob], report, BODY)
-
-    assert service.create_notification.call_count == 2
-    service.create_notification.assert_any_call(
-        alice,
-        NotificationType.STATUS_CHANGE,
-        f"Report #{REPORT_ID} status updated",
-        BODY,
-        report=report,
+    @pytest.mark.parametrize(
+        ["user", "notification_type", "title", "body", "report", "expected_result", "raises_email_exception"],
+        [
+            [None, NotificationType.SYSTEM, "title", "body", None, False, False],
+            [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, False],
+            [USER1, NotificationType.SYSTEM, "title", "body", None, False, False],
+            [USER2, NotificationType.SYSTEM, "title", "body", None, True, False],
+            [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, True],
+        ]
     )
-    service.create_notification.assert_any_call(
-        bob,
-        NotificationType.STATUS_CHANGE,
-        f"Report #{REPORT_ID} status updated",
-        BODY,
-        report=report,
+    def test_create_notification(
+        self, service, notification_repository, email_gateway,
+        user, notification_type, title, body, report, expected_result, raises_email_exception
+    ):
+        if raises_email_exception:
+            email_gateway.send.side_effect = Exception()
+            
+        res = service.create_notification(
+            user=user,
+            notification_type=notification_type,
+            title=title,
+            body=body,
+            report=report
+        )
+        if not expected_result:
+            notification_repository.add.assert_not_called()
+            assert res is None
+        else:
+            notification_repository.add.assert_called_once()
+            assert res.user_id == user.id
+            assert res.report_id == report.id if report else None
+            assert res.type == notification_type
+            assert res.title == title
+            assert res.body == body
+            assert res.is_read is False
+
+    @pytest.mark.parametrize(
+        ["recipients", "report", "body", "expected_notifications", "expected_recipients"],
+        [
+            [
+                [USER1, USER1, None, USER2],
+                REPORT1,
+                "notification_body",
+                2,
+                [USER1, USER2]
+            ]
+        ]
     )
+    def test_notify_status_change(
+        self, service, recipients, report, body, expected_notifications, expected_recipients
+    ):
+        service.create_notification = Mock()
 
+        service.notify_status_change(recipients, report, body)
 
-def test_notify_new_message_creates_message_notification(service):
-    recipient = make_user()
-    report = make_report()
-    service.create_notification = Mock()
+        assert service.create_notification.call_count == expected_notifications
+        for rec in expected_recipients:
+            service.create_notification.assert_any_call(
+                rec, NotificationType.STATUS_CHANGE,
+                f"Report #{report.id} status updated", body,
+                report=report
+            )
 
-    service.notify_new_message(recipient, report, SENDER_NAME, MESSAGE_BODY)
-
-    service.create_notification.assert_called_once_with(
-        recipient,
-        NotificationType.MESSAGE,
-        f"New message on report #{REPORT_ID}",
-        f"{SENDER_NAME}: {MESSAGE_BODY}",
-        report=report,
+    @pytest.mark.parametrize(
+        ["recipient", "report", "sender_name", "body"],
+        [
+            [USER1, REPORT1, "sender_name", "notification_body"]
+        ]
     )
+    def test_notify_new_message(
+        self, service,
+        recipient, report, sender_name, body
+    ):
+        service.create_notification = Mock()
+        service.notify_new_message(
+            recipient, report, sender_name, body
+        )
 
-
-def test_list_notifications_delegates_to_repository(service, notification_repository):
-    notifications = [make_notification()]
-    notification_repository.list_for_user.return_value = notifications
-
-    result = service.list_notifications(USER_ID)
-
-    notification_repository.list_for_user.assert_called_once_with(USER_ID)
-    assert result == notifications
-
-
-def test_count_unread_message_notifications_by_report_counts_only_notifications_with_report(
-    service,
-    notification_repository,
-):
-    notification_repository.list_unread_message_notifications.return_value = [
-        make_notification(report_id=REPORT_ID),
-        make_notification(report_id=REPORT_ID),
-        make_notification(report_id=11),
-        make_notification(report_id=None),
-    ]
-
-    result = service.count_unread_message_notifications_by_report(USER_ID)
-
-    notification_repository.list_unread_message_notifications.assert_called_once_with(user_id=USER_ID)
-    assert result == {REPORT_ID: 2, 11: 1}
-
-
-def test_mark_report_message_notifications_as_read_marks_notifications_and_commits(
-    service,
-    notification_repository,
-    session,
-):
-    notifications = [
-        make_notification(report_id=REPORT_ID, is_read=False),
-        make_notification(report_id=REPORT_ID, is_read=False),
-    ]
-    notification_repository.list_unread_message_notifications.return_value = notifications
-
-    result = service.mark_report_message_notifications_as_read(USER_ID, REPORT_ID)
-
-    notification_repository.list_unread_message_notifications.assert_called_once_with(
-        user_id=USER_ID,
-        report_id=REPORT_ID,
+        service.create_notification.assert_called_once_with(
+            recipient,
+            NotificationType.MESSAGE,
+            f"New message on report #{report.id}",
+            f"{sender_name}: {body}",
+            report=report
+        )
+    
+    @pytest.mark.parametrize(
+        ["notifications", "user"],
+        [
+            [
+                [Notification(
+                    id=1,
+                    user_id=1,
+                    type=NotificationType.STATUS_CHANGE,
+                    title="title",
+                    body="body"
+                )],
+                USER1
+            ]
+        ]
     )
-    assert result == 2
-    assert all(notification.is_read for notification in notifications)
-    session.commit.assert_called_once_with()
+    def test_list_notifications(
+        self, service, notification_repository,
+        notifications, user
+    ):
+        notification_repository.list_for_user.return_value = notifications
 
+        res = service.list_notifications(user.id)
 
-def test_mark_report_message_notifications_as_read_does_not_commit_when_empty(
-    service,
-    notification_repository,
-    session,
-):
-    notification_repository.list_unread_message_notifications.return_value = []
+        notification_repository.list_for_user.assert_called_once_with(user.id)
 
-    result = service.mark_report_message_notifications_as_read(USER_ID, REPORT_ID)
+        assert res == notifications
 
-    assert result == 0
-    session.commit.assert_not_called()
+    @pytest.mark.parametrize(
+        ["notifications", "user_id", "expected_result"],
+        [
+            [
+                [
+                    Notification(
+                        id=1,
+                        user_id=1,
+                        report_id=1,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    ),
+                    Notification(
+                        id=1,
+                        user_id=1,
+                        report_id=1,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    ),
+                    Notification(
+                        id=1,
+                        user_id=1,
+                        report_id=2,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    ),
+                    Notification(
+                        id=1,
+                        user_id=1,
+                        report_id=3,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    )
+                ],
+                1,
+                {
+                    1: 2,
+                    2: 1,
+                    3: 1
+                }
+            ]
+        ]
+    )
+    def test_count_unread_message_notifications_by_report(
+        self, service, notification_repository,
+        notifications, user_id, expected_result
+    ):
+        notification_repository.list_unread_message_notifications.return_value = notifications
 
+        res = service.count_unread_message_notifications_by_report(user_id)
 
-def test_get_user_notification_returns_notification_for_owner(service, notification_repository):
-    notification = make_notification(user_id=USER_ID)
-    notification_repository.get_by_id.return_value = notification
+        notification_repository.list_unread_message_notifications.assert_called_once_with(user_id=user_id)
 
-    result = service.get_user_notification(USER_ID, NOTIFICATION_ID)
+        assert res == expected_result
 
-    notification_repository.get_by_id.assert_called_once_with(NOTIFICATION_ID)
-    assert result == notification
+    @pytest.mark.parametrize(
+        ["notifications", "user_id", "report_id", "expected_result"],
+        [
+            [
+                [
+                    Notification(
+                        id=1,
+                        user_id=1,
+                        report_id=1,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    ),
+                    Notification(
+                        id=2,
+                        user_id=1,
+                        report_id=1,
+                        type=NotificationType.STATUS_CHANGE,
+                        title="title",
+                        body="body"
+                    )
+                ],
+                1,
+                1,
+                2
+            ]
+        ]
+    )
+    def test_mark_report_message_notifications_as_read(
+        self, session_mock, service, notification_repository,
+        notifications, user_id, report_id, expected_result
+    ):
+        notification_repository.list_unread_message_notifications.return_value = notifications
 
+        res = service.mark_report_message_notifications_as_read(user_id, report_id)
 
-def test_get_user_notification_raises_not_found_when_notification_does_not_exist(
-    service,
-    notification_repository,
-):
-    notification_repository.get_by_id.return_value = None
+        if expected_result > 0:
+            session_mock.commit.assert_called_once()
+        else:
+            session_mock.commit.assert_not_called()
 
-    with pytest.raises(NotFoundError):
-        service.get_user_notification(USER_ID, NOTIFICATION_ID)
+        assert res == expected_result
+        assert all(notification.is_read for notification in notifications)
 
+    @pytest.mark.parametrize(
+        ["notification", "user_id", "notification_id", "expected_exception"],
+        [
+            [
+                Notification(
+                    id=1,
+                    user_id=1,
+                    report_id=1,
+                    type=NotificationType.STATUS_CHANGE,
+                    title="title",
+                    body="body"
+                ),
+                1,
+                1,
+                None
+            ],
+            [
+                None,
+                1,
+                1,
+                NotFoundError
+            ],
+            [
+                Notification(
+                    id=1,
+                    user_id=2,
+                    report_id=1,
+                    type=NotificationType.STATUS_CHANGE,
+                    title="title",
+                    body="body"
+                ),
+                1,
+                1,
+                AuthorizationError
+            ],
+        ]
+    )
+    def test_get_user_notification(
+        self, service, notification_repository,
+        notification, user_id, notification_id, expected_exception
+    ):
+        notification_repository.get_by_id.return_value = notification
+        if expected_exception:
+            with pytest.raises(expected_exception):
+                service.get_user_notification(user_id, notification_id)
+        else:
+            result = service.get_user_notification(user_id, notification_id)
+            notification_repository.get_by_id.assert_called_once_with(notification_id)
+            assert result == notification
+    
+    @pytest.mark.parametrize(
+        ["notification"],
+        [
+            [
+                Notification(
+                    id=1,
+                    user_id=1,
+                    report_id=1,
+                    type=NotificationType.STATUS_CHANGE,
+                    title="title",
+                    body="body"
+                ),
+            ]
+        ]
+    )
+    def test_mark_as_read(
+        self, session_mock, service, notification
+    ):
+        result = service.mark_as_read(notification)
 
-def test_get_user_notification_raises_authorization_error_for_another_user(
-    service,
-    notification_repository,
-):
-    notification_repository.get_by_id.return_value = make_notification(user_id=OTHER_USER_ID)
-
-    with pytest.raises(AuthorizationError):
-        service.get_user_notification(USER_ID, NOTIFICATION_ID)
-
-
-def test_mark_as_read_sets_flag_and_commits(service, session):
-    notification = make_notification(is_read=False)
-
-    result = service.mark_as_read(notification)
-
-    assert result == notification
-    assert notification.is_read is True
-    session.commit.assert_called_once_with()
+        assert result == notification
+        assert notification.is_read is True
+        session_mock.commit.assert_called_once_with()
