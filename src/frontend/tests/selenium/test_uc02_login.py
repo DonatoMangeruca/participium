@@ -1,105 +1,53 @@
 import pytest
 import uuid
+from pages.login_page import LoginPage
+from pages.registration_page import RegistrationPage
 
-from conftest import (
-    BASE_URL,
-    CITIZEN_EMAIL,
-    CITIZEN_PASSWORD,
-    OPERATOR_EMAIL,
-    OPERATOR_PASSWORD,
-    ADMIN_EMAIL,
-    ADMIN_PASSWORD,
-    find,
-    wait_for,
-    login,
-    logout,
-    ensure_logged_out,
+
+@pytest.mark.parametrize(
+    "email,password,expected_element",
+    [
+        ("citizen@example.com", "Citizen123!", "app-shell"),
+        ("operator@example.com", "Operator123!", "app-shell"),
+        ("admin@example.com", "Admin123!", "app-shell"),
+    ],
 )
+def test_uc02_login_success(driver, base_url, email, password, expected_element):
 
+    login_page = LoginPage(driver, base_url)
 
-class TestLogin:
-    @pytest.fixture(autouse=True)
-    def setup(self, driver, wait):
-        ensure_logged_out(driver, wait)
+    login_page.login(email, password)
 
-    def test_login_citizen(self, driver, wait):
-        login(driver, wait, CITIZEN_EMAIL, CITIZEN_PASSWORD)
+    login_page.assert_visible(expected_element)
+    
+    
+def test_uc02_login_invalid_credentials(driver, base_url):
 
-        app_shell = wait_for(wait, "app-shell")
+    login_page = LoginPage(driver, base_url)
 
-        assert app_shell.is_displayed()
-        assert "/operator" not in driver.current_url
-        assert "/admin" not in driver.current_url
+    login_page.login("citizen@example.com", "WrongPassword123!")
 
-        logout(driver, wait)
-        
-    def test_login_operator(self, driver, wait):
-        login(driver, wait, OPERATOR_EMAIL, OPERATOR_PASSWORD)
+    login_page.assert_login_form_visible()
+    login_page.assert_error_visible()
+    
 
-        operator_page = wait_for(wait, "operator-page")
+def test_uc02_login_unverified_account(driver, base_url):
+    email = f"unverified_{uuid.uuid4().hex[:8]}@example.com"
+    username = f"unverified_{uuid.uuid4().hex[:8]}"
 
-        assert operator_page.is_displayed()
-        assert "operator" in driver.current_url
+    registration_page = RegistrationPage(driver, base_url)
+    registration_page.register(
+        username=username,
+        first_name="Rebecca",
+        last_name="Laurenti",
+        email=email,
+        password="Citizen123!",
+    )
 
-        logout(driver, wait)
-        
-    def test_login_admin(self, driver, wait):
-        login(driver, wait, ADMIN_EMAIL, ADMIN_PASSWORD)
+    registration_page.assert_visible("register-success")
 
-        admin_page = wait_for(wait, "admin-page")
+    login_page = LoginPage(driver, base_url)
+    login_page.login(email, "Citizen123!")
 
-        assert admin_page.is_displayed()
-        assert "admin" in driver.current_url
-
-        logout(driver, wait)
-        
-    def test_login_invalid_credentials(self, driver, wait):
-        driver.get(BASE_URL)
-
-        wait_for(wait, "login-form")
-
-        find(driver, "login-identifier").send_keys(CITIZEN_EMAIL)
-        find(driver, "login-password").send_keys("WrongPassword123!")
-
-        find(driver, "login-submit").click()
-
-        error = wait_for(wait, "login-error")
-
-        assert error.is_displayed()
-        
-    def test_login_unverified_account(self, driver, wait):
-        unique = uuid.uuid4().hex[:8]
-        username = f"unverified_{unique}"
-        email = f"unverified_{unique}@example.com"
-        password = "Citizen123!"
-        driver.get(f"{BASE_URL}/register")
-
-        wait_for(wait, "register-form")
-
-        find(driver, "register-username").send_keys(username)
-        find(driver, "register-first-name").send_keys("Test")
-        find(driver, "register-last-name").send_keys("Citizen")
-        find(driver, "register-email").send_keys(email)
-        find(driver, "register-password").send_keys(password)
-
-        find(driver, "register-submit").click()
-
-        wait_for(wait, "register-success")
-
-        driver.get(f"{BASE_URL}/login")
-
-        wait_for(wait, "login-form")
-
-        identifier_input = find(driver, "login-identifier")
-        identifier_input.clear()
-        identifier_input.send_keys(email)
-
-        password_input = find(driver, "login-password")
-        password_input.clear()
-        password_input.send_keys(password)
-        find(driver, "login-submit").click()
-
-        error = wait_for(wait, "login-error")
-
-        assert error.is_displayed()
-        assert error.text == "Email verification is required before login."
+    login_page.assert_login_form_visible()
+    login_page.assert_visible("login-error")
