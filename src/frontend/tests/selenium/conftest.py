@@ -10,6 +10,13 @@ BASE_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 CITIZEN_EMAIL = "citizen@example.com"
 CITIZEN_PASSWORD = "Citizen123!"
 
+OPERATOR_EMAIL = "operator@example.com"
+OPERATOR_PASSWORD = "Operator123!"
+
+ADMIN_EMAIL = "admin@example.com"
+ADMIN_PASSWORD = "Admin123!"
+
+IMPLICIT_WAIT = 5
 EXPLICIT_WAIT = 10
 
 @pytest.fixture
@@ -25,6 +32,7 @@ def driver():
         options.add_argument("--headless=new")
 
     driver = webdriver.Chrome(options=options)
+    driver.implicitly_wait(IMPLICIT_WAIT)
 
     yield driver
 
@@ -60,3 +68,13 @@ def login(driver, wait, email=CITIZEN_EMAIL, password=CITIZEN_PASSWORD):
 def logout(driver, wait):
     wait_clickable(wait,  "logout-button").click()
     wait_for(wait, "login-form")
+    
+def ensure_logged_out(driver, wait):
+    driver.get(BASE_URL)
+    try:
+        logout_button = driver.find_element(By.ID, "logout-button")
+        logout_button.click()
+
+        wait_for(wait, "login-form")
+    except Exception:
+        pass
