@@ -17,3 +17,8 @@ class RegistrationPage(BasePage):
         self.type_id("register-password", password)
 
         self.click_id("register-submit")
+
+    def open_verification_link(self):
+        self.click_id("verification-link")
+        if len(self.driver.window_handles) > 1:
+            self.driver.switch_to.window(self.driver.window_handles[-1])
