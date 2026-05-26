@@ -2,7 +2,11 @@ import pytest
 import uuid
 from pages.login_page import LoginPage
 from pages.registration_page import RegistrationPage
+from conftest import ensure_logged_out
 
+@pytest.fixture(autouse=True)
+def setup_logged_out(driver, wait):
+    ensure_logged_out(driver, wait)
 
 @pytest.mark.parametrize(
     "email,password,expected_element",

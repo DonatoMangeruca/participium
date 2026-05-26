@@ -1,5 +1,10 @@
+import pytest
 from pages.login_page import LoginPage
+from conftest import ensure_logged_out
 
+@pytest.fixture(autouse=True)
+def setup_logged_out(driver, wait):
+    ensure_logged_out(driver, wait)
 
 def test_uc16_logout_success(driver, base_url):
     login_page = LoginPage(driver, base_url)
