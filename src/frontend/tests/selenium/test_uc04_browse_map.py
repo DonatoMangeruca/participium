@@ -1,4 +1,5 @@
 import pytest
+import time
 from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
@@ -72,17 +73,22 @@ def test_uc04_pan_zoom_and_select_marker(driver, base_url):
     page.open("/")
 
     page.assert_visible("public-map")
-    rows = wait_for_public_report_rows(driver)
-
+    
+    wait_for_public_report_rows(driver)
     map_panel = page.visible_by_id("public-map")
-    ActionChains(driver).click_and_hold(map_panel).move_by_offset(40, 20).release().perform()
 
-    zoom_in = driver.find_element(By.CSS_SELECTOR, ".leaflet-control-zoom-in")
+    ActionChains(driver).drag_and_drop_by_offset(map_panel, 20, 10).perform()
+
+    zoom_in = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.CSS_SELECTOR, ".leaflet-control-zoom-in"))
+    )
     zoom_in.click()
+    time.sleep(1)
 
+    rows = wait_for_public_report_rows(driver)
     row_id = rows[0].get_attribute("id")
+    
     popup = open_report_popup(driver, page, row_id)
-
     assert popup.is_displayed()
 
 
