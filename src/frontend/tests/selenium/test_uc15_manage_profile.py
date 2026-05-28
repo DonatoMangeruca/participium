@@ -1,3 +1,4 @@
+import time
 import pytest
 from pages.dashboard_page import DashboardPage
 
@@ -35,3 +36,5 @@ def test_uc15_manage_citizen_profile(citizen_session, base_url):
     dashboard_page.open("/dashboard")
     final_state = dashboard_page.is_email_notifications_enabled()
     assert final_state == new_state
+    
+    time.sleep(3)

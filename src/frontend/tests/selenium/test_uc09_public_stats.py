@@ -1,3 +1,4 @@
+import time
 import pytest
 from pages.home_page import HomePage
 
@@ -27,3 +28,5 @@ def test_uc09_view_public_statistics(driver, base_url):
         # In a real test we might wait for the chart to update if it were async,
         # but here we just ensure the selection works and elements are still there.
         home_page.assert_visible("public-trend-statistics-title")
+    
+    time.sleep(3)
