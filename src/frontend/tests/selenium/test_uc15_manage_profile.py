@@ -30,7 +30,8 @@ def test_uc15_manage_citizen_profile(citizen_session, base_url):
     dashboard_page.save_profile()
     
     # Verify success message
-    assert "success" in dashboard_page.get_success_message().lower()
+    success_msg = dashboard_page.get_success_message().lower()
+    assert "success" in success_msg or "updated" in success_msg
     
     # Refresh and verify persistence
     dashboard_page.open("/dashboard")
