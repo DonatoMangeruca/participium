@@ -59,5 +59,9 @@ class BasePage:
     def click_id_prefix(self, prefix):
         self.visible_by_id_prefix(prefix).click()
 
+    def scroll_to_id(self, element_id):
+        element = self.visible_by_id(element_id)
+        self.driver.execute_script("arguments[0].scrollIntoView();", element)
+
     def assert_visible(self, element_id):
         assert self.visible_by_id(element_id).is_displayed()

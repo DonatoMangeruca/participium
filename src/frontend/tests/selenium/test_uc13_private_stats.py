@@ -13,8 +13,13 @@ def test_uc13_view_private_statistics(admin_session, base_url):
     """
     driver = admin_session
     admin_page = AdminPage(driver, base_url)
-    admin_page.open("/admin")
-    time.sleep(2)
+    
+    # Rimuovo l'open("/admin") perché admin_session ci lascia già lì.
+    # Questo evita ricaricamenti inutili che possono destabilizzare React.
+    time.sleep(3)
+    
+    # Scorro fino alla sezione statistiche per essere sicuro che Selenium la veda come "visible"
+    admin_page.scroll_to_id("admin-statistics-title")
     admin_page.assert_visible("admin-statistics-title")
     
     time.sleep(3)
