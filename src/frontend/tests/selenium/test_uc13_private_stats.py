@@ -13,17 +13,8 @@ def test_uc13_view_private_statistics(admin_session, base_url):
     """
     driver = admin_session
     admin_page = AdminPage(driver, base_url)
-    
-    # Step 1: Navigate to Admin Panel
     admin_page.open("/admin")
-    time.sleep(3)
-    
-    # Step 2: Verify statistics section and charts are visible
-    # UC-13 requires seeing public stats + private breakdowns
-    admin_page.assert_visible("admin-statistics-title")
-    
-    # Verify presence of metric items (private breakdowns)
-    # Using the prefix from domIds.ts: adminMetricItem: 'admin-metric-item-'
+    time.sleep(2)
     admin_page.assert_visible("admin-statistics-title")
     
     time.sleep(3)
