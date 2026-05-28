@@ -16,6 +16,7 @@ def test_uc13_view_private_statistics(admin_session, base_url):
     
     # Step 1: Navigate to Admin Panel
     admin_page.open("/admin")
+    time.sleep(3)
     
     # Step 2: Verify statistics section and charts are visible
     # UC-13 requires seeing public stats + private breakdowns

@@ -17,11 +17,13 @@ def test_uc14_manage_categories(admin_session, base_url):
     
     # Step 1 & 2: Navigate and view current categories
     admin_page.open("/admin")
+    time.sleep(3)
     admin_page.assert_visible("admin-categories-title")
     
     # Step 3: Create a new category
     new_cat_name = f"Test Category {int(time.time())}"
     admin_page.create_category(new_cat_name)
+    time.sleep(3)
     
     # Step 4: Verify the new category appears in the list
     assert admin_page.is_category_present(new_cat_name)
