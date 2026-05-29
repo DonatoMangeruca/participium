@@ -42,7 +42,7 @@ def test_uc03_citizen_can_submit_report(driver, base_url):
     assert driver.find_element(By.ID, "report-detail-title").text == title
 
 def test_uc03_submit_report_requires_photo(driver, base_url):
-    """UC-03 extension: report creation fails without required photo."""
+    """UC-03 extension 6b: report creation fails without required field (photo)."""
 
     LoginPage(driver, base_url).login(
         CITIZEN_EMAIL,
