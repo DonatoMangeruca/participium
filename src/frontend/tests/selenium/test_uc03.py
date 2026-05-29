@@ -1,8 +1,6 @@
 import time
 from pathlib import Path
-
 from selenium.webdriver.common.by import By
-
 from pages.base_page import BasePage
 from pages.login_page import LoginPage
 
@@ -31,7 +29,7 @@ def test_uc03_citizen_can_submit_report(driver, base_url):
 
     page.click_id_prefix("category-option-")
 
-    photo_path = Path(__file__).parent / "fixtures" / "report_photo.png"
+    photo_path = Path(__file__).parent / "fixtures" / "report_photo_1.png"
     page.type_id("report-photos", str(photo_path))
 
     page.click_id("new-report-submit")
@@ -42,7 +40,7 @@ def test_uc03_citizen_can_submit_report(driver, base_url):
     assert driver.find_element(By.ID, "report-detail-title").text == title
 
 def test_uc03_submit_report_requires_photo(driver, base_url):
-    """UC-03 extension 6b: report creation fails without required field (photo)."""
+    """UC-03 extension 6a: report creation fails without required field (photo as example)."""
 
     LoginPage(driver, base_url).login(
         CITIZEN_EMAIL,
@@ -65,25 +63,5 @@ def test_uc03_submit_report_requires_photo(driver, base_url):
     assert photos_input.get_attribute("validationMessage") != ""
     assert "/reports/new" in driver.current_url
 
-
-
-
-def test_uc07_citizen_can_follow_report(driver, base_url):
-    """UC-07 Follow report."""
-
-    LoginPage(driver, base_url).login(
-        CITIZEN_EMAIL,
-        CITIZEN_PASSWORD,
-    )
-
-    page = BasePage(driver, base_url)
-    page.open("/reports/2")
-
-    page.assert_visible("report-detail-title")
-    page.assert_visible("follow-button")
-
-    page.click_id("follow-button")
-
-    page.assert_visible("report-detail-followers")
-
-    assert "Unfollow report" in driver.page_source
+#UC-03 Extension 3a is not reachable through the current GUI because a default location is automatically assigned by the frontend
+#UC-03 Extension 6b cannot be gui tested as the form is sent with the first three photos anyway
