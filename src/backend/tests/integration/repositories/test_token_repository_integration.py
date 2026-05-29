@@ -30,31 +30,27 @@ class TestTokenRepository:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "token_str", "expires_at", "user", "expected_exception"],
+        ["token_str", "expires_at", "user", "expected_exception"],
         [
             [
-                TEST_ADD_INPUT,
                 "token_str",
                 datetime.fromisoformat("2000-01-01"),
                 "user1",
                 False
             ],
             [
-                TEST_ADD_INPUT,
                 None,
                 datetime.fromisoformat("2000-01-01"),
                 "user1",
                 True
             ],
             [
-                TEST_ADD_INPUT,
                 "token_str",
                 None,
                 "user1",
                 True
             ],
             [
-                TEST_ADD_INPUT,
                 "token_str",
                 datetime.fromisoformat("2000-01-01"),
                 None,
@@ -62,9 +58,9 @@ class TestTokenRepository:
             ],
         ]
     )
-    def test_add(self, session, repository, input_data, token_str, expires_at, user, expected_exception):
-        input_data.setup_and_commit(session)
-        user = input_data.get_by_id(user)
+    def test_add(self, session, repository, token_str, expires_at, user, expected_exception):
+        self.TEST_ADD_INPUT.setup_and_commit(session)
+        user = self.TEST_ADD_INPUT.get_by_id(user)
         token = EmailVerificationToken(
             user_id=user.id if user is not None else None,
             token=token_str,
@@ -99,25 +95,23 @@ class TestTokenRepository:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "token_str", "expected_token"],
+        ["token_str", "expected_token"],
         [
             [
-                TEST_GET_BY_TOKEN_INPUT,
                 "token1_user1",
                 "token1"
             ],
             [
-                TEST_GET_BY_TOKEN_INPUT,
                 "invalid_token",
                 None
             ],
         ],
     )
-    def test_get_by_token(self, session, repository, input_data, token_str, expected_token):
-        input_data.setup_and_commit(session)
+    def test_get_by_token(self, session, repository, token_str, expected_token):
+        self.TEST_GET_BY_TOKEN_INPUT.setup_and_commit(session)
         res = repository.get_by_token(token_str)
         if expected_token is not None:
-            token = input_data.get_by_id(expected_token)
+            token = self.TEST_GET_BY_TOKEN_INPUT.get_by_id(expected_token)
             assert res.id == token.id
             assert res.token == token.token
             assert res.user_id == res.user_id
@@ -162,29 +156,26 @@ class TestTokenRepository:
     })
 
     @pytest.mark.parametrize(
-            ["input_data", "user", "expected_tokens"],
+            ["user", "expected_tokens"],
             [
                 [
-                    TEST_LIST_FOR_USER_INPUT,
                     "user1",
                     ["token1", "token2"]
                 ],
                 [
-                    TEST_LIST_FOR_USER_INPUT,
                     "user2",
                     ["token3"]
                 ],
                 [
-                    TEST_LIST_FOR_USER_INPUT,
                     "user3",
                     []
                 ]
             ]
     )
-    def test_list_for_user(self, session, repository, input_data, user, expected_tokens):
-        input_data.setup_and_commit(session)
-        tokens = [input_data.get_by_id(token) for token in expected_tokens]
-        res = repository.list_for_user(input_data.get_by_id(user).id)
+    def test_list_for_user(self, session, repository, user, expected_tokens):
+        self.TEST_LIST_FOR_USER_INPUT.setup_and_commit(session)
+        tokens = [self.TEST_LIST_FOR_USER_INPUT.get_by_id(token) for token in expected_tokens]
+        res = repository.list_for_user(self.TEST_LIST_FOR_USER_INPUT.get_by_id(user).id)
         assert len(res) == len(tokens)
         for token in res:
             assert token in tokens

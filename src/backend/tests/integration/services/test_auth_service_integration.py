@@ -40,10 +40,9 @@ class TestAuthService:
     TEST_BASE_URL = "https://email_url.com"
     
     @pytest.mark.parametrize(
-        ["input_data", "payload", "expected_exception"],
+        ["payload", "expected_exception"],
         [
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": "user2@mail.com",
@@ -54,7 +53,6 @@ class TestAuthService:
                 None
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "  username2  ",
                     "email": "  user2@mail.com  ",
@@ -65,7 +63,6 @@ class TestAuthService:
                 None
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": None,
                     "email": "user2@mail.com",
@@ -76,7 +73,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": None,
@@ -87,7 +83,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": "user2@mail.com",
@@ -98,7 +93,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": "user2@mail.com",
@@ -109,7 +103,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": "user2@mail.com",
@@ -120,7 +113,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username1",
                     "email": "user2@mail.com",
@@ -131,7 +123,6 @@ class TestAuthService:
                 ValidationError
             ],
             [
-                TEST_REGISTER_USER_DATA,
                 {
                     "username": "username2",
                     "email": "user1@mail.com",
@@ -143,8 +134,8 @@ class TestAuthService:
             ]
         ]
     )
-    def test_register_user(self, session, service, input_data, payload, expected_exception):
-        input_data.setup_and_commit(session)
+    def test_register_user(self, session, service, payload, expected_exception):
+        self.TEST_REGISTER_USER_DATA.setup_and_commit(session)
         if expected_exception:
             with pytest.raises(expected_exception):
                 service.register_user(payload, self.TEST_BASE_URL)
@@ -190,16 +181,16 @@ class TestAuthService:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "token_value", "expected_exception"],
+        ["token_value", "expected_exception"],
         [
-            [TEST_VERIFY_EMAIL_DATA, "token_value1", None],
-            [TEST_VERIFY_EMAIL_DATA, "token_value2", ValidationError],
-            [TEST_VERIFY_EMAIL_DATA, "token_value3", ValidationError],
-            [TEST_VERIFY_EMAIL_DATA, "invalid_token", ValidationError]
+            ["token_value1", None],
+            ["token_value2", ValidationError],
+            ["token_value3", ValidationError],
+            ["invalid_token", ValidationError]
         ]
     )
-    def test_verify_email(self, session, service, input_data, token_value, expected_exception):
-        input_data.setup_and_commit(session)
+    def test_verify_email(self, session, service, token_value, expected_exception):
+        self.TEST_VERIFY_EMAIL_DATA.setup_and_commit(session)
         if expected_exception:
             with pytest.raises(expected_exception):
                 user = service.verify_email(token_value)
@@ -227,17 +218,17 @@ class TestAuthService:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "identifier", "password", "expected_exception"],
+        ["identifier", "password", "expected_exception"],
         [
-            [TEST_AUTHENTICATE_DATA, "username1", "password1", None],
-            [TEST_AUTHENTICATE_DATA, "user1@mail.com", "password1", None],
-            [TEST_AUTHENTICATE_DATA, "username2", "password2", AuthenticationError],
-            [TEST_AUTHENTICATE_DATA, "username1", "invalid_password", AuthenticationError],
-            [TEST_AUTHENTICATE_DATA, "invalid_identifier", "password1", AuthenticationError],
+            ["username1", "password1", None],
+            ["user1@mail.com", "password1", None],
+            ["username2", "password2", AuthenticationError],
+            ["username1", "invalid_password", AuthenticationError],
+            ["invalid_identifier", "password1", AuthenticationError],
         ]
     )
-    def test_authenticate(self, session, service, input_data, identifier, password, expected_exception):
-        input_data.setup_and_commit(session)
+    def test_authenticate(self, session, service, identifier, password, expected_exception):
+        self.TEST_AUTHENTICATE_DATA.setup_and_commit(session)
         if expected_exception:
             with pytest.raises(expected_exception):
                 service.authenticate(identifier, password)

@@ -34,31 +34,31 @@ class TestCategoryService:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "active_only", "expected_categories"],
+        ["active_only", "expected_categories"],
         [
-            [TEST_INPUT_DATA, False, ["category1", "category2", "category3", "category4"]],
-            [TEST_INPUT_DATA, True, ["category1", "category2"]]
+            [False, ["category1", "category2", "category3", "category4"]],
+            [True, ["category1", "category2"]]
         ]
     )
-    def test_list_categories(self, session, service, input_data, active_only, expected_categories):
-        input_data.setup_and_commit(session)
-        categories = [input_data.get_by_id(category) for category in expected_categories]
+    def test_list_categories(self, session, service, active_only, expected_categories):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        categories = [self.TEST_INPUT_DATA.get_by_id(category) for category in expected_categories]
         retrieved = service.list_categories(active_only=active_only)
         assert len(retrieved) == len(categories)
         for category in retrieved:
             assert category in categories
     
     @pytest.mark.parametrize(
-        ["input_data", "category_id", "expected_category"],
+        ["category_id", "expected_category"],
         [
-            [TEST_INPUT_DATA, 1, "category1"],
-            [TEST_INPUT_DATA, 2, "category2"],
-            [TEST_INPUT_DATA, 5, None]
+            [1, "category1"],
+            [2, "category2"],
+            [5, None]
         ] 
     )
-    def test_get_category(self, session, service, input_data, category_id, expected_category):
-        input_data.setup_and_commit(session)
-        category = input_data.get_by_id(expected_category)
+    def test_get_category(self, session, service, category_id, expected_category):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        category = self.TEST_INPUT_DATA.get_by_id(expected_category)
         if category is None:
             with pytest.raises(NotFoundError):
                 service.get_category(category_id)
@@ -89,22 +89,25 @@ class TestCategoryService:
             assert created.name == name.strip()
     
     @pytest.mark.parametrize(
-        ["input_data", "to_update", "name", "is_active", "expected_exception"],
+        ["to_update", "name", "is_active", "expected_exception"],
         [
-            [TEST_INPUT_DATA, "category1", "new_category_name", None, False],
-            [TEST_INPUT_DATA, "category2", None, False, False],
-            [TEST_INPUT_DATA, "category3", None, None, False],
-            [TEST_INPUT_DATA, "category1", "", None, True],
-            [TEST_INPUT_DATA, "category2", "category_name1", None, True]
+            ["category1", "new_category_name", None, None],
+            ["category2", None, False, None],
+            ["category3", None, None, None],
+            ["category1", "", None, None],
+            ["category1", "  ", None, ValidationError],
+            ["category2", "category_name1", None, ValidationError]
         ]
     )
-    def test_update_category(self, session, service, input_data, to_update, name, is_active, expected_exception):
-        input_data.setup_and_commit(session)
-        category = input_data.get_by_id(to_update)
+    def test_update_category(self, session, service, to_update, name, is_active, expected_exception):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        category = self.TEST_INPUT_DATA.get_by_id(to_update)
         if expected_exception:
-            with pytest.raises(ValidationError):
+            with pytest.raises(expected_exception):
                 service.update_category(category.id, name=name, is_active=is_active)
         else:
             updated = service.update_category(category.id, name=name, is_active=is_active)
             if name:
-                assert name.strip()
+                assert updated.name == name.strip()
+            if is_active:
+                assert updated.is_active == is_active

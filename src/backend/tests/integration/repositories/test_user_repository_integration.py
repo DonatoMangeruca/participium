@@ -20,7 +20,6 @@ class TestUserRepository:
             [User(username=None, first_name="first", last_name="last", email="user@mail.com", password_hash="password_hash"), True],
             [User(username="user", first_name=None, last_name="last", email="user@mail.com", password_hash="password_hash"), True],
             [User(username="user", first_name="first", last_name=None, email="user@mail.com", password_hash="password_hash"), True],
-            [User(username="user", first_name="first", last_name="last", email="user@mail.com", password_hash="password_hash"), True],
             [User(username="user", first_name="first", last_name="last", email=None, password_hash="password_hash"), True],
             [User(username="user", first_name="first", last_name="last", email="user@mail.com", password_hash=None), True],
         ]
@@ -67,16 +66,16 @@ class TestUserRepository:
     })
 
     @pytest.mark.parametrize(
-        ["input_data", "user_id", "expected_user"],
+        ["user_id", "expected_user"],
         [
-            [TEST_INPUT_DATA, 1, "user1"],
-            [TEST_INPUT_DATA, 2, "user2"],
-            [TEST_INPUT_DATA, 4, None]
+            [1, "user1"],
+            [2, "user2"],
+            [4, None]
         ]
     )
-    def test_get_by_id(self, session, repository, input_data, user_id, expected_user):
-        input_data.setup_and_commit(session)
-        user = input_data.get_by_id(expected_user)
+    def test_get_by_id(self, session, repository, user_id, expected_user):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        user = self.TEST_INPUT_DATA.get_by_id(expected_user)
         retrieved = repository.get_by_id(user_id)
         if expected_user is not None:
             assert user.id == retrieved.id
@@ -86,16 +85,16 @@ class TestUserRepository:
             assert retrieved is None
 
     @pytest.mark.parametrize(
-        ["input_data", "email", "expected_user"],
+        ["email", "expected_user"],
         [
-            [TEST_INPUT_DATA, "user1@mail.com", "user1"],
-            [TEST_INPUT_DATA, "invaliduser@mail.com", None],
-            [TEST_INPUT_DATA, None, None]
+            ["user1@mail.com", "user1"],
+            ["invaliduser@mail.com", None],
+            [None, None]
         ]
     )
-    def test_get_by_email(self, session, repository, input_data, email, expected_user):
-        input_data.setup_and_commit(session)
-        user = input_data.get_by_id(expected_user)
+    def test_get_by_email(self, session, repository, email, expected_user):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        user = self.TEST_INPUT_DATA.get_by_id(expected_user)
         retrieved = repository.get_by_email(email)
         if expected_user:
             assert user.id == retrieved.id
@@ -105,16 +104,16 @@ class TestUserRepository:
             assert retrieved is None
     
     @pytest.mark.parametrize(
-        ["input_data", "username", "expected_user"],
+        ["username", "expected_user"],
         [
-            [TEST_INPUT_DATA, "username1", "user1"],
-            [TEST_INPUT_DATA , "invalid_user", None],
-            [TEST_INPUT_DATA, None, None]
+            ["username1", "user1"],
+            ["invalid_user", None],
+            [None, None]
         ]
     )
-    def test_get_by_username(self, session, repository, input_data, username, expected_user):
-        input_data.setup_and_commit(session)
-        user = input_data.get_by_id(expected_user)
+    def test_get_by_username(self, session, repository, username, expected_user):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        user = self.TEST_INPUT_DATA.get_by_id(expected_user)
         retrieved = repository.get_by_username(username)
         if expected_user:
             assert user.id == retrieved.id
@@ -124,17 +123,17 @@ class TestUserRepository:
             assert retrieved is None
     
     @pytest.mark.parametrize(
-        ["input_data", "identifier", "expected_user"],
+        ["identifier", "expected_user"],
         [
-            [TEST_INPUT_DATA, "username1", "user1"],
-            [TEST_INPUT_DATA, "user1@mail.com", "user1"],
-            [TEST_INPUT_DATA, "invalid_identifier", None],
-            [TEST_INPUT_DATA, None, None]
+            ["username1", "user1"],
+            ["user1@mail.com", "user1"],
+            ["invalid_identifier", None],
+            [None, None]
         ]
     )
-    def test_get_by_username_or_email(self, session, repository, input_data, identifier, expected_user):
-        input_data.setup_and_commit(session)
-        user = input_data.get_by_id(expected_user)
+    def test_get_by_username_or_email(self, session, repository, identifier, expected_user):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        user = self.TEST_INPUT_DATA.get_by_id(expected_user)
         retrieved = repository.get_by_username_or_email(identifier)
         if expected_user:
             assert user.id == retrieved.id
@@ -144,12 +143,12 @@ class TestUserRepository:
             assert retrieved is None
     
     @pytest.mark.parametrize(
-        ["input_data", "expected_users"],
-        [[TEST_INPUT_DATA, ["user1", "user2", "user3"]]]       
+        ["expected_users"],
+        [[["user1", "user2", "user3"]]]       
     )
-    def test_list_all(self, session, repository, input_data, expected_users):
-        input_data.setup_and_commit(session)
-        users = [input_data.get_by_id(u) for u in expected_users]
+    def test_list_all(self, session, repository, expected_users):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        users = [self.TEST_INPUT_DATA.get_by_id(u) for u in expected_users]
         retrieved = repository.list_all()
         assert len(retrieved) == len(users)
         for user in retrieved:

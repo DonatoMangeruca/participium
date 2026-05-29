@@ -4,11 +4,6 @@ import pytest
 
 from participium.services.email_service import ConsoleEmailGateway, build_email_gateway
 
-# test di integrazione per comunicazione tra email service e gateway
-# - Verifica che ConsoleEmailGateway scriva davvero un file su filesystem usando tmp_path.
-# - Verifica che build_email_gateway() con backend console costruisca un gateway reale e che quel gateway scriva nell’outbox.
-
-
 RECIPIENT = "citizen@example.com"
 SUBJECT = "Report update"
 BODY = "Your report has been updated."
