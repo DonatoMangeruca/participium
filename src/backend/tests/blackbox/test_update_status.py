@@ -48,7 +48,17 @@ def report_repository_mock():
 
 @pytest.fixture
 def report_service(report_repository_mock):
-    return ReportService(report_repository=report_repository_mock)
+    session = Mock()
+    category_repository = Mock()
+    storage_service = Mock()
+    notification_service = Mock()
+    return ReportService(
+        session=session,
+        report_repository=report_repository_mock,
+        category_repository=category_repository,
+        storage_service=storage_service,
+        notification_service=notification_service,
+    )
 
 
 @pytest.fixture
@@ -92,7 +102,7 @@ def resolved_report():
     [
         # Valid cases
         (1, ADMIN_USER, ReportStatus.ASSIGNED, None, None),
-        (1, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),
+        (2, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),
 
         # Report not found
         (999, ADMIN_USER, ReportStatus.ASSIGNED, None, Exception),
@@ -157,4 +167,4 @@ def test_update_status(
         )
 
         assert result.status == next_status_value
-        report_repository_mock.save.assert_called()
+        report_repository_mock.add_status_entry.assert_called()
