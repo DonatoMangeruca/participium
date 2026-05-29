@@ -83,8 +83,8 @@ def report_service(cat_active, cat_inactive):
 @pytest.mark.parametrize(
     "tc_id, title, description, is_anonymous, file_count",
     [
-        ("CR1", "Buca", "Buca grande", False, 1),
-        ("CR2", "Rifiuti", "Spazzatura", True, 3),
+        ("CR1", "Pothole", "Large pothole", False, 1),
+        ("CR2", "Waste", "Trash", True, 3),
     ]
 )
 def test_create_report_success(
@@ -111,8 +111,8 @@ def test_create_report_success(
     [
         ("CR3",  {"category_id": None}, 1),
         ("CR4",  {"category_id": "abc"}, 1),
-        ("CR5",  {"category_id": -1}, 1),  # -1 simula un ID sconosciuto
-        ("CR6",  {"category_id": "INACTIVE_MOCK"}, 1), # Gestito dinamicamente sotto
+        ("CR5",  {"category_id": -1}, 1),  # -1 simulates an unknown ID
+        ("CR6",  {"category_id": "INACTIVE_MOCK"}, 1), # Handled dynamically below
         ("CR7",  {"title": None}, 1),
         ("CR8",  {"description": None}, 1),
         ("CR9",  {"latitude": None}, 1),
@@ -129,8 +129,8 @@ def test_create_report_validation_errors(
     kwargs = {
         "reporter": reporter,
         "category_id": cat_active.id,
-        "title": "Buca",
-        "description": "Buca grande",
+        "title": "Pothole",
+        "description": "Large pothole",
         "latitude": 45.0,
         "longitude": 9.0,
         "photos": file_factory(expected_file_count),

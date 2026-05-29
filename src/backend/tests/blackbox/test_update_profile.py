@@ -7,13 +7,13 @@ from participium.models.enums import Role
 from participium.models.user import User
 from participium.services.user_service import UserService
 
-# Classe stub fittizia per simulare FileStorage (senza dipendenze esterne)
+# Fake stub class to simulate FileStorage (without external dependencies)
 class FileStorage:
     def __init__(self, filename=None, content_type=None):
         self.filename = filename
         self.content_type = content_type
 
-# Classe stub per UserService, con implementazione fittizia di update_profile
+# Stub class for UserService, with a fake update_profile implementation
 class UserServiceStub(UserService):
     TAKEN_USERNAMES = {"already_taken"}
  
@@ -42,7 +42,7 @@ class UserServiceStub(UserService):
 
 @pytest.fixture
 def user_service():
-    # Per ora uso uno stub
+    # For now use a stub
     # return userService();
     return UserServiceStub()
 
@@ -74,7 +74,7 @@ def valid_picture():
     return FileStorage(filename="avatar.png", content_type="image/png")
 
 
-# Approccio analizzando i singoli test cases
+# Approach by analyzing individual test cases
 # UP-01 — EC1×EC4×EC6×EC8×EC11 — no fields updated (R1, R2)
 def test_UP01_no_fields_updated(user_service, base_user):
     result = user_service.update_profile(base_user)
@@ -97,7 +97,7 @@ def test_UP02_username_updated(user_service, base_user):
     assert result.profile_picture_path is None
  
  
-# UP-03 — EC3×EC4×EC6×EC8×EC11 — already taken username → ValidationError (R3)
+# UP-03 — EC3×EC4×EC6×EC8×EC11 — already taken username -> ValidationError (R3)
 def test_UP03_taken_username_raises_validation_error(user_service, base_user):
     with pytest.raises(ValidationError):
         user_service.update_profile(base_user, username="already_taken")
@@ -177,8 +177,8 @@ def test_UP09_all_fields_updated(user_service, base_user, valid_picture):
     assert result.profile_picture_path is not None
 
 
-# Vecchia implementazione (non avevamo ancora visto gli stub)
-# Approccio analizzando i test cases in un unico test parametrizzato
+# Legacy implementation (before the stubs were available)
+# Approach by analyzing test cases in a single parametrized test
 # @pytest.mark.skip(reason="Function for updating the profile, not already implemented")
 # @pytest.mark.parametrize(
 #     "tc_id,username,first_name,last_name,email_notifications_enabled,has_profile_picture,"
