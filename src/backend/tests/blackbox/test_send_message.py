@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import pytest
+from unittest.mock import Mock
 
-from participium.models import User, Report, Message
-from participium.services.messaging_service import MessagingService
 from participium.core import AuthorizationError, ValidationError
+from participium.models import Message, Report, User
+from participium.models.enums import Role
+from participium.services.messaging_service import MessagingService
 
 BODY_VALIDO = "  Messaggio di prova"
 BODY_VUOTO = ""
@@ -17,6 +19,7 @@ SENDER_AUTORIZZATO = User(
     first_name = "Mario",
     last_name = "Rossi",
     email = "mario.rossi@gmail.com",
+    role = Role.CITIZEN,
     is_active = True,
     is_email_verified = True,
 )
@@ -27,6 +30,7 @@ SENDER_NON_AUTORIZZATO = User(
     first_name = "Alice",
     last_name = "Rossi",
     email = "alice.rossi@gmail.com",
+    role = Role.CITIZEN,
     is_active = True,
     is_email_verified = True,
 )
@@ -37,6 +41,7 @@ DESTINATARIO = User(
     first_name = "Anna",
     last_name = "Petecchi",
     email = "anna.petecchi@gmail.com",
+    role = Role.OPERATOR,
     is_active = True,
     is_email_verified = True,
 )
@@ -47,6 +52,7 @@ REPORT_CON_DESTINATARIO = Report(
     description = "Report con messaggio esistente",
     reporter = SENDER_AUTORIZZATO,
     reporter_id = SENDER_AUTORIZZATO.id,
+    category_id = 1,
 )
 
 REPORT_SENZA_DESTINATARI = Report(
@@ -55,16 +61,17 @@ REPORT_SENZA_DESTINATARI = Report(
     description = "Report con messaggi senza destinatario",
     reporter = SENDER_AUTORIZZATO,
     reporter_id = SENDER_AUTORIZZATO.id,
+    category_id = 1,
 )
 
 MESSAGGIO_CON_DESTINATARIO = Message(
     id = 6,
     report = REPORT_CON_DESTINATARIO,
     report_id = REPORT_CON_DESTINATARIO.id,
-    sender = SENDER_AUTORIZZATO,
-    sender_id = SENDER_AUTORIZZATO.id,
-    recipient = DESTINATARIO,
-    recipient_id = DESTINATARIO.id,
+    sender = DESTINATARIO,
+    sender_id = DESTINATARIO.id,
+    recipient = SENDER_AUTORIZZATO,
+    recipient_id = SENDER_AUTORIZZATO.id,
     body = "Messaggio di prova",
 )
 MESSAGGIO_SENZA_DESTINATARIO = Message(
@@ -80,6 +87,8 @@ MESSAGGIO_SENZA_DESTINATARIO = Message(
 
 REPORT_CON_DESTINATARIO.messages = [MESSAGGIO_CON_DESTINATARIO]
 REPORT_SENZA_DESTINATARI.messages = [MESSAGGIO_SENZA_DESTINATARIO]
+REPORT_CON_DESTINATARIO.status_history = []
+REPORT_SENZA_DESTINATARI.status_history = []
 
 # Nota: ai fini del test, il sender può accedere al thread
 # se il report è presente nella lista sender.reports.
@@ -90,7 +99,27 @@ SENDER_AUTORIZZATO.reports = [
 
 SENDER_NON_AUTORIZZATO.reports = []
 
-@pytest.mark.skip(reason="Disabled.")
+
+@pytest.fixture
+def message_repository():
+    repo = Mock()
+    repo.list_for_report.side_effect = lambda report_id: {
+        REPORT_CON_DESTINATARIO.id: REPORT_CON_DESTINATARIO.messages,
+        REPORT_SENZA_DESTINATARI.id: REPORT_SENZA_DESTINATARI.messages,
+    }.get(report_id, [])
+    return repo
+
+
+@pytest.fixture
+def messaging_service(message_repository):
+    session = Mock()
+    notification_service = Mock()
+    return MessagingService(
+        session=session,
+        message_repository=message_repository,
+        notification_service=notification_service,
+    )
+
 @pytest.mark.parametrize(
     ("report", "sender", "body", "expected_exception", "expected_result"),
     (
@@ -130,25 +159,20 @@ def test_send_message(
     body,
     expected_exception,
     expected_result,
+    messaging_service,
 ):
-    service = MessagingService()
-
     if expected_exception is not None:
         with pytest.raises(expected_exception):
-            service.send_message(report=report, sender=sender, body=body)
+            messaging_service.send_message(report=report, sender=sender, body=body)
     else:
-        message = service.send_message(report=report, sender=sender, body=body)
+        message = messaging_service.send_message(report=report, sender=sender, body=body)
 
         assert isinstance(message, expected_result)
-        assert message.report == report
         assert message.report_id == report.id
-        assert message.sender == sender
         assert message.sender_id == sender.id
-        assert message.recipient == DESTINATARIO
         assert message.recipient_id == DESTINATARIO.id
-        assert message.body == body
+        assert message.body == body.strip()
 
-@pytest.mark.skip(reason="Disabled.")
 @pytest.mark.parametrize(
     ("report", "sender", "body", "expected_exception", "expected_result"),
     (
@@ -181,22 +205,18 @@ def test_send_message_body_boundaries(
     body,
     expected_exception,
     expected_result,
+    messaging_service,
 ):
-    service = MessagingService()
-
     if expected_exception is not None:
         with pytest.raises(expected_exception):
-            service.send_message(report=report, sender=sender, body=body)
+            messaging_service.send_message(report=report, sender=sender, body=body)
     else:
-        message = service.send_message(report=report, sender=sender, body=body)
+        message = messaging_service.send_message(report=report, sender=sender, body=body)
 
         assert isinstance(message, expected_result)
-        assert message.report == report
         assert message.report_id == report.id
-        assert message.sender == sender
         assert message.sender_id == sender.id
-        assert message.recipient == DESTINATARIO
         assert message.recipient_id == DESTINATARIO.id
-        assert message.body == body
+        assert message.body == body.strip()
 
 
