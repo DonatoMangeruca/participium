@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 import pytest
-from participium.core.security import verify_password
+from participium.core.security import hash_password, verify_password
 
 PASSWORD_CORRETTA = "correct_password"
 PASSWORD_ERRATA = "wrong_password"
-HASH_PASSWORD_CORRETTA = (
-    "$2b$12$KIXnBbqCXEo4T7PUbYr.DuZDz6ItiDcJz6WYiO7lqlTt2dPns9UNW"
-)
+HASH_PASSWORD_CORRETTA = hash_password(PASSWORD_CORRETTA)
 PASSWORD_MINIMA = "a"
-HASH_PASSWORD_MINIMA = (
-    "$2b$12$RbmR2GJuvMkg9zTfX6JSr.ZcZtDkWhM7u4rbQ0nF6l7yG3DPp2B7G"
-)
+HASH_PASSWORD_MINIMA = hash_password(PASSWORD_MINIMA)
 PASSWORD_GENERICA = "password"
-HASH_PASSWORD_GENERICA = (
-    "$2b$12$FgW5AAPl.6gOB10K.5TkOuXw/XM3Vc8Jj5yHcwqEBKwIiPIwyK9K"
-)
+HASH_PASSWORD_GENERICA = hash_password(PASSWORD_GENERICA)
 
-@pytest.mark.skip(reason="Disabled.")
 @pytest.mark.parametrize(
     "password, password_hash, expected_result",
     [
@@ -37,7 +30,6 @@ def test_verify_password(password, password_hash, expected_result):
     assert verify_password(password, password_hash) == expected_result
 
 
-@pytest.mark.skip(reason="Disabled.")
 @pytest.mark.parametrize(
     "password, password_hash, expected_result",
     [
