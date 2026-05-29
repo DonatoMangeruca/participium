@@ -18,7 +18,17 @@ def report_repository_mock():
 
 @pytest.fixture
 def report_service(report_repository_mock):
-    return ReportService(report_repository=report_repository_mock)
+    session = Mock()
+    category_repository = Mock()
+    storage_service = Mock()
+    notification_service = Mock()
+    return ReportService(
+        session=session,
+        report_repository=report_repository_mock,
+        category_repository=category_repository,
+        storage_service=storage_service,
+        notification_service=notification_service,
+    )
 
 
 @pytest.fixture
@@ -135,7 +145,13 @@ def test_list_public_reports(
             reverse=(sort == "desc"),
         )
 
-    report_repository_mock.list_public_reports.side_effect = fake_list_public_reports
+    report_repository_mock.list_reports.side_effect = lambda **kwargs: fake_list_public_reports(
+        category_id=kwargs.get("category_id"),
+        status=kwargs.get("status"),
+        date_from=kwargs.get("date_from"),
+        date_to=kwargs.get("date_to"),
+        sort=kwargs.get("sort", "desc"),
+    )
 
     result = report_service.list_public_reports(
         category_id=category_id,
