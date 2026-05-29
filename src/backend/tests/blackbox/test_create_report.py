@@ -1,9 +1,84 @@
 from __future__ import annotations
-from participium.models.report import Report
-import pytest
 
-from participium.services.report_service import ReportService
+import io
+from unittest.mock import Mock
+
+import pytest
+from werkzeug.datastructures import FileStorage
+
 from participium.core.exceptions import ValidationError
+from participium.models.category import Category
+from participium.models.report import Report
+from participium.models.user import User
+from participium.services.report_service import ReportService
+
+
+@pytest.fixture
+def reporter():
+    return User(
+        id=10,
+        username="reporter",
+        first_name="Mario",
+        last_name="Rossi",
+        email="reporter@test.com",
+        password_hash="HASHED",
+        is_active=True,
+        is_email_verified=True,
+    )
+
+
+@pytest.fixture
+def cat_active():
+    return Category(id=1, name="Roads", is_active=True)
+
+
+@pytest.fixture
+def cat_inactive():
+    return Category(id=2, name="Lighting", is_active=False)
+
+
+@pytest.fixture
+def file_factory():
+    def _factory(count: int):
+        files = []
+        for index in range(count):
+            stream = io.BytesIO(b"test")
+            files.append(FileStorage(stream=stream, filename=f"photo-{index}.jpg"))
+        return files
+
+    return _factory
+
+
+@pytest.fixture
+def report_service(cat_active, cat_inactive):
+    session = Mock()
+    report_repository = Mock()
+    category_repository = Mock()
+    storage_service = Mock()
+    notification_service = Mock()
+
+    stored = {"report": None}
+
+    def add_report(report):
+        report.id = 123
+        stored["report"] = report
+        return report
+
+    report_repository.add.side_effect = add_report
+    report_repository.get_by_id.side_effect = lambda report_id: stored["report"]
+    category_repository.get_by_id.side_effect = lambda category_id: {
+        cat_active.id: cat_active,
+        cat_inactive.id: cat_inactive,
+    }.get(category_id)
+    storage_service.save.side_effect = lambda _file: "/tmp/fake.jpg"
+
+    return ReportService(
+        session=session,
+        report_repository=report_repository,
+        category_repository=category_repository,
+        storage_service=storage_service,
+        notification_service=notification_service,
+    )
     
 @pytest.mark.parametrize(
     "tc_id, title, description, is_anonymous, file_count",
@@ -13,12 +88,12 @@ from participium.core.exceptions import ValidationError
     ]
 )
 def test_create_report_success(
-    self, tc_id, title, description, is_anonymous, file_count, 
-    reporter, cat_active, file_factory
+    tc_id, title, description, is_anonymous, file_count,
+    reporter, cat_active, file_factory, report_service
 ):
     photos = file_factory(file_count)
     
-    report = self.service.create_report(
+    report = report_service.create_report(
         reporter=reporter,
         category_id=cat_active.id,
         title=title,
@@ -48,8 +123,8 @@ def test_create_report_success(
     ]
 )
 def test_create_report_validation_errors(
-    self, tc_id, override_kwargs, expected_file_count, 
-    reporter, cat_active, cat_inactive, file_factory
+    tc_id, override_kwargs, expected_file_count,
+    reporter, cat_active, cat_inactive, file_factory, report_service
 ):
     kwargs = {
         "reporter": reporter,
@@ -66,4 +141,4 @@ def test_create_report_validation_errors(
     kwargs.update(override_kwargs)
 
     with pytest.raises(ValidationError):
-        self.service.create_report(**kwargs)
+        report_service.create_report(**kwargs)
