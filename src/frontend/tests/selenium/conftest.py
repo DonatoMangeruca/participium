@@ -1,6 +1,7 @@
 import os
 import pytest
 from selenium import webdriver
+from pages.login_page import LoginPage
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -27,6 +28,11 @@ def base_url():
 def driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1440,1000")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--log-level=3")
+    options.add_experimental_option('excludeSwitches', ['enable-logging'])
 
     if os.getenv("HEADLESS", "false").lower() == "true":
         options.add_argument("--headless=new")
@@ -37,6 +43,24 @@ def driver():
     yield driver
 
     driver.quit()
+
+@pytest.fixture
+def citizen_session(driver, base_url):
+    login_page = LoginPage(driver, base_url)
+    login_page.login("citizen@example.com", "Citizen123!")
+    return driver
+
+@pytest.fixture
+def operator_session(driver, base_url):
+    login_page = LoginPage(driver, base_url)
+    login_page.login("operator@example.com", "Operator123!")
+    return driver
+
+@pytest.fixture
+def admin_session(driver, base_url):
+    login_page = LoginPage(driver, base_url)
+    login_page.login("admin@example.com", "Admin123!")
+    return driver
     
 @pytest.fixture
 def wait(driver):
