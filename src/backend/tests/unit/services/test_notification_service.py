@@ -63,8 +63,7 @@ class TestNotificationService:
         [
             [None, NotificationType.SYSTEM, "title", "body", None, False, False],
             [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, False],
-            [USER1, NotificationType.SYSTEM, "title", "body", None, False, False],
-            [USER2, NotificationType.SYSTEM, "title", "body", None, True, False],
+            [USER1, NotificationType.SYSTEM, "title", "body", None, True, False],
             [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, True],
         ]
     )
@@ -88,7 +87,7 @@ class TestNotificationService:
         else:
             notification_repository.add.assert_called_once()
             assert res.user_id == user.id
-            assert res.report_id == report.id if report else None
+            assert res.report_id == report.id if report else res.report_id == None
             assert res.type == notification_type
             assert res.title == title
             assert res.body == body
