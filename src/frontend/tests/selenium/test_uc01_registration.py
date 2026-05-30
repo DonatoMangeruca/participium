@@ -85,7 +85,7 @@ def test_uc01_register_account_inactive(driver, base_url):
     registration_page.assert_visible("register-success")
 
     login_page = LoginPage(driver, base_url)
-    login_page.login(email, "Citizen123!")
+    login_page.login(email, "Citizen123!", expect_failure=True)
 
     login_page.assert_login_form_visible()
     login_page.assert_visible("login-error")

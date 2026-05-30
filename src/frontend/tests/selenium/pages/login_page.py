@@ -6,15 +6,21 @@ class LoginPage(BasePage):
         self.open("/login")
         self.assert_visible("login-form")
 
-    def login(self, email: str, password: str):
+    def login(self, email: str, password: str, expect_failure=False):
         self.open_login()
 
         self.type_id("login-identifier", email)
         self.type_id("login-password", password)
         self.click_id("login-submit")
 
-        self.wait.until(lambda d: "/login" not in d.current_url)
-        self.visible_by_id("logout-button")
+        if not expect_failure:
+            self.assert_logged_in()
+
+    def logout(self):
+        self.click_id("logout-button")
+
+    def assert_logged_in(self):
+        self.assert_visible("logout-button")
 
     def assert_login_form_visible(self):
         self.assert_visible("login-form")

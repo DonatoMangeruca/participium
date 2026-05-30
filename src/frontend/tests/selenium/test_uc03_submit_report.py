@@ -29,8 +29,9 @@ def test_uc03_citizen_can_submit_report(driver, base_url):
 
     page.click_id_prefix("category-option-")
 
-    photo_path = Path(__file__).parent / "fixtures" / "report_photo_1.png"
-    page.type_id("report-photos", str(photo_path))
+    photo_path = Path(__file__).parent / "report_photo_1.png"
+    input_field = page.driver.find_element("id", "report-photos")
+    input_field.send_keys(str(photo_path))
 
     page.click_id("new-report-submit")
 

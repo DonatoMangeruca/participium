@@ -29,7 +29,7 @@ def test_uc02_login_invalid_credentials(driver, base_url):
 
     login_page = LoginPage(driver, base_url)
 
-    login_page.login("citizen@example.com", "WrongPassword123!")
+    login_page.login("citizen@example.com", "WrongPassword123!", expect_failure=True)
 
     login_page.assert_login_form_visible()
     login_page.assert_error_visible()
@@ -51,7 +51,7 @@ def test_uc02_login_unverified_account(driver, base_url):
     registration_page.assert_visible("register-success")
 
     login_page = LoginPage(driver, base_url)
-    login_page.login(email, "Citizen123!")
+    login_page.login(email, "Citizen123!", expect_failure=True)
 
     login_page.assert_login_form_visible()
     login_page.assert_visible("login-error")
