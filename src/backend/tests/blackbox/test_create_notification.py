@@ -10,7 +10,7 @@ from participium.services.notification_service import NotificationService
 from participium.models.enums import NotificationType
 
 
-# Stub per NotificationService
+# Stub for NotificationService
 class NotificationServiceStub(NotificationService):
     def create_notification(self, user: User | None, notification_type: NotificationType, title: str, body: str, report: Report | None = None, ) -> Notification | None:
         if user is None:
@@ -26,9 +26,9 @@ class NotificationServiceStub(NotificationService):
         )
 
 @pytest.fixture
-# Quando avrò implementato il codice
+# When the real implementation is available
 def notification_service():
-# Per ora uso uno stub
+# For now use a stub
 # return NotificationService()
     return NotificationServiceStub()
 
@@ -58,17 +58,17 @@ def base_user():
 def base_report():
     return Report(
         id=42,
-        title="Buca in strada",
+        title="Pothole in the street",
     )
 
-# Approccio analizzando i singoli test cases
+# Approach by analyzing individual test cases
 # @pytest.mark.skip(reason="Function for creating notifications, not already implemented")
 def test_notification_with_report(notification_service, base_user, base_report):
     result = notification_service.create_notification(
         user = base_user,
         notification_type = NotificationType.STATUS_CHANGE,
-        title = "Aggiornamento Report",
-        body = "Lo stato del tuo report è stato aggiornato.",
+        title = "Report update",
+        body = "Your report status has been updated.",
         report = base_report
     )
     assert result is not None
@@ -80,8 +80,8 @@ def test_notification_without_report(notification_service, base_user):
     result = notification_service.create_notification(
         user = base_user,
         notification_type = NotificationType.SYSTEM,
-        title = "Annuncio Generale",
-        body = "Questo è un annuncio generale senza report associato.",
+        title = "General announcement",
+        body = "This is a general announcement without an associated report.",
         report = None
     )
     assert result is not None
@@ -93,8 +93,8 @@ def test_notification_no_user(notification_service, base_report):
     result = notification_service.create_notification(
         user = None,
         notification_type = NotificationType.STATUS_CHANGE,
-        title = "Notifica senza utente",
-        body = "Questa notifica non ha un utente destinatario.",
+        title = "Notification without user",
+        body = "This notification has no recipient user.",
         report = base_report
     )
     assert result is None
@@ -104,8 +104,8 @@ def test_notification_no_user_no_report(notification_service):
     result = notification_service.create_notification(
         user=None,
         notification_type=NotificationType.SYSTEM,
-        title="Notifica senza utente",
-        body="Questa notifica non ha un utente destinatario.",
+        title="Notification without user",
+        body="This notification has no recipient user.",
         report=None,
     )
     assert result is None
@@ -120,7 +120,7 @@ def test_notification_no_exception_raised(notification_service, base_user, base_
             report=base_report,
         )
     except Exception as e:
-        pytest.fail(f"create_notification ha sollevato un'eccezione inattesa: {e}")
+        pytest.fail(f"create_notification raised an unexpected exception: {e}")
 
 
 # Vecchia implementazione (non avevamo ancora visto gli stub)
