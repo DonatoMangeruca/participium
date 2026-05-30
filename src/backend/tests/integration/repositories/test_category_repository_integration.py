@@ -1,97 +1,102 @@
 from __future__ import annotations
 import pytest
-from tests.integration.fixtures import TestSession, create_category
+from tests.integration.fixtures import session, TestData
 from participium.models.category import Category
 from participium.repositories.category_repository import CategoryRepository
 
 @pytest.mark.integration
-class TestCategoryRepository(TestSession):
-    @pytest.fixture(autouse=True)
-    def setup_repository(self, setup_session):
-        self.repository = CategoryRepository(self.session)
-        yield
+class TestCategoryRepository:
+    @pytest.fixture
+    def repository(self, session):
+        return CategoryRepository(session)
 
     @pytest.mark.parametrize(
-        ["name", "is_active"],
+        ["category"],
         [
-            ["Waste", True],
-            ["Public Lighting", False],
+            [Category(name="category1", is_active=True)],
+            [Category(name="category2", is_active=False)],
         ],
     )
 
-    def test_add(self, name, is_active):
-        category = create_category(name, is_active=is_active)
+    def test_add(self, session, repository, category):
+        added_category = repository.add(category)
+        session.commit()
 
-        added_category = self.repository.add(category)
-        self.session.commit()
-
-        saved_category = self.session.get(Category, added_category.id)
+        saved_category = session.get(Category, added_category.id)
 
         assert saved_category is not None
         assert saved_category.id == added_category.id
-        assert saved_category.name == name
-        assert saved_category.is_active is is_active
+        assert saved_category.name == category.name
+        assert saved_category.is_active == category.is_active
+
+    TEST_INPUT_DATA = TestData({
+                    "category1": (Category, {
+                        "id": 1,
+                        "name": "category_name1",
+                        "is_active": True
+                    }),
+                    "category2": (Category, {
+                        "id": 2,
+                        "name": "category_name2",
+                        "is_active": False
+                    })
+                })
 
     @pytest.mark.parametrize(
-        ["category_name", "expected_result"],
+        ["category_id", "expected_category"],
         [
-            ["Waste", True],
-            ["Invalid Category", False],
+            [1, "category1"],
+            [3, None]
         ],
     )
-    def test_get_by_id(self, category_name, expected_result):
-        category = create_category("Waste")
-        self.session.add(category)
-        self.session.commit()
+    def test_get_by_id(self, session, repository, category_id, expected_category):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        category = self.TEST_INPUT_DATA.get_by_id(expected_category)
 
-        category_id = category.id if expected_result else 999
+        result = repository.get_by_id(category_id)
 
-        result = self.repository.get_by_id(category_id)
-
-        if expected_result:
+        if category:
             assert result is not None
             assert result.id == category.id
-            assert result.name == category_name
-            assert result.is_active is True
+            assert result.name == category.name
+            assert result.is_active == category.is_active
         else:
             assert result is None
 
     @pytest.mark.parametrize(
-        ["name", "expected_result"],
+        ["name", "expected_category"],
         [
-            ["Waste", True],
-            ["Invalid Category", False],
+            ["category_name1", "category1"],
+            ["invalid_category_name", None],
         ],
     )
-    def test_get_by_name(self, name, expected_result):
-        category = create_category("Waste")
-        self.session.add(category)
-        self.session.commit()
+    def test_get_by_name(self, session, repository, name, expected_category):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        category = self.TEST_INPUT_DATA.get_by_id(expected_category)
 
-        result = self.repository.get_by_name(name)
+        result = repository.get_by_name(name)
 
-        if expected_result:
+        if category:
             assert result is not None
             assert result.id == category.id
-            assert result.name == name
-            assert result.is_active is True
+            assert result.name == category.name
+            assert result.is_active == category.is_active
         else:
             assert result is None
 
     @pytest.mark.parametrize(
-        ["active_only", "expected_names"],
+        ["active_only", "expected_categories"],
         [
-            [False, ["Public Lighting", "Waste"]],
-            [True, ["Waste"]],
+            [False, ["category1", "category2"]],
+            [True, ["category1"]],
         ],
     )
-    def test_list_all(self, active_only, expected_names):
-        active_category = create_category("Waste", is_active=True)
-        inactive_category = create_category("Public Lighting", is_active=False)
+    def test_list_all(self, session, repository, active_only, expected_categories):
+        self.TEST_INPUT_DATA.setup_and_commit(session)
+        categories = [self.TEST_INPUT_DATA.get_by_id(category) for category in expected_categories]
 
-        self.session.add_all([active_category, inactive_category])
-        self.session.commit()
+        result = repository.list_all(active_only=active_only)
 
-        result = self.repository.list_all(active_only=active_only)
-
-        assert [category.name for category in result] == expected_names
+        assert len(result) == len(categories)
+        for category in result:
+            assert category in categories

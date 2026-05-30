@@ -1,32 +1,33 @@
 import pytest
-from unittest.mock import Mock
-from sqlalchemy.orm import Session
+
 from participium.models.message import Message
 from participium.repositories.message_repository import MessageRepository
+from tests.unit.fixtures import session_mock
 
-@pytest.fixture
-def session_mock():
-    return Mock(spec = Session)
+@pytest.mark.unit
+class TestMessageRepository:
+    @pytest.fixture
+    def message_repository(self, session_mock):
+        return MessageRepository(session_mock)
 
-@pytest.fixture
-def message_repository(session_mock):
-    return MessageRepository(session_mock)
+    def test_add(self, message_repository, session_mock):
+        message = Message(report_id=1, body="message_body1")
 
-def test_add(message_repository, session_mock):
-    message = Message(report_id = 1, body = "Messaggio di prova")
-    result = message_repository.add(message)
+        result = message_repository.add(message)
 
-    session_mock.add.assert_called_once_with(message)
-    assert result == message
+        session_mock.add.assert_called_once_with(message)
+        assert result == message
 
-def test_list_for_report(message_repository, session_mock):
-    messages = [
-        Message(id = 1, report_id = 1, body = "Primo messaggio di prova"),
-        Message(id = 2, report_id = 1, body = "Secondo messaggio di prova"),
-    ]
+    def test_list_for_report(self, message_repository, session_mock):
+        messages = [
+            Message(id=1, report_id=1, body="message_body1"),
+            Message(id=2, report_id=1, body="message_body2"),
+        ]
 
-    session_mock.scalars.return_value = messages
-    result = message_repository.list_for_report(1)
-    session_mock.scalars.assert_called_once()
-    assert result == messages
+        session_mock.scalars.return_value = messages
+
+        result = message_repository.list_for_report(1)
+
+        session_mock.scalars.assert_called_once()
+        assert result == messages
 
