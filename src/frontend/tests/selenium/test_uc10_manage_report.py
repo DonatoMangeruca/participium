@@ -26,7 +26,9 @@ def test_manage_report_assign(
     ["report_id", "new_status", "note", "causes_error"],
     [
         [1, "In Progress", "note_example", False],
-        [1, "Assigned", "note_example", True]
+        [1, "Assigned", "note_example", True],
+        [1, "Rejected", "", True],
+        [1, "Rejected", "note_example", False]
     ]
 )
 def test_change_status(
@@ -45,3 +47,18 @@ def test_change_status(
     else:
         element = operator_page.visible_by_id(f"assigned-report-status-{report_id}")
         assert new_status == Select(element).first_selected_option.get_attribute("value")
+
+@pytest.mark.parametrize(
+    ["report_id"],
+    [[1], [2]]
+)
+def test_inspect_report(
+    driver, base_url,
+    report_id
+):
+    login = LoginPage(driver, base_url)
+    login.open("/login")
+    login.login(OPERATOR_MAIL, OPERATOR_PASSWORD)
+
+    operator_page = OperatorPage(driver, base_url)
+    operator_page.inspect_report(report_id)

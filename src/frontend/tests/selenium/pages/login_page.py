@@ -13,6 +13,10 @@ class LoginPage(BasePage):
         self.type_id("login-password", password)
 
         self.click_id("login-submit")
+        self.assert_visible("logout-button")
+
+    def logout(self):
+        self.click_id("logout-button")
 
     def assert_login_form_visible(self):
         self.assert_visible("login-form")

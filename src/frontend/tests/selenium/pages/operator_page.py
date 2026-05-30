@@ -1,4 +1,5 @@
 from pages.base_page import BasePage
+from selenium.webdriver.common.by import By
 
 class OperatorPage(BasePage):
     def open(self):
@@ -22,6 +23,18 @@ class OperatorPage(BasePage):
         button = f"assigned-report-row-{report_id}-open-detail"
         self.click_id(button)
         self.assert_visible("report-detail-summary-section")
+
+    def send_message(self, message_body):
+        self.assert_visible("report-message-body")
+        self.type_id("report-message-body", message_body)
+        self.click_id("report-message-submit")
+
+    def get_messages(self):
+        elements = self.driver.find_elements(
+            By.XPATH,
+            "//*[starts-with(@id,'message-item-') and contains(@id,'-body')]"
+        )
+        return [e.text for e in elements]
 
     def assert_assigned(self, report_id):
         self.assert_visible(f"assigned-report-row-{report_id}")
