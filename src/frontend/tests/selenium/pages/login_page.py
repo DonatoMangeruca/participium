@@ -11,12 +11,10 @@ class LoginPage(BasePage):
 
         self.type_id("login-identifier", email)
         self.type_id("login-password", password)
-
         self.click_id("login-submit")
-        self.assert_visible("logout-button")
 
-    def logout(self):
-        self.click_id("logout-button")
+        self.wait.until(lambda d: "/login" not in d.current_url)
+        self.visible_by_id("logout-button")
 
     def assert_login_form_visible(self):
         self.assert_visible("login-form")
