@@ -28,6 +28,14 @@ def base_url():
 def driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1440,1000")
+
+    prefs = {
+        "credentials_enable_service": False,
+        "profile.password_manager_enabled": False,
+        "profile.password_manager_leak_detection": False
+    }
+    options.add_experimental_option("prefs", prefs)
+
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")

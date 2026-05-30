@@ -1,5 +1,6 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait, Select
+from selenium.webdriver.support.select import Select
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
@@ -55,6 +56,10 @@ class BasePage:
                 (By.CSS_SELECTOR, f'[id^="{prefix}"]')
             )
         )
+    
+    def select_id(self, element_id, option):
+        element = Select(self.visible_by_id(element_id))
+        element.select_by_value(option)
 
     def click_id_prefix(self, prefix):
         self.visible_by_id_prefix(prefix).click()

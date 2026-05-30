@@ -1,5 +1,6 @@
 from .base_page import BasePage
 
+
 class LoginPage(BasePage):
     def open_login(self):
         self.open("/login")
@@ -7,6 +8,7 @@ class LoginPage(BasePage):
 
     def login(self, email: str, password: str):
         self.open_login()
+
         self.type_id("login-identifier", email)
         self.type_id("login-password", password)
         self.click_id("login-submit")
