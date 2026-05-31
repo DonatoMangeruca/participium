@@ -107,22 +107,14 @@ def test_verify_email_success(auth_service) -> None:
     assert verified_user.is_email_verified is True
 
 
-def test_verify_email_invalid_token(auth_service) -> None:
-    token_value = INVALID_TOKEN
-
-    with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
-
-
-def test_verify_email_expired_token(auth_service) -> None:
-    token_value = EXPIRED_TOKEN
-
-    with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
-
-
-def test_verify_email_used_token(auth_service) -> None:
-    token_value = USED_TOKEN
-
+@pytest.mark.parametrize(
+    "token_value",
+    [
+        pytest.param(INVALID_TOKEN, id="invalid"),
+        pytest.param(EXPIRED_TOKEN, id="expired"),
+        pytest.param(USED_TOKEN, id="used"),
+    ],
+)
+def test_verify_email_errors(auth_service, token_value) -> None:
     with pytest.raises(ValidationError):
         auth_service.verify_email(token_value)
