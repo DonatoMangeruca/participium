@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 from unittest.mock import Mock
 
+from participium.core.exceptions import AuthorizationError, NotFoundError, ValidationError
 from participium.services.report_service import ReportService
 from participium.repositories.report_repository import ReportRepository
 from participium.models.report import Report
@@ -105,29 +106,29 @@ def resolved_report():
         (2, OPERATOR_SAME_CATEGORY, ReportStatus.IN_PROGRESS, "Working", None),
 
         # Report not found
-        (999, ADMIN_USER, ReportStatus.ASSIGNED, None, Exception),
+        (999, ADMIN_USER, ReportStatus.ASSIGNED, None, NotFoundError),
 
         # Authorization errors
-        (1, OPERATOR_DIFFERENT_CATEGORY, ReportStatus.IN_PROGRESS, None, Exception),
-        (1, CITIZEN_USER, ReportStatus.ASSIGNED, None, Exception),
+        (1, OPERATOR_DIFFERENT_CATEGORY, ReportStatus.IN_PROGRESS, None, AuthorizationError),
+        (1, CITIZEN_USER, ReportStatus.ASSIGNED, None, AuthorizationError),
 
         # Invalid status
-        (1, ADMIN_USER, "INVALID", None, Exception),
+        (1, ADMIN_USER, "INVALID", None, ValidationError),
 
         # Invalid transition
-        (1, ADMIN_USER, ReportStatus.RESOLVED, None, Exception),
+        (1, ADMIN_USER, ReportStatus.RESOLVED, None, ValidationError),
 
         # Rejection with note
         (1, ADMIN_USER, ReportStatus.REJECTED, "Duplicate", None),
 
         # Rejection without note
-        (1, ADMIN_USER, ReportStatus.REJECTED, None, Exception),
+        (1, ADMIN_USER, ReportStatus.REJECTED, None, ValidationError),
 
         # Self transition
         (2, ADMIN_USER, ReportStatus.ASSIGNED, None, None),
 
         # Terminal invalid transition
-        (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, Exception),
+        (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, ValidationError),
     ],
 )
 def test_update_status(
