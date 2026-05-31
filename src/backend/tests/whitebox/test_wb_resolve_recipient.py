@@ -33,10 +33,9 @@ def messaging_service_bundle() -> dict[str, object]:
 
 
 def test_resolve_recipient_t1_sender_is_admin(messaging_service_bundle: dict[str, object]) -> None:
-    """
-    T1: sender.role = ADMIN
-    Esito Finale: report.reporter
-    """
+    
+    # T1: sender.role = ADMIN
+    # Esito Finale: report.reporter
     service = messaging_service_bundle["service"]
 
     reporter = User(id=1, username="reporter", role=Role.CITIZEN)
@@ -51,12 +50,10 @@ def test_resolve_recipient_t1_sender_is_admin(messaging_service_bundle: dict[str
 def test_resolve_recipient_t2_sender_is_user_messages_found(
     messaging_service_bundle: dict[str, object],
 ) -> None:
-    """
-    T2: sender.role = USER (CITIZEN), messages = [msg(OPERATOR), msg(USER)]
-    Esito Finale: message.sender (the OPERATOR)
-    Note: Reversed iteration means it checks the last message first.
-    If messages are [msg(OPERATOR), msg(USER)], reversed is [msg(USER), msg(OPERATOR)].
-    """
+    # T2: sender.role = USER (CITIZEN), messages = [msg(OPERATOR), msg(USER)]
+    # Esito Finale: message.sender (the OPERATOR)
+    # Note: Reversed iteration means it checks the last message first.
+    # If messages are [msg(OPERATOR), msg(USER)], reversed is [msg(USER), msg(OPERATOR)].
     service = messaging_service_bundle["service"]
     message_repo = messaging_service_bundle["message_repository"]
 
@@ -67,7 +64,6 @@ def test_resolve_recipient_t2_sender_is_user_messages_found(
     msg_op = Message(id=101, sender=operator)
     msg_cit = Message(id=102, sender=citizen_other)
 
-    # messages = [msg(OPERATOR), msg(USER)]
     message_repo.list_for_report.return_value = [msg_op, msg_cit]
 
     report = Report(id=10)
@@ -82,10 +78,8 @@ def test_resolve_recipient_t2_sender_is_user_messages_found(
 def test_resolve_recipient_t3_sender_is_user_no_messages_status_history_found(
     messaging_service_bundle: dict[str, object],
 ) -> None:
-    """
-    T3: sender.role = USER, messages = [], status_history = [event(ADMIN)]
-    Esito Finale: status_event.changed_by
-    """
+    # T3: sender.role = USER, messages = [], status_history = [event(ADMIN)]
+    # Esito Finale: status_event.changed_by
     service = messaging_service_bundle["service"]
     message_repo = messaging_service_bundle["message_repository"]
 
@@ -104,10 +98,8 @@ def test_resolve_recipient_t3_sender_is_user_no_messages_status_history_found(
 
 
 def test_resolve_recipient_t4_sender_is_user_no_match(messaging_service_bundle: dict[str, object]) -> None:
-    """
-    T4: sender.role = USER, messages = [msg(USER)], status_history = [event(USER)]
-    Esito Finale: None
-    """
+    # T4: sender.role = USER, messages = [msg(USER)], status_history = [event(USER)]
+    # Esito Finale: None
     service = messaging_service_bundle["service"]
     message_repo = messaging_service_bundle["message_repository"]
 
