@@ -3,10 +3,13 @@ from __future__ import annotations
 import pytest
 from unittest.mock import Mock
 
-from participium.models.enums import NotificationType, Role
+from tests.unit.fixtures import session_mock
+
+from participium.models.enums import NotificationType
 from participium.models.notification import Notification
 from participium.models.report import Report
 from participium.models.user import User
+from participium.services.notification_service import NotificationService
 
 
 VALID_TITLE = "Report update"
@@ -21,6 +24,7 @@ VALID_USER = User(
     password_hash="hashedpassword",
     is_active=True,
     is_email_verified=True,
+    email_notifications_enabled=True,
 )
 
 VALID_REPORT = Report(
@@ -30,72 +34,58 @@ VALID_REPORT = Report(
 
 
 @pytest.fixture
-def notification_service():
-    svc = Mock()
-
-    def create_notification(user: User | None, notification_type: NotificationType, title: str, body: str, report: Report | None = None) -> Notification | None:
-        if user is None:
-            return None
-        return Notification(
-            id=1,
-            user_id=user.id if user else None,
-            type=notification_type,
-            title=title,
-            body=body,
-            report_id=report.id if report else None,
-            report=report,
-        )
-
-    svc.create_notification.side_effect = create_notification
-    return svc
+def notification_repository():
+    return Mock()
 
 
-def test_notification_with_report(notification_service):
+@pytest.fixture
+def email_gateway():
+    return Mock()
+
+
+@pytest.fixture
+def notification_service(session_mock, notification_repository, email_gateway):
+    return NotificationService(session_mock, notification_repository, email_gateway)
+
+
+@pytest.mark.parametrize(
+    ("user", "notification_type", "title", "body", "report", "expected_result"),
+    (
+        (VALID_USER, NotificationType.STATUS_CHANGE, VALID_TITLE, VALID_BODY, VALID_REPORT, True),
+        (VALID_USER, NotificationType.SYSTEM, VALID_TITLE, "This is a general announcement without an associated report.", None, True),
+        (None, NotificationType.STATUS_CHANGE, "Notification without user", "This notification has no recipient user.", VALID_REPORT, False),
+        (None, NotificationType.SYSTEM, "Notification without user", "This notification has no recipient user.", None, False),
+    ),
+)
+def test_create_notification(
+    notification_service,
+    user,
+    notification_type,
+    title,
+    body,
+    report,
+    expected_result,
+):
     result = notification_service.create_notification(
-        VALID_USER,
-        NotificationType.STATUS_CHANGE,
-        VALID_TITLE,
-        VALID_BODY,
-        VALID_REPORT,
+        user=user,
+        notification_type=notification_type,
+        title=title,
+        body=body,
+        report=report,
     )
+
+    if not expected_result:
+        assert result is None
+        return
+
     assert result is not None
     assert isinstance(result, Notification)
-    assert result.report is not None
-
-
-def test_notification_without_report(notification_service):
-    result = notification_service.create_notification(
-        VALID_USER,
-        NotificationType.SYSTEM,
-        VALID_TITLE,
-        "This is a general announcement without an associated report.",
-        None,
-    )
-    assert result is not None
-    assert isinstance(result, Notification)
-    assert result.report is None
-
-
-def test_notification_no_user(notification_service):
-    result = notification_service.create_notification(
-        None,
-        NotificationType.STATUS_CHANGE,
-        "Notification without user",
-        "This notification has no recipient user.",
-        VALID_REPORT,
-    )
-    assert result is None
-
-
-def test_notification_no_user_no_report(notification_service):
-    result = notification_service.create_notification(
-        None,
-        NotificationType.SYSTEM,
-        "Notification without user",
-        "This notification has no recipient user.",
-        None,
-    )
-    assert result is None
+    assert result.user_id == user.id
+    assert result.report_id == (report.id if report else None)
+    assert result.type == notification_type
+    assert result.title == title
+    assert result.body == body
+    assert result.is_read is False
 
 
 def test_notification_no_exception_raised(notification_service):
@@ -107,8 +97,8 @@ def test_notification_no_exception_raised(notification_service):
             "Body",
             VALID_REPORT,
         )
-    except Exception as e:
-        pytest.fail(f"create_notification raised an unexpected exception: {e}")
+    except Exception as exc:
+        pytest.fail(f"create_notification raised an unexpected exception: {exc}")
 
 
 
