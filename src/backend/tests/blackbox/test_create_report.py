@@ -111,15 +111,15 @@ def test_create_report_success(
     [
         ("CR3",  {"category_id": None}, 1),
         ("CR4",  {"category_id": "abc"}, 1),
-        ("CR5",  {"category_id": -1}, 1),  # -1 simulates an unknown ID
-        ("CR6",  {"category_id": "INACTIVE_MOCK"}, 1), # Handled dynamically below
+        ("CR5",  {"category_id": -1}, 1),  # -1 stays for an unknown ID
+        ("CR6",  {"category_id": "INACTIVE_MOCK"}, 1),
         ("CR7",  {"title": None}, 1),
         ("CR8",  {"description": None}, 1),
         ("CR9",  {"latitude": None}, 1),
         ("CR10", {"latitude": "invalid"}, 1),
         ("CR11", {"longitude": None}, 1),
-        ("CR12", {}, 0), # [] (0 files)
-        ("CR13", {}, 4), # [f1, f2, f3, f4] (> 3 files)
+        ("CR12", {}, 0), # [] (0 files case)
+        ("CR13", {}, 4), # [f1, f2, f3, f4] (> 3 files case)
     ]
 )
 def test_create_report_validation_errors(

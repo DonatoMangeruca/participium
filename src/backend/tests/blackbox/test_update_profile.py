@@ -51,7 +51,7 @@ def valid_picture():
     picture.filename = "avatar.png"
     return picture
 
-# Approach by analyzing individual test cases
+# We choose to maintain a single test function with multiple assertions for better readability of the distinct Equivalence Classes
 # UP-01 — EC1×EC4×EC6×EC8×EC11 — no fields updated (R1, R2)
 def test_UP01_no_fields_updated(user_service, base_user):
     result = user_service.update_profile(base_user)
