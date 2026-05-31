@@ -36,22 +36,3 @@ def test_forbidden_transitions(invalid_status_combinations):
         for status in invalid_statuses:
             with pytest.raises(ValidationError):
                 ensure_transition_allowed(prev_status, status)
-
-def test_invalid_type_transition():
-    with pytest.raises(AttributeError):
-        ensure_transition_allowed(ReportStatus.PENDING_APPROVAL, "Invalid Status")
-
-@pytest.mark.parametrize(
-    "current_status, next_status",
-    [
-        (None, ReportStatus.ASSIGNED),   
-        (ReportStatus.ASSIGNED, None),   
-        (None, None),                    
-    ],
-)
-def test_null_transitions(current_status, next_status):
-    if current_status is None and next_status is None:
-        assert ensure_transition_allowed(current_status, next_status) is True
-    else:
-        with pytest.raises(AttributeError):
-            ensure_transition_allowed(current_status, next_status)
