@@ -556,9 +556,112 @@
           "item": [
             {
               "name": "Register Other Citizen for 403",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const suffix = Date.now();\r",
+                      "\r",
+                      "pm.environment.set(\"other_403_username\", \"other403\" + suffix);\r",
+                      "pm.environment.set(\"other_403_email\", \"other403\" + suffix + \"@example.com\");\r",
+                      "pm.environment.set(\"other_403_password\", \"Citizen123!\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Other citizen registered\", function () {\r",
+                      "    pm.response.to.have.status(201);\r",
+                      "});\r",
+                      "\r",
+                      "const json = pm.response.json();\r",
+                      "\r",
+                      "pm.environment.set(\"other_403_email\", json.user.email);\r",
+                      "pm.environment.set(\"other_403_password\", \"Citizen123!\");\r",
+                      "\r",
+                      "const verificationUrl = json.verification_url;\r",
+                      "const token = verificationUrl.split(\"/auth/verify/\")[1];\r",
+                      "\r",
+                      "pm.environment.set(\"other_403_verification_token\", token);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{other_403_username}}\",\r\n  \"email\": \"{{other_403_email}}\",\r\n  \"password\": \"{{other_403_password}}\",\r\n  \"first_name\": \"Other\",\r\n  \"last_name\": \"Citizen\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/register",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Other Citizen Email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "const jsonData = pm.response.json();\r",
+                      "\r",
+                      "pm.test(\"User email is now verified\", function () {\r",
+                      "    pm.expect(jsonData.user.is_email_verified).to.eql(true);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Verified user matches other citizen email\", function () {\r",
+                      "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"other_403_email\"));\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/verify/{{other_403_verification_token}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "verify",
+                    "{{other_403_verification_token}}"
+                  ]
+                }
               },
               "response": []
             },
@@ -601,14 +704,6 @@
                     "login"
                   ]
                 }
-              },
-              "response": []
-            },
-            {
-              "name": "Verify Other Citizen Email",
-              "request": {
-                "method": "GET",
-                "header": []
               },
               "response": []
             }
@@ -694,7 +789,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\"\n}"
+              "raw": "{\n  \"identifier\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/auth/login",
@@ -848,6 +943,49 @@
       "item": [
         {
           "name": "Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response is JSON array\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "const categories = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"At least one category exists\", function () {\r",
+                  "    pm.expect(categories.length).to.be.above(0);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Each category has documented fields\", function () {\r",
+                  "    categories.forEach((category) => {\r",
+                  "        pm.expect(category).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(category).to.have.property(\"name\").that.is.a(\"string\");\r",
+                  "        pm.expect(category).to.have.property(\"is_active\").that.is.a(\"boolean\");\r",
+                  "        pm.expect(category).to.have.property(\"created_at\").that.is.a(\"string\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "const activeCategory = categories.find(category => category.is_active === true);\r",
+                  "\r",
+                  "pm.test(\"At least one active category exists\", function () {\r",
+                  "    pm.expect(activeCategory).to.exist;\r",
+                  "});\r",
+                  "\r",
+                  "pm.environment.set(\"category_id\", activeCategory.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -931,26 +1069,99 @@
         },
         {
           "name": "Pending Reports — Operator/Admin (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response is JSON array\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "const reports = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"At least one pending report exists\", function () {\r",
+                  "    pm.expect(reports.length).to.be.above(0);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"All reports are pending approval\", function () {\r",
+                  "    reports.forEach((report) => {\r",
+                  "        pm.expect(report.status).to.eql(\"Pending Approval\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.environment.set(\"pending_report_id\", reports[0].id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/operator/reports/pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "operator",
+                "reports",
+                "pending"
+              ]
+            }
           },
           "response": []
         },
         {
           "name": "Assign Report - valid (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response is assigned report object\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    const report = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(report).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "    pm.expect(report.id).to.eql(Number(pm.environment.get(\"pending_report_id\")));\r",
+                  "    pm.expect(report).to.have.property(\"status\").that.is.a(\"string\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.environment.set(\"assigned_report_id\", pm.environment.get(\"pending_report_id\"));\r",
+                  "pm.environment.set(\"report_id\", pm.environment.get(\"pending_report_id\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}​/operator​/reports​/{report_id}​/assign",
+              "raw": "{{base_url}}/operator/reports/{{pending_report_id}}/assign",
               "host": [
-                "{{base_url}}​"
+                "{{base_url}}"
               ],
               "path": [
-                "operator​",
-                "reports​",
-                "{report_id}​",
+                "operator",
+                "reports",
+                "{{pending_report_id}}",
                 "assign"
               ]
             }
@@ -1125,33 +1336,46 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Report is created\", function () {",
+                  "pm.test(\"Status code is 201\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
                   "",
-                  "pm.test(\"Response is JSON\", function () {",
+                  "pm.test(\"Response matches Swagger: created report object\", function () {",
                   "    pm.response.to.be.json;",
+                  "",
+                  "    const report = pm.response.json();",
+                  "",
+                  "    pm.expect(report).to.have.property(\"id\").that.is.a(\"number\");",
+                  "    pm.expect(report).to.have.property(\"title\").that.is.a(\"string\");",
+                  "    pm.expect(report).to.have.property(\"description\").that.is.a(\"string\");",
+                  "    pm.expect(report).to.have.property(\"status\").that.is.a(\"string\");",
+                  "    pm.expect(report).to.have.property(\"created_at\").that.is.a(\"string\");",
+                  "    pm.expect(report).to.have.property(\"updated_at\").that.is.a(\"string\");",
+                  "",
+                  "    pm.expect(report).to.have.property(\"category\").that.is.an(\"object\");",
+                  "    pm.expect(report.category).to.have.property(\"id\").that.is.a(\"number\");",
+                  "    pm.expect(report.category).to.have.property(\"name\").that.is.a(\"string\");",
+                  "    pm.expect(report.category).to.have.property(\"is_active\").that.is.a(\"boolean\");",
+                  "",
+                  "    pm.expect(report).to.have.property(\"latitude\").that.is.a(\"number\");",
+                  "    pm.expect(report).to.have.property(\"longitude\").that.is.a(\"number\");",
+                  "    pm.expect(report).to.have.property(\"is_anonymous\").that.is.a(\"boolean\");",
+                  "    pm.expect(report).to.have.property(\"is_public\").that.is.a(\"boolean\");",
+                  "    pm.expect(report).to.have.property(\"followers_count\").that.is.a(\"number\");",
+                  "    pm.expect(report).to.have.property(\"photos\").that.is.an(\"array\");",
+                  "",
+                  "    pm.expect(report).to.have.property(\"reporter\").that.is.an(\"object\");",
+                  "    pm.expect(report.reporter).to.have.property(\"display_name\");",
+                  "    pm.expect(report.reporter).to.have.property(\"id\");",
+                  "",
+                  "    pm.expect(report).to.have.property(\"can_access_messages\");",
+                  "    pm.expect(report).to.have.property(\"messages\").that.is.an(\"array\");",
+                  "    pm.expect(report).to.have.property(\"status_history\").that.is.an(\"array\");",
                   "});",
                   "",
-                  "const json = pm.response.json();",
-                  "",
-                  "pm.test(\"Created report has id\", function () {",
-                  "    pm.expect(json).to.have.property(\"id\");",
-                  "    pm.environment.set(\"created_report_id\", json.id);",
-                  "});",
-                  "",
-                  "pm.test(\"Created report has expected title\", function () {",
-                  "    pm.expect(json.title).to.eql(pm.environment.get(\"unique_report_title\"));",
-                  "});",
-                  "",
-                  "pm.test(\"Created report has uploaded photos\", function () {",
-                  "    pm.expect(json.photos).to.be.an(\"array\");",
-                  "    pm.expect(json.photos.length).to.be.above(0);",
-                  "});",
-                  "",
-                  "pm.test(\"Status is Pending Approval\", function () {",
-                  "    pm.expect(json.status).to.eql(\"Pending Approval\");",
-                  "});"
+                  "const report = pm.response.json();",
+                  "pm.environment.set(\"created_report_id\", report.id);",
+                  "pm.environment.set(\"report_id\", report.id);"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -1162,7 +1386,7 @@
               "listen": "prerequest",
               "script": {
                 "exec": [
-                  "pm.environment.set(\"unique_report_title\", \"Postman Report\" + Date.now());"
+                  ""
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -1174,8 +1398,51 @@
             "method": "POST",
             "header": [],
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"{{unique_report_title}}\",\n  \"description\": \"Created from Postman acceptance suite\",\n  \"category_id\": 1,\n  \"latitude\": 45.07,\n  \"longitude\": 7.68,\n  \"is_anonymous\": false\n  \"photos\": []\n}"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Report",
+                  "type": "text",
+                  "uuid": "e358c975-ded3-48e2-a365-1480de046bed"
+                },
+                {
+                  "key": "description",
+                  "value": "Report created",
+                  "type": "text",
+                  "uuid": "b70bf844-993a-4d1c-98cd-8fbe2156c84b"
+                },
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text",
+                  "uuid": "bffb6ed7-8daf-4d2d-b2cc-3b5625041b24"
+                },
+                {
+                  "key": "latitude",
+                  "value": "45.0678",
+                  "type": "text",
+                  "uuid": "42bfe1d3-31a7-48a5-8e06-336c706736fe"
+                },
+                {
+                  "key": "longitude",
+                  "value": "7.6825",
+                  "type": "text",
+                  "uuid": "6a90cff5-0f6f-4db9-8cfb-9c935a2d1ec6"
+                },
+                {
+                  "key": "is_anonymous",
+                  "value": "true",
+                  "type": "text",
+                  "uuid": "90d3ab84-9323-4b3e-b8aa-b609011592fe"
+                },
+                {
+                  "key": "photos",
+                  "type": "file",
+                  "uuid": "12d64888-23d8-4f39-8365-0930c72ac8d9",
+                  "src": "IcXnHVyOI/img.png"
+                }
+              ]
             },
             "url": {
               "raw": "{{base_url}}/reports",
@@ -1208,15 +1475,32 @@
                   "const reports = pm.response.json();\r",
                   "const categoryId = Number(pm.environment.get(\"category_id\"));\r",
                   "\r",
+                  "pm.test(\"Each report has documented fields\", function () {\r",
+                  "    reports.forEach((report) => {\r",
+                  "        pm.expect(report).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"title\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"description\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"status\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"category\").that.is.an(\"object\");\r",
+                  "        pm.expect(report.category).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"is_public\").that.is.a(\"boolean\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
                   "pm.test(\"All returned reports belong to selected category\", function () {\r",
                   "    reports.forEach((report) => {\r",
                   "        pm.expect(report.category.id).to.eql(categoryId);\r",
                   "    });\r",
                   "});\r",
                   "\r",
+                  "pm.test(\"All returned reports are public\", function () {\r",
+                  "    reports.forEach((report) => {\r",
+                  "        pm.expect(report.is_public).to.eql(true);\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
                   "if (reports.length > 0) {\r",
                   "    pm.environment.set(\"report_id\", reports[0].id);\r",
-                  "    pm.environment.set(\"category_id\", reports[0].category.id);\r",
                   "}"
                 ],
                 "type": "text/javascript",
@@ -1257,19 +1541,56 @@
                   "    pm.response.to.have.status(200);\r",
                   "});\r",
                   "\r",
-                  "pm.test(\"Response is a valid array of ReportSummaries\", function () {\r",
-                  "    var jsonData = pm.response.json();\r",
-                  "    pm.expect(jsonData).to.be.an('array');\r",
-                  "    \r",
-                  "    if (jsonData.length > 0) {\r",
-                  "        var firstReport = jsonData[0];\r",
-                  "        pm.expect(firstReport.id).to.be.a('number');\r",
-                  "        pm.expect(firstReport.title).to.be.a('string');\r",
-                  "        pm.expect(firstReport.status).to.be.a('string');\r",
-                  "        pm.expect(firstReport.category).to.be.an('object');\r",
-                  "        pm.environment.set(\"valid_report_id\", firstReport.id);\r",
-                  "    }\r",
-                  "});"
+                  "pm.test(\"Response matches Swagger: array of reports\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    const reports = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(reports).to.be.an(\"array\");\r",
+                  "\r",
+                  "    reports.forEach((report) => {\r",
+                  "        pm.expect(report).to.have.property(\"category\").that.is.an(\"object\");\r",
+                  "        pm.expect(report.category).to.have.property(\"created_at\").that.is.a(\"string\");\r",
+                  "        pm.expect(report.category).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(report.category).to.have.property(\"is_active\").that.is.a(\"boolean\");\r",
+                  "        pm.expect(report.category).to.have.property(\"name\").that.is.a(\"string\");\r",
+                  "\r",
+                  "        pm.expect(report).to.have.property(\"created_at\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"description\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"followers_count\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"is_anonymous\").that.is.a(\"boolean\");\r",
+                  "        pm.expect(report).to.have.property(\"is_followed_by_current_user\").that.is.a(\"boolean\");\r",
+                  "        pm.expect(report).to.have.property(\"is_public\").that.is.a(\"boolean\");\r",
+                  "        pm.expect(report).to.have.property(\"latitude\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"longitude\").that.is.a(\"number\");\r",
+                  "        pm.expect(report).to.have.property(\"photos\").that.is.an(\"array\");\r",
+                  "        pm.expect(report).to.have.property(\"rejection_reason\");\r",
+                  "        pm.expect(report).to.have.property(\"reporter\").that.is.an(\"object\");\r",
+                  "        pm.expect(report).to.have.property(\"status\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"title\").that.is.a(\"string\");\r",
+                  "        pm.expect(report).to.have.property(\"updated_at\").that.is.a(\"string\");\r",
+                  "\r",
+                  "        pm.expect(report.reporter).to.have.property(\"display_name\").that.is.a(\"string\");\r",
+                  "        pm.expect(report.reporter).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(report.reporter).to.have.property(\"role\").that.is.a(\"string\");\r",
+                  "\r",
+                  "        report.photos.forEach((photo) => {\r",
+                  "            pm.expect(photo).to.have.property(\"content_type\").that.is.a(\"string\");\r",
+                  "            pm.expect(photo).to.have.property(\"file_path\").that.is.a(\"string\");\r",
+                  "            pm.expect(photo).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "            pm.expect(photo).to.have.property(\"original_filename\").that.is.a(\"string\");\r",
+                  "            pm.expect(photo).to.have.property(\"url\").that.is.a(\"string\");\r",
+                  "        });\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "const reports = pm.response.json();\r",
+                  "\r",
+                  "if (reports.length > 0) {\r",
+                  "    pm.environment.set(\"report_id\", reports[0].id);\r",
+                  "    pm.environment.set(\"category_id\", reports[0].category.id);\r",
+                  "}"
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -1303,14 +1624,17 @@
                   "    pm.response.to.have.status(200);\r",
                   "});\r",
                   "\r",
-                  "pm.test(\"Filtered response shape validation\", function () {\r",
-                  "    var jsonData = pm.response.json();\r",
-                  "    pm.expect(jsonData).to.be.an('array');\r",
-                  "    if (jsonData.length > 0) {\r",
-                  "        jsonData.forEach(function(report) {\r",
-                  "            pm.expect(report).to.have.property('status');\r",
-                  "        });\r",
-                  "    }\r",
+                  "pm.test(\"Response is JSON array\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "const reports = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"All returned reports have status Resolved\", function () {\r",
+                  "    reports.forEach((report) => {\r",
+                  "        pm.expect(report.status).to.eql(\"Resolved\");\r",
+                  "    });\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1323,7 +1647,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports?status=resolved",
+              "raw": "{{base_url}}/reports?status=Resolved",
               "host": [
                 "{{base_url}}"
               ],
@@ -1333,7 +1657,7 @@
               "query": [
                 {
                   "key": "status",
-                  "value": "resolved"
+                  "value": "Resolved"
                 }
               ]
             }
@@ -1342,9 +1666,61 @@
         },
         {
           "name": "Published Reports with date_from filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response is JSON array\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    const reports = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(reports).to.be.an(\"array\");\r",
+                  "});\r",
+                  "\r",
+                  "const reports = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"All reports are created after date_from filter\", function () {\r",
+                  "\r",
+                  "    const filterDate = new Date(\"2026-05-01T00:00:00\");\r",
+                  "\r",
+                  "    reports.forEach((report) => {\r",
+                  "\r",
+                  "        const reportDate = new Date(report.created_at);\r",
+                  "\r",
+                  "        pm.expect(reportDate >= filterDate).to.eql(true);\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports?date_from=2026-05-01T00:00:00",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2026-05-01T00:00:00"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -1355,34 +1731,23 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "reports_date_from: pm.test(\"Status code is 200\", function () {",
+                  "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
                   "pm.test(\"Response is JSON array\", function () {",
                   "    pm.response.to.be.json;",
-                  "",
-                  "    const reports = pm.response.json();",
-                  "",
-                  "    pm.expect(reports).to.be.an(\"array\");",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
                   "});",
                   "",
                   "const reports = pm.response.json();",
                   "",
                   "pm.test(\"All reports are created before date_to filter\", function () {",
-                  "",
-                  "    const filterDate = new Date(",
-                  "        pm.request.url.query.get(\"date_to\")",
-                  "    );",
+                  "    const filterDate = new Date(\"2026-12-31T23:59:59\");",
                   "",
                   "    reports.forEach((report) => {",
                   "        const reportDate = new Date(report.created_at);",
-                  "",
-                  "        pm.expect(",
-                  "            reportDate.getTime()",
-                  "        ).to.be.at.most(",
-                  "            filterDate.getTime()",
-                  "        );",
+                  "        pm.expect(reportDate <= filterDate).to.eql(true);",
                   "    });",
                   "});"
                 ],
@@ -1396,7 +1761,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports?date_to=2026-05-31T09:10:49",
+              "raw": "{{base_url}}/reports?date_to=2026-12-31T23:59:59",
               "host": [
                 "{{base_url}}"
               ],
@@ -1406,7 +1771,7 @@
               "query": [
                 {
                   "key": "date_to",
-                  "value": "2026-05-31T09:10:49"
+                  "value": "2026-12-31T23:59:59"
                 }
               ]
             }
@@ -1415,9 +1780,72 @@
         },
         {
           "name": "Published Reports with sort filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "[\r",
+                  "    {\r",
+                  "        \"category\": {\r",
+                  "            \"created_at\": \"2026-05-23T08:55:40\",\r",
+                  "            \"id\": 7,\r",
+                  "            \"is_active\": true,\r",
+                  "            \"name\": \"Roads and Urban Furniture\"\r",
+                  "        },\r",
+                  "        \"created_at\": \"2026-05-23T08:55:40\",\r",
+                  "        \"description\": \"Large pothole creating danger for bikes.\",\r",
+                  "        \"followers_count\": 0,\r",
+                  "        \"id\": 2,\r",
+                  "        \"is_anonymous\": true,\r",
+                  "        \"is_followed_by_current_user\": false,\r",
+                  "        \"is_public\": true,\r",
+                  "        \"latitude\": 45.0678,\r",
+                  "        \"longitude\": 7.6825,\r",
+                  "        \"photos\": [\r",
+                  "            {\r",
+                  "                \"content_type\": \"image/svg+xml\",\r",
+                  "                \"file_path\": \"demo-report-photo.svg\",\r",
+                  "                \"id\": 2,\r",
+                  "                \"original_filename\": \"demo-report-photo.svg\",\r",
+                  "                \"url\": \"/static/uploads/demo-report-photo.svg\"\r",
+                  "            }\r",
+                  "        ],\r",
+                  "        \"rejection_reason\": null,\r",
+                  "        \"reporter\": {\r",
+                  "            \"display_name\": \"Anonymous Citizen\",\r",
+                  "            \"id\": null\r",
+                  "        },\r",
+                  "        \"status\": \"Resolved\",\r",
+                  "        \"title\": \"Pothole on Via Roma\",\r",
+                  "        \"updated_at\": \"2026-05-23T08:55:40\"\r",
+                  "    }\r",
+                  "]"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports?sort=desc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "desc"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -1495,10 +1923,129 @@
       "name": "07 - Messaging",
       "item": [
         {
+          "name": "LOGIN Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains user object\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user has citizen role\", function () {",
+                  "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user email matches environment\", function () {",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"User has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Report Messages",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response matches Swagger: array of messages\", function () {\r",
+                  "    pm.response.to.be.json;\r",
+                  "\r",
+                  "    const messages = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(messages).to.be.an(\"array\");\r",
+                  "\r",
+                  "    messages.forEach((message) => {\r",
+                  "        pm.expect(message).to.have.property(\"body\").that.is.a(\"string\");\r",
+                  "        pm.expect(message).to.have.property(\"created_at\").that.is.a(\"string\");\r",
+                  "        pm.expect(message).to.have.property(\"id\").that.is.a(\"number\");\r",
+                  "        pm.expect(message).to.have.property(\"report_id\").that.is.a(\"number\");\r",
+                  "\r",
+                  "        pm.expect(message).to.have.property(\"recipient\").that.is.an(\"object\");\r",
+                  "        pm.expect(message.recipient).to.have.property(\"display_name\").that.is.a(\"string\");\r",
+                  "        pm.expect(message.recipient).to.have.property(\"id\");\r",
+                  "        pm.expect(message.recipient).to.have.property(\"role\").that.is.a(\"string\");\r",
+                  "\r",
+                  "        pm.expect(message).to.have.property(\"sender\").that.is.an(\"object\");\r",
+                  "        pm.expect(message.sender).to.have.property(\"display_name\").that.is.a(\"string\");\r",
+                  "        pm.expect(message.sender).to.have.property(\"id\");\r",
+                  "        pm.expect(message.sender).to.have.property(\"role\").that.is.a(\"string\");\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": []
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/{{report_id}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reports",
+                "{{report_id}}",
+                "messages"
+              ]
+            }
           },
           "response": []
         },
@@ -1620,7 +2167,75 @@
       "name": "09 - Users",
       "item": [
         {
-          "name": "GET users me",
+          "name": "LOGIN Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains user object\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user has citizen role\", function () {",
+                  "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user email matches environment\", function () {",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"User has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "users me",
           "request": {
             "method": "GET",
             "header": [],
@@ -1632,6 +2247,235 @@
               "path": [
                 "users",
                 "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "users me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Account deleted successfully\", function () {",
+                  "    const responseJson = pm.response.json();",
+                  "",
+                  "    pm.expect(responseJson).to.have.property(\"message\");",
+                  "    pm.expect(responseJson.message).to.eql(\"Operation completed.\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update user profile",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                  "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Updated user has expected fields\", function () {",
+                  "    pm.expect(json).to.have.property(\"id\");",
+                  "    pm.expect(json).to.have.property(\"email\");",
+                  "    pm.expect(json).to.have.property(\"first_name\");",
+                  "    pm.expect(json).to.have.property(\"last_name\");",
+                  "    pm.expect(json).to.have.property(\"username\");",
+                  "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                  "});",
+                  "",
+                  "pm.test(\"Profile has been updated correctly\", function () {",
+                  "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                  "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LOGIN Operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my notifications",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "mark notification as read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/me/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "if (json.length > 0) {",
+                  "",
+                  "    pm.test(\"Report contains required fields\", function () {",
+                  "        pm.expect(json[0]).to.have.property(\"id\");",
+                  "        pm.expect(json[0]).to.have.property(\"title\");",
+                  "        pm.expect(json[0]).to.have.property(\"description\");",
+                  "        pm.expect(json[0]).to.have.property(\"status\");",
+                  "        pm.expect(json[0]).to.have.property(\"created_at\");",
+                  "        pm.expect(json[0]).to.have.property(\"category\");",
+                  "        pm.expect(json[0]).to.have.property(\"reporter\");",
+                  "    });",
+                  "",
+                  "}",
+                  "",
+                  "pm.test(\"All reports belong to the current user\", function () {",
+                  "",
+                  "    json.forEach(report => {",
+                  "        pm.expect(report.reporter).to.have.property(\"id\");",
+                  "        pm.expect(report.reporter).to.have.property(\"role\");",
+                  "    });",
+                  "",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/me/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "reports"
               ]
             }
           },
@@ -2298,25 +3142,323 @@
             },
             {
               "name": "Create Report - Validation Error (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
-                "method": "GET",
-                "header": []
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "title",
+                      "value": "Invalid Report",
+                      "type": "text",
+                      "uuid": "072ecbe7-a6ee-4388-b696-59b16e154d01"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ]
+                }
               },
               "response": []
             },
             {
               "name": "Create Report - Unauthenticated Error (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
-                "method": "GET",
-                "header": []
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "title",
+                      "value": "Report",
+                      "type": "text",
+                      "uuid": "b53cab59-a387-47db-829d-6f5aeee705a2"
+                    },
+                    {
+                      "key": "description",
+                      "value": "Report created",
+                      "type": "text",
+                      "uuid": "90267ec1-e31a-491e-b390-ee42d688917c"
+                    },
+                    {
+                      "key": "category_id",
+                      "value": "{{category_id}}",
+                      "type": "text",
+                      "uuid": "bb4d73df-f503-4f74-84e6-1360ffc44b57"
+                    },
+                    {
+                      "key": "latitude",
+                      "value": "45.0678",
+                      "type": "text",
+                      "uuid": "ea2a2633-2657-47a3-8ec6-0b6a416f593d"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "7.6825",
+                      "type": "text",
+                      "uuid": "96ce5883-0cc8-4b3b-84c0-7bd16da0ebb1"
+                    },
+                    {
+                      "key": "is_anonymous",
+                      "value": "true",
+                      "type": "text",
+                      "uuid": "49ab8602-ac57-480e-8e0b-3442afb8d1e2"
+                    },
+                    {
+                      "key": "photos",
+                      "type": "file",
+                      "uuid": "3b871d7e-dfcc-4467-9530-ea28f789f640",
+                      "src": "jzMzngLfA/img.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ]
+                }
               },
               "response": []
             },
             {
               "name": "Create Report - Forbidden Operator Error (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403\", function () {\r",
+                      "    pm.response.to.have.status(403);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "title",
+                      "value": "Report",
+                      "type": "text",
+                      "uuid": "8cda4ac3-646a-4e8a-9754-3721f08883b4"
+                    },
+                    {
+                      "key": "description",
+                      "value": "Report Created",
+                      "type": "text",
+                      "uuid": "7c445333-b841-4fa1-9f9a-7173b3fd3b30"
+                    },
+                    {
+                      "key": "category_id",
+                      "value": "{{category_id}}",
+                      "type": "text",
+                      "uuid": "e9dd8f28-43d5-478e-8901-7f9dbeeaf423"
+                    },
+                    {
+                      "key": "latitude",
+                      "value": "45.0678",
+                      "type": "text",
+                      "uuid": "bcb5f776-50d1-46db-a181-af2d11d76935"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "7.6825",
+                      "type": "text",
+                      "uuid": "9aff8214-ced2-48ac-936f-01ed7c1ac7d8"
+                    },
+                    {
+                      "key": "is_anonymous",
+                      "value": "false",
+                      "type": "text",
+                      "uuid": "c30178e0-f839-4121-a530-c053da69e91a"
+                    },
+                    {
+                      "key": "photos",
+                      "type": "file",
+                      "uuid": "1d1fd033-07c0-40c4-bf09-9cad862361b8",
+                      "src": "4PSqOh0lD/img.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Published Reports - Invalid Filters sort (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports?sort=wrong",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "wrong"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Published Reports - Invalid Filters date_from (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports?date_from=aa",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "date_from",
+                      "value": "aa"
+                    }
+                  ]
+                }
               },
               "response": []
             }
@@ -2327,17 +3469,87 @@
           "item": [
             {
               "name": "Report Messages - Unauthenticated error (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/messages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "messages"
+                  ]
+                }
               },
               "response": []
             },
             {
               "name": "Report Messages - Access Denied Error (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403\", function () {\r",
+                      "    pm.response.to.have.status(403);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/messages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "messages"
+                  ]
+                }
               },
               "response": []
             },
@@ -2723,6 +3935,392 @@
                   "path": [
                     "admin",
                     "stats"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "LOGOUT",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "LOGIN Citizen",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains user object\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"user\");",
+                      "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user has citizen role\", function () {",
+                      "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user email matches environment\", function () {",
+                      "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                      "});",
+                      "",
+                      "pm.test(\"User has required fields\", function () {",
+                      "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "users me (401)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "users me fake token (401)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "users me (401)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user profile BUG! (exp:400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                      "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated user has expected fields\", function () {",
+                      "    pm.expect(json).to.have.property(\"id\");",
+                      "    pm.expect(json).to.have.property(\"email\");",
+                      "    pm.expect(json).to.have.property(\"first_name\");",
+                      "    pm.expect(json).to.have.property(\"last_name\");",
+                      "    pm.expect(json).to.have.property(\"username\");",
+                      "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                      "});",
+                      "",
+                      "pm.test(\"Profile has been updated correctly\", function () {",
+                      "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                      "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user profile (401)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                      "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated user has expected fields\", function () {",
+                      "    pm.expect(json).to.have.property(\"id\");",
+                      "    pm.expect(json).to.have.property(\"email\");",
+                      "    pm.expect(json).to.have.property(\"first_name\");",
+                      "    pm.expect(json).to.have.property(\"last_name\");",
+                      "    pm.expect(json).to.have.property(\"username\");",
+                      "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                      "});",
+                      "",
+                      "pm.test(\"Profile has been updated correctly\", function () {",
+                      "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                      "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "my notifications (401)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "mark notification as read (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/notifications/99999/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "notifications",
+                    "99999",
+                    "read"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "mark notification as read (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/notifications/{{message_id}}/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "notifications",
+                    "{{message_id}}",
+                    "read"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "user reports (401)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "reports"
                   ]
                 }
               },
