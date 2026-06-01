@@ -92,8 +92,8 @@ Suggested test file: `test_parse_date.py`
 Prototype: `parse_date(value: str | None) -> datetime | None`
 
 ### Requirements
-Eseguire il parsing di una data in formato ISO-8601.
-Se la data non è rappresentata in un formato valido, viene lanciata un'eccezione.
+- Eseguire il parsing di una data in formato ISO-8601.
+- Se la data non è rappresentata in un formato valido, viene lanciata un'eccezione.
 Se la data è nulla, viene restituito un valore nullo.
 
 ### Criterion
@@ -157,25 +157,25 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 - current_status
 
 ### Predicate
-- current_status == "Pending Approval" --> valid state
-- current_status == "Assigned" --> valid state
-- current_status == "In Progress" --> valid state
-- current_status == "Suspended" --> valid state
-- current_status == "Rejected" --> valid state
-- current_status == "Resolved" --> valid state
-- current_status == Null--> invalid type/value
+- current_status == "Pending Approval" --> stato valido
+- current_status == "Assigned" --> stato valido
+- current_status == "In Progress" --> stato valido
+- current_status == "Suspended" --> stato valido
+- current_status == "Rejected" --> stato valido
+- current_status == "Resolved" --> stato valido
+- current_status == Null--> tipo/valore non valido
 
 ### Criterion
 - next_status
 
 ### Predicate
-- next_status == "Pending Approval" --> valid state
-- next_status == "Assigned" --> valid state
-- next_status == "In Progress" --> valid state
-- next_status == "Suspended" --> valid state
-- next_status == "Rejected" --> valid state
-- next_status == "Resolved" --> valid state
-- next_status == Null --> invalid type/value
+- next_status == "Pending Approval" --> stato valido
+- next_status == "Assigned" --> stato valido
+- next_status == "In Progress" --> stato valido
+- next_status == "Suspended" --> stato valido
+- next_status == "Rejected" --> stato valido
+- next_status == "Resolved" --> stato valido
+- next_status == Null --> tipo/valore non valido
 
 ### Equivalence Classes
 #### Per `current_status`
@@ -200,48 +200,48 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 |EC13| "Resolved"|
 |EC14| NUll|
 
-### Combinations of Equivalence Classes
-- EC1 * EC7 -> valid
-- EC1 * EC8 -> valid
-- EC1 * EC9 -> invalid
-- EC1 * EC10 -> invalid
-- EC1 * EC11 -> valid
-- EC1 * EC12 -> invalid
+### Equivalence Classes
+- EC1 * EC7 -> valido
+- EC1 * EC8 -> valido
+- EC1 * EC9 -> invalido
+- EC1 * EC10 -> invalido
+- EC1 * EC11 -> valido
+- EC1 * EC12 -> invalido
 
-- EC2 * EC7 -> invalid
-- EC2 * EC8 -> valid
-- EC2 * EC9 -> valid
-- EC2 * EC10 -> valid
-- EC2 * EC11 -> invalid
-- EC2 * EC12 -> valid
+- EC2 * EC7 -> invalido
+- EC2 * EC8 -> valido
+- EC2 * EC9 -> valido
+- EC2 * EC10 -> valido
+- EC2 * EC11 -> invalido
+- EC2 * EC12 -> valido
 
-- EC3 * EC7 -> invalid
-- EC3 * EC8 -> invalid
-- EC3 * EC9 -> valid
-- EC3 * EC10 -> valid
-- EC3 * EC11 -> invalid
-- EC3 * EC12 -> valid
+- EC3 * EC7 -> invalido
+- EC3 * EC8 -> invalido
+- EC3 * EC9 -> valido
+- EC3 * EC10 -> valido
+- EC3 * EC11 -> invalido
+- EC3 * EC12 -> valido
 
-- EC4 * EC7 -> invalid
-- EC4 * EC8 -> invalid
-- EC4 * EC9 -> valid
-- EC4 * EC10 -> valid
-- EC4 * EC11 -> invalid
-- EC4 * EC12 -> valid
+- EC4 * EC7 -> invalido
+- EC4 * EC8 -> invalido
+- EC4 * EC9 -> valido
+- EC4 * EC10 -> valido
+- EC4 * EC11 -> invalido
+- EC4 * EC12 -> valido
 
-- EC5 * EC7 -> invalid
-- EC5 * EC8 -> invalid
-- EC5 * EC9 -> invalid
-- EC5 * EC10 -> invalid
-- EC5 * EC11 -> valid
-- EC5 * EC12 -> invalid
+- EC5 * EC7 -> invalido
+- EC5 * EC8 -> invalido
+- EC5 * EC9 -> invalido
+- EC5 * EC10 -> invalido
+- EC5 * EC11 -> valido
+- EC5 * EC12 -> invalido
 
-- EC6 * EC7 -> invalid
-- EC6 * EC8 -> invalid
-- EC6 * EC9 -> invalid
-- EC6 * EC10 -> invalid
-- EC6 * EC11 -> invalid
-- EC6 * EC12 -> valid
+- EC6 * EC7 -> invalido
+- EC6 * EC8 -> invalido
+- EC6 * EC9 -> invalido
+- EC6 * EC10 -> invalido
+- EC6 * EC11 -> invalido
+- EC6 * EC12 -> valido
 
 ### Test Cases
 
@@ -288,7 +288,7 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 | TC39 | None             | None              | EC7, EC14    | ValidationError |//|
 
 ### Note
-- Abbiamo valutato di aggiungere i boundary ma non li abbiamo inseriti poichè qualunque valore al di fuori del enum non può essere inserito 
+- Abbiamo ragionaro se aggiungere o meno i boundary ma non li abbiamo inseriti poichè qualunque valore al di fuori del enum non può essere inserito. 
 
 
 ## 4 `participium.services.report_service.ReportService.create_report`
@@ -349,113 +349,113 @@ La creazione di un report è considerata valida solo se tutti i dati richiesti r
 
 #### Predicate
 
-* valid persisted user --> valid
+* utente persistente e valido --> valido
 
 ### Criterion: `category_id`
 
 #### Predicate
 
-* active and existing ID --> valid
-* missing (`None`) --> invalid
-* malformed (e.g., non-numeric string) --> invalid
-* unknown (not in DB) --> invalid
-* inactive category --> invalid
+* ID esistente e valido --> valido
+* Mancante (`None`) --> invalido
+* Mal formattato (e.g., Stringa non numerica) --> invalido
+* Sconosciuto (non presente in DB) --> invalido
+* categoria inattiva --> invalido
 
 ### Criterion: `title`
 #### Predicate
 
-* provided (non-empty string) --> valid
-* missing (`None` or empty) --> invalid
+* fornito (Stringa non vuota) --> valido
+* mancante (`None` o vuota) --> invalido
 
 
 ### Criterion: `description`
 
 #### Predicate
 
-* provided (non-empty string) --> valid
-* missing (`None` or empty) --> invalid
+* fornito (Stringa non vuota) --> valido
+* mancante (`None` o vuota) --> invalido
 
 ### Criterion: `latitude`
 
 #### Predicate
 
-* valid numeric (float or convertible string) --> valid
-* missing (`None`) --> invalid
-* non-numeric string --> invalid
+* valore numerico valido (float o stringa convertibile) --> valido
+* mancante (`None`) --> invalido
+* stringa non numerica --> invalido
 
 
 ### Criterion: `longitude`
 
 #### Predicate
 
-* valid numeric (float or convertible string) --> valid
-* missing (`None`) --> invalid
-* non-numeric string --> invalid
+* valore numerico valido (float o stringa convertibile) --> valido
+* mancante (`None`) --> invalido
+* stringa non numerica --> invalido
 
 ### Criterion: `photos`
 
 #### Predicate
 
-* contains 1 to 3 valid photos --> valid
-* contains 0 valid photos --> invalid
-* contains > 3 valid photos --> invalid
+* contiene 1-3 foto valide --> valido
+* contiene 0 foto valide --> invalido
+* contiene > 3 foto valide --> invalido
 
 
 ### Criterion: `is_anonymous`
 
 #### Predicate
 
-* False --> valid
-* True --> valid
+* False --> valido
+* True --> valido
 
 ### Equivalence Classes
 
 #### Per `reporter`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC1 | Valid persisted user |
+| EC1 | Utente persistente e valido |
 
 #### Per `category_id`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC2 | Valid active category ID |
-| EC3 | Missing (`None`) |
-| EC4 | Malformed string |
-| EC5 | Unknown ID |
-| EC6 | Inactive category ID |
+| EC2 | ID categoria valido e attivo |
+| EC3 | Mancante (`None`) |
+| EC4 | Stringa mal formattata |
+| EC5 | ID sconosciuto |
+| EC6 | ID categoria inattiva |
 
 #### Per `title`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC7 | Valid string |
-| EC8 | Missing (`None` or "") |
+| EC7 | Stringa valida |
+| EC8 | Mancante (`None` or "") |
 
 #### Per `description`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC9 | Valid string |
-| EC10 | Missing (`None` or "") |
+| EC9 | Stringa valida |
+| EC10 | Mancante (`None` or "") |
 
 #### Per `latitude`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC11 | Valid numeric |
-| EC12 | Missing (`None`) |
-| EC13 | Non-numeric |
+| EC11 | Valore numerico valido |
+| EC12 | Mancante (`None`) |
+| EC13 | Stringa non numerica |
 
 #### Per `longitude`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC14 | Valid numeric |
-| EC15 | Missing (`None`) |
-| EC16 | Non-numeric |
+| EC14 | Valore numerico valido |
+| EC15 | Mancante (`None`) |
+| EC16 | Stringa non numerica |
 
 #### Per `photos`
 | EC-ID | Description |
 | :--- | :---------- |
-| EC17 | 1 to 3 photos |
-| EC18 | 0 photos |
-| EC19 | > 3 photos |
+| EC17 | 1-3 foto valide |
+| EC18 | 0 foto valide |
+| EC19 | > 3 foto valide |
 
 #### Per `is_anonymous`
 | EC-ID | Description |
@@ -463,21 +463,21 @@ La creazione di un report è considerata valida solo se tutti i dati richiesti r
 | EC20 | False |
 | EC21 | True |
 
-### Combinations of Equivalence Classes
+### Equivalence Classes
 
-* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 --> Allowed (Public Report)
-* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC21 --> Allowed (Anonymous Report)
-* EC3 × All valid --> Forbidden
-* EC4 × All valid --> Forbidden
-* EC5 × All valid --> Forbidden
-* EC6 × All valid --> Forbidden
-* EC8 × All valid --> Forbidden
-* EC10 × All valid --> Forbidden
-* EC12 × All valid --> Forbidden
-* EC13 × All valid --> Forbidden
-* EC15 × All valid --> Forbidden
-* EC18 × All valid --> Forbidden
-* EC19 × All valid --> Forbidden
+* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC20 --> Permesso (Report Pubblico)
+* EC1 × EC2 × EC7 × EC9 × EC11 × EC14 × EC17 × EC21 --> Permesso (Report Anonimo)
+* EC3 × tutto valido --> Non permesso
+* EC4 × tutto valido --> Non permesso
+* EC5 × tutto valido --> Non permesso
+* EC6 × tutto valido --> Non permesso
+* EC8 × tutto valido --> Non permesso
+* EC10 × tutto valido --> Non permesso
+* EC12 × tutto valido --> Non permesso
+* EC13 × tutto valido --> Non permesso
+* EC15 × tutto valido --> Non permesso
+* EC18 × tutto valido --> Non permesso
+* EC19 × tutto valido --> Non permesso
 
 ### Test Cases
 
@@ -553,8 +553,8 @@ Prototype: `update_status(report_id: int, operator: User, next_status_value: str
 
 #### Predicate
 
-- `report_id` identifies an existing report → valid
-- `report_id` does not identify an existing report → invalid
+- `report_id` identifica un report esistente → valido
+- `report_id` non identifica un report esistente → invalido
 
 ### Criterion
 
@@ -562,10 +562,10 @@ Prototype: `update_status(report_id: int, operator: User, next_status_value: str
 
 #### Predicate
 
-- `operator` is admin → valid
-- `operator` is operator assigned to the report category → valid
-- `operator` is operator not assigned to the report category → invalid
-- `operator` is not allowed to update statuses → invalid
+- `operator` è un admin → valido
+- `operator` è un operatore assegnato alla categoria del report → valido
+- `operator` è un operatore non assegnato alla categoria del report → invalido
+- `operator` non è autorizzato a aggiornare gli stati → invalido
 
 ### Criterion
 
@@ -573,10 +573,10 @@ Prototype: `update_status(report_id: int, operator: User, next_status_value: str
 
 #### Predicate
 
-- `next_status_value` is one of the allowed status values → valid
-- `next_status_value` is not one of the allowed status values → invalid
+- `next_status_value` è uno dei valori di stato consentiti → valido
+- `next_status_value` non è uno dei valori di stato consentiti → invalido
 
-Valid statuses:
+Stati validi:
 - `Pending Approval`
 - `Assigned`
 - `In Progress`
@@ -590,10 +590,10 @@ Valid statuses:
 
 #### Predicate
 
-- transition allowed by workflow → valid
-- transition not allowed by workflow → invalid
+- transizione ammessa dal workflow → valido
+- transizione non ammessa dal workflow → invalido
 
-Allowed transitions:
+Transizioni consentite:
 - `Pending Approval -> Pending Approval | Assigned | Rejected`
 - `Assigned -> Assigned | In Progress | Suspended | Resolved`
 - `In Progress -> In Progress | Suspended | Resolved`
@@ -608,27 +608,27 @@ La validità delle transizioni di stato è verificata separatamente nel test `te
 
 #### Predicate
 
-- `note is present and not empty`
-- `note is missing or empty`
+- `La nota è presente e non vuota` -> valido
+- `La nota è mancante o vuota` -> valido
 
 
 ### Equivalence Classes
 | EC-ID | Description                                           |
 | ----- | ----------------------------------------------------- |
-| EC1   | Existing report                                       |
-| EC2   | Non-existing report                                   |
+| EC1   | Report Esistente                                      |
+| EC2   | Report Non Esistente                                  |
 | EC3   | Admin                                                 |
-| EC4   | Operator of the same category                         |
-| EC5   | Operator of a different category                      |
-| EC6   | Unauthorized user                                     |
-| EC7   | Valid status value                                    |
-| EC8   | Invalid status value                                  |
-| EC9   | Allowed transition                                    |
-| EC10  | Forbidden transition                                  |
-| EC11  | Note present and not empty |
-| EC12  | Note missing or empty |
+| EC4   | Operatore della stessa categoria                      |
+| EC5   | Operatore di una categoria diversa                    |
+| EC6   | Utente Non Autorizzato                                |
+| EC7   | Valore di Stato Valido                                |
+| EC8   | Valore di Stato Non Valido                            |
+| EC9   | Transizione Consentita                                |
+| EC10  | Transizione Non Consentita                            |
+| EC11  | Nota presente e non vuota                             |
+| EC12  | Nota mancante o vuota                                 |
 
-### Combinations of equivalence classes
+### Equivalence classes
 
 Poiché la funzione presenta diversi input dipendenti tra loro (ad esempio, l’assenza della nota genera un `ValidationError` solo quando `next_status_value` è `Rejected`), è necessario considerare le combinazioni di classi di equivalenza più significative.
 
@@ -647,26 +647,26 @@ Poiché la funzione presenta diversi input dipendenti tra loro (ad esempio, l’
 
 | TC-ID | report_id | operator | next_status_value | note | Expected | Fixture |
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :------ |
-| US1 | existing | admin | `Assigned` | `None` | updated report | existing report in `Pending Approval`, admin user |
-| US2 | existing | same-category operator | `In Progress` | `Working on it` | updated report | existing report in `Assigned`, operator linked to same category |
-| US3 | non-existing | admin | `Assigned` | `None` | `NotFoundError` | no report with given id |
-| US4 | existing | different-category operator | `In Progress` | `None` | `AuthorizationError` | existing report, operator linked to different category |
-| US5 | existing | citizen | `Assigned` | `None` | `AuthorizationError` | existing report, citizen user |
-| US6 | existing | admin | `INVALID_STATUS` | `None` | `ValidationError` | existing report, admin user |
-| US7 | existing | admin | `Resolved` | `None` | `ValidationError` | existing report currently in `Pending Approval` |
-| US8 | existing | admin | `Rejected` | `Duplicate report` | updated report | existing report in `Pending Approval`, admin user |
-| US9 | existing | admin | `Rejected` | `None` | `ValidationError` | existing report in `Pending Approval`, admin user |
+| US1 | existing | admin | `Assigned` | `None` | updated report | report esistente in `Pending Approval`, admin user |
+| US2 | existing | same-category operator | `In Progress` | `Working on it` | updated report | report esistente in `Assigned`, operatore assegnato alla stessa categoria |
+| US3 | non-existing | admin | `Assigned` | `None` | `NotFoundError` | nessun report con l'ID specificato |
+| US4 | existing | different-category operator | `In Progress` | `None` | `AuthorizationError` | report esistente, operatore assegnato a una categoria diversa |
+| US5 | existing | citizen | `Assigned` | `None` | `AuthorizationError` | report esistente, ma lo user è il cittadino |
+| US6 | existing | admin | `INVALID_STATUS` | `None` | `ValidationError` | report esistente, ma lo user è l'admin |
+| US7 | existing | admin | `Resolved` | `None` | `ValidationError` | report esistente attualmente in `Pending Approval` |
+| US8 | existing | admin | `Rejected` | `Duplicate report` | updated report | report esistente attialmente in `Pending Approval`, lo user è l'admin |
+| US9 | existing | admin | `Rejected` | `None` | `ValidationError` | report esistente attialmente in `Pending Approval`, lo user è l'admin |
 
-### Boundary: status value and rejection note
+### Boundary: valori di stato e note
 
 | TC-ID | current_status | next_status_value | note | Boundary covered | Expected |
 | :---- | :------------- | :---------------- | :--- | :--------------- | :------- |
-| USB1 | `Pending Approval` | `Assigned` | `None` | valid status value | success |
-| USB2 | `Pending Approval` | `INVALID` | `None` | invalid status value | `ValidationError` |
-| USB3 | `Pending Approval` | `None` | `None` | null status value | `ValidationError` |
-| USB4 | `Pending Approval` | `Rejected` | `"r"` | minimum non-empty rejection note | success |
-| USB5 | `Pending Approval` | `Rejected` | `""` | empty rejection note | `ValidationError` |
-| USB6 | `Pending Approval` | `Rejected` | `None` | null rejection note | `ValidationError` |
+| USB1 | `Pending Approval` | `Assigned` | `None` | valore dello stato valido | success |
+| USB2 | `Pending Approval` | `INVALID` | `None` | valore dello stato non valido | `ValidationError` |
+| USB3 | `Pending Approval` | `None` | `None` | valore dello stato null | `ValidationError` |
+| USB4 | `Pending Approval` | `Rejected` | `"r"` | nota di rifiuto minima non vuota | success |
+| USB5 | `Pending Approval` | `Rejected` | `""` | nota di rifiuto vuota | `ValidationError` |
+| USB6 | `Pending Approval` | `Rejected` | `None` | nota di rifiuto null | `ValidationError` |
 
 Poiché le regole di transizione sono testate separatamente, questi boundary test si concentrano solo sulla validità di `next_status_value` e della `note`.
 
@@ -705,9 +705,9 @@ Non viene generata alcuna eccezione di dominio documentata.
 
 #### Predicate
 
-- `category_id is None` → no category filter
-- `category_id` identifies an existing category with matching public reports → valid filtered result
-- `category_id` identifies no matching public reports → valid empty result
+- `category_id is None` → nesun filtro per categoria
+- `category_id` identifica una categoria esistente con segnalazioni pubbliche corrispondenti → risultato filtrato valido
+- `category_id` non identifica alcuna segnalazione pubblica corrispondente → risultato vuoto valido
 
 ### Criterion
 
@@ -715,9 +715,9 @@ Non viene generata alcuna eccezione di dominio documentata.
 
 #### Predicate
 
-- `status is None` → no status filter
-- `status` is a valid report status with matching public reports → valid filtered result
-- `status` is a valid report status with no matches → valid empty result
+- `status is None` → nesun filtro per stato
+- `status` è uno stato di segnalazione valido con segnalazioni pubbliche corrispondenti → risultato filtrato valido
+- `status` è uno stato di segnalazione valido senza corrispondenze → risultato vuoto valido
 
 ### Criterion
 
@@ -725,9 +725,9 @@ Non viene generata alcuna eccezione di dominio documentata.
 
 #### Predicate
 
-- `date_from is None` → no lower bound
-- `date_from` provided and matching reports exist on/after it → valid filtered result
-- `date_from` provided and no reports satisfy it → valid empty result
+- `date_from is None` → nessun limite inferiore
+- `date_from` è fornito e le segnalazioni corrispondenti esistono in quella data o successivamente → risultato filtrato valido
+- `date_from` è fornito e nessuna segnalazione soddisfa il criterio → risultato vuoto valido
 
 ### Criterion
 
@@ -735,20 +735,20 @@ Non viene generata alcuna eccezione di dominio documentata.
 
 #### Predicate
 
-- `date_to is None` → no upper bound
-- `date_to` provided and matching reports exist on/before it → valid filtered result
-- `date_to` provided and no reports satisfy it → valid empty result
+- `date_to is None` → nessun limite superiore
+- `date_to` è fornito e le segnalazioni corrispondenti esistono in quella data o precedentemente → risultato filtrato valido
+- `date_to` è fornito e nessuna segnalazione soddisfa il criterio → risultato vuoto valido
 
 ### Criterion
 
-- `date_from` / `date_to` interval
+- intervallo tra `date_from` e `date_to`
 
 #### Predicate
 
-- both omitted → no date filter
-- valid interval with matches → valid filtered result
-- valid interval without matches → valid empty result
-- `date_from > date_to` → invalid logical interval, expected behavior to be verified from implementation
+- entrambi omessi → nessun filtro per data
+- intervallo valido con corrispondenze → risultato filtrato valido
+- intervallo valido senza corrispondenze → risultato vuoto valido
+- `date_from > date_to` → intervallo logico non valido, comportamento atteso da verificare dall'implementazione
 
 ### Criterion
 
@@ -756,87 +756,86 @@ Non viene generata alcuna eccezione di dominio documentata.
 
 #### Predicate
 
-- `sort == "desc"` → valid descending order
-- `sort == "asc"` → valid ascending order
+- `sort == "desc"` → ordinamento decrescente valido
+- `sort == "asc"` → ordinamento crescente valido
 
 ### Equivalence Classes
 
 | EC-ID | Description                                                                |
 | ----- | -------------------------------------------------------------------------- |
-| EC1   | `category_id` is `None`                                                    |
-| EC2   | Existing category with matching results                                    |
-| EC3   | Category with no matches / non-existing category producing an empty result |
-| EC4   | `status` is `None`                                                         |
-| EC5   | Valid status with matching results                                         |
-| EC6   | Valid status with no matching results                                      |
-| EC7   | `date_from` is `None`                                                      |
-| EC8   | Valid lower bound with matching results                                    |
-| EC9   | Valid lower bound with no matching results                                 |
-| EC10  | `date_to` is `None`                                                        |
-| EC11  | Valid upper bound with matching results                                    |
-| EC12  | Valid upper bound with no matching results                                 |
-| EC13  | No interval specified                                                      |
-| EC14  | Valid interval with matching results                                       |
-| EC15  | Valid interval without matching results                                    |
-| EC16  | Invalid logical interval (`date_from > date_to`)                           |
+| EC1   | `category_id` è `None`                                                    |
+| EC2   | Categoria esistente con risultati corrispondenti                            |
+| EC3   | Categoria senza corrispondenze / categoria non esistente che produce un risultato vuoto |
+| EC4   | `status` è `None`                                                         |
+| EC5   | Stato valido con risultati corrispondenti                                     |
+| EC6   | Stato valido senza risultati corrispondenti                                  |
+| EC7   | `date_from` è `None`                                                      |
+| EC8   | Limite inferiore valido con risultati corrispondenti                        |
+| EC9   | Limite inferiore valido senza risultati corrispondenti                       |
+| EC10  | `date_to` è `None`                                                        |
+| EC11  | Limite superiore valido con risultati corrispondenti                        |
+| EC12  | Limite superiore valido senza risultati corrispondenti                       |
+| EC13  | Nessun intervallo specificato                                                      |
+| EC14  | Intervallo valido con risultati corrispondenti                                       |
+| EC15  | Intervallo valido senza risultati corrispondenti                                    |
+| EC16  | Intervallo logico non valido (`date_from > date_to`)                           |
 | EC17  | `sort = "desc"`                                                            |
 | EC18  | `sort = "asc"`                                                             |
-| EC19  | Invalid or unsupported sort value                                          |
+| EC19  | valore di ordinamento non valido o non supportato                                          |
 
 
-### Useful combinations of equivalence classes
+### Equivalence classes
+Dato che la funzione supporta più filtri opzionali, le combinazioni devono coprire il comportamento di filtraggio e ordinamento.
 
-Since the function supports multiple optional filters, combinations must cover filtering and ordering behavior.
-
-- `EC1 × EC4 × EC13 × EC17` → all public reports, descending → valid
-- `EC2 × EC4 × EC13 × EC17` → category-only filter → valid
-- `EC1 × EC5 × EC13 × EC17` → status-only filter → valid
-- `EC2 × EC5 × EC13 × EC17` → category + status filter → valid
-- `EC1 × EC4 × EC14 × EC17` → date interval with matches → valid
-- `EC1 × EC4 × EC15 × EC17` → date interval without matches → valid (empty list)
-- `EC1 × EC4 × EC13 × EC18` → ascending order → valid
-- `EC3 × EC4 × EC13 × EC17` → empty result due to category filter → valid (empty list)
-- `EC1 × EC6 × EC13 × EC17` → empty result due to status filter → valid (empty list)
-- `EC16` → `date_from > date_to` → invalid logical interval → implementation-defined behavior
+- `EC1 × EC4 × EC13 × EC17` → tutti i report pubblici, ordinamento decrescente → valido
+- `EC2 × EC4 × EC13 × EC17` → filtro solo per categoria → valido
+- `EC1 × EC5 × EC13 × EC17` → filtro solo per stato → valido
+- `EC2 × EC5 × EC13 × EC17` → filtro per categoria e stato → valido
+- `EC1 × EC4 × EC14 × EC17` → intervallo di date con corrispondenze → valido
+- `EC1 × EC4 × EC15 × EC17` → intervallo di date senza corrispondenze → valido (lista vuota)
+- `EC1 × EC4 × EC13 × EC18` → ordinamento crescente → valido
+- `EC3 × EC4 × EC13 × EC17` → risultato vuoto a causa del filtro di categoria → valido (lista vuota)
+- `EC1 × EC6 × EC13 × EC17` → risultato vuoto a causa del filtro di stato → valido (lista vuota)
+- `EC16` → `date_from > date_to` → intervallo logico non valido → comportamento definito dall'implementazione
 
 | TC-ID | category_id | status | date_from | date_to | sort | Expected | Fixture |
 | :---- | :---------- | :----- | :-------- | :------ | :--- | :------- | :------ |
-| PR1 | `None` | `None` | `None` | `None` | `desc` | all public reports, newest first | dataset with multiple public reports on different dates |
-| PR2 | valid category with matches | `None` | `None` | `None` | `desc` | only reports of that category | dataset with reports in multiple categories |
-| PR3 | `None` | valid status with matches | `None` | `None` | `desc` | only reports with that status | dataset with reports in multiple statuses |
-| PR4 | valid category with matches | valid status with matches | `None` | `None` | `desc` | only reports matching both filters | dataset with cross-combinations of category and status |
-| PR5 | `None` | `None` | valid lower bound with matches | `None` | `desc` | only reports on/after `date_from` | reports before and after lower boundary |
-| PR6 | `None` | `None` | `None` | valid upper bound with matches | `desc` | only reports on/before `date_to` | reports before and after upper boundary |
-| PR7 | `None` | `None` | valid interval with matches | valid interval with matches | `desc` | reports within interval | reports inside and outside interval |
-| PR8 | `None` | `None` | `None` | `None` | `asc` | all public reports, oldest first | dataset with multiple public reports on different dates |
-| PR9 | category with no matches | `None` | `None` | `None` | `desc` | empty list | dataset with no reports in selected category |
-| PR10 | `None` | valid status with no matches | `None` | `None` | `desc` | empty list | dataset with no reports in selected status |
-| PR11 | `None` | `None` | valid interval without matches | valid interval without matches | `desc` | empty list | dataset fully outside selected interval |
-| PR12 | `None` | `None` | later date | earlier date | `desc` | behavior to verify from implementation | dataset with multiple public reports |
+| PR1 | `None` | `None` | `None` | `None` | `desc` | tutti i report pubblici, i più recenti per primi | dataset con più report pubblici in date differenti |
+| PR2 | categoria valida con corrispondenze | `None` | `None` | `None` | `desc` | solo report della categoria selezionata | dataset con più report nella categoria selezionata |
+| PR3 | `None` | stato valido con corrispondenze | `None` | `None` | `desc` | solo report dello stato selezionato | dataset con più report nello stato selezionato |
+| PR4 | category valida con corrispondenze | status valido con corrispondenze | `None` | `None` | `desc` | solo report che corrispondono a entrambi i filtri | dataset con combinazioni di categoria e stato |
+| PR5 | `None` | `None` | limite inferiore valido con corrispondenze | `None` | `desc` | solo report successivi al limite inferiore | dataset con report successivi al limite inferiore |
+| PR6 | `None` | `None` | `None` | limite superiore valido con corrispondenze | `desc` | solo report precedenti al limite superiore | dataset con report precedenti al limite superiore |
+| PR7 | `None` | `None` | limite inferiore valido con corrispondenze | limite superiore valido con corrispondenze | `desc` | report corrispondenze all'interno dell'intervallo | dataset con report all'interno dell'intervallo |
+| PR8 | `None` | `None` | `None` | `None` | `asc` | tutti i report pubblici, i meno recenti per primi | dataset con più report pubblici in date differenti |
+| PR9 | category valida senza corrispondenze | `None` | `None` | `None` | `desc` | empty list | dataset senza report nella categoria selezionata |
+| PR10 | `None` | status valido senza corrispondenze | `None` | `None` | `desc` | empty list | dataset con nessun report nello stato selezionato |
+| PR11 | `None` | `None` | limite inferiore valido senza corrispondenze | limite superiore valido senza corrispondenze | `desc` | empty list | dataset completamente fuori dall'intervallo selezionato |
+| PR12 | `None` | `None` | data successiva | data precedente | `desc` | comportamento da verificare dall'implementazione | dataset con report pubblici multipli |
 
 ### Boundary: `date_from`
 
 | TC-ID | date_from | Report creation date | Boundary covered | Expected |
 | :---- | :-------- | :------------------- | :--------------- | :------- |
-| PRB1 | `2026-04-10` | `2026-04-10` | exact lower boundary | included |
-| PRB2 | `2026-04-10` | `2026-04-11` | immediately above | included |
-| PRB3 | `2026-04-10` | `2026-04-09` | immediately below | excluded |
+| PRB1 | `2026-04-10` | `2026-04-10` | exact lower boundary | incluso |
+| PRB2 | `2026-04-10` | `2026-04-11` | immediately above | incluso |
+| PRB3 | `2026-04-10` | `2026-04-09` | immediately below | escluso |
 
 ### Boundary: `date_to`
 
 | TC-ID | date_to | Report creation date | Boundary covered | Expected |
 | :---- | :------ | :------------------- | :--------------- | :------- |
-| PRB4 | `2026-04-10` | `2026-04-10` | exact upper boundary | included |
-| PRB5 | `2026-04-10` | `2026-04-09` | immediately below | included |
-| PRB6 | `2026-04-10` | `2026-04-11` | immediately above | excluded |
+| PRB4 | `2026-04-10` | `2026-04-10` | exact upper boundary | incluso |
+| PRB5 | `2026-04-10` | `2026-04-09` | immediately below | incluso |
+| PRB6 | `2026-04-10` | `2026-04-11` | immediately above | escluso |
 
 ### Boundary: `sort`
 
 | TC-ID | sort | Boundary covered | Expected |
 | :---- | :--- | :--------------- | :------- |
-| PRB7 | `"desc"` | exact accepted value | descending order |
-| PRB8 | `"asc"` | alternative accepted value | ascending order |
-| PRB9 | `"DESC"` | outside accepted set | behavior to verify from implementation |
+| PRB7 | `"desc"` | valore accettato esatto | ordinamento decrescente |
+| PRB8 | `"asc"` | valore accettato alternativo | ordinamento crescente |
+| PRB9 | `"DESC"` | valore al di fuori dell'insieme accettato | comportamento da verificare dall'implementazione |
 
 
 ## 7 `participium.services.messaging_service.MessagingService.send_message`
@@ -862,8 +861,8 @@ Altrimenti, il sistema deve salvare e restituire il Message creato.
 - report
 
 ### Predicate
-- La conversazione associata al report ha almeno un destinatario --> valid  
-- La conversazione associata al report non ha destinatari --> invalid  
+- La conversazione associata al report ha almeno un destinatario --> valido  
+- La conversazione associata al report non ha destinatari --> invalido  
 
 ### Equivalence Classes
 - EC1: La conversazione associata al report ha almeno un destinatario  
@@ -875,8 +874,8 @@ Altrimenti, il sistema deve salvare e restituire il Message creato.
 - sender
 
 ### Predicate
-- Il sender può accedere al thread della conversazione --> valid  
-- Il sender non può accedere al thread della conversazione --> invalid  
+- Il sender può accedere al thread della conversazione --> valido
+- Il sender non può accedere al thread della conversazione --> invalido  
 
 ### Equivalence Classes
 - EC3: Il sender può accedere al thread  
@@ -888,8 +887,8 @@ Altrimenti, il sistema deve salvare e restituire il Message creato.
 - body
 
 ### Predicate
-- Il body, dopo il trimming, non è vuoto --> valid  
-- Il body, dopo il trimming, è vuoto o composto solo da spazi --> invalid  
+- Il body, dopo il trimming, non è vuoto --> valido
+- Il body, dopo il trimming, è vuoto o composto solo da spazi --> invalido  
 
 ### Equivalence Classes
 - EC5: Il body, dopo il trimming, è vuoto o composto solo da spazi  
@@ -897,7 +896,7 @@ Altrimenti, il sistema deve salvare e restituire il Message creato.
 
 ---
 
-### Combinazione delle equivalence classes
+### Equivalence classes
 Dato che la funzione ha più input, è significativo considerare tutte le possibili combinazioni delle equivalence classes.
 
 - EC4 --> AuthorizationError  
@@ -946,8 +945,8 @@ Altrimenti, il sistema deve restituire False.
 - password rispetto a password_hash
 
 ### Predicate
-- password corrisponde a password_hash --> valid  
-- password non corrisponde a password_hash --> invalid  
+- password corrisponde a password_hash --> valido  
+- password non corrisponde a password_hash --> invalido  
 
 ### Equivalence Classes
 - EC1: match tra password-password_hash  
@@ -957,7 +956,7 @@ Altrimenti, il sistema deve restituire False.
 
 | TC-ID | password | password_hash | Expected | Fixture | EC-covered |
 | :---- | :------- | :------------ | :------- | :------ | :--------- |
-| TC-01 | "correct_password" | hash("correct_password") | True | hash valido generato a partire da "correct_password" | EC2, EC4, EC5 |
+| TC-01 | "correct_password" | hash("correct_password") | True | hash valido generato a partire da "correct_password" | EC1, EC4, EC5 |
 | TC-02 | "wrong_password" | hash("correct_password")| False | hash valido generato a partire da "correct_password", no match | EC2, EC4, EC6 |
 
 ---
@@ -993,48 +992,48 @@ Prototype: `create_notification(user: User | None, notification_type: Notificati
 
 | TC-ID | user | notification_type | title | body | report | Expected | Fixture |
 | :---- | :--- | :---------------- | :---- | :--- | :----- | :------- | :------ |
-| CN-01 | User | NotificationType | Title | Body | Report | Notification Object | Valid User and Report Inserted |
-| CN-02 | User | NotificationType | Title | Body | None | Notification Object | Valid User and Report not Inserted |
-| CN-03 | None  | NotificationType | Title | Body | Report | None | None User Provided and Report Inserted |
-| CN-04 | None  | NotificationType | Title | Body | None | None | None User Provided and No Report Inserted |
-| CN-05 | User  | NotificationType | Title | Body | Report | No Exception Raised | Valid User and Report Inserted |
+| CN-01 | User | NotificationType | Title | Body | Report | Notification Object | utente valido e report inserito |
+| CN-02 | User | NotificationType | Title | Body | None | Notification Object | utente valido e report non inserito |
+| CN-03 | None  | NotificationType | Title | Body | Report | None | nessun utente fornito e report inserito |
+| CN-04 | None  | NotificationType | Title | Body | None | None | nessun utente fornito e nessun report inserito |
+| CN-05 | User  | NotificationType | Title | Body | Report | No Exception Raised | utente valido e report inserito |
 
-## Additional Notes
+## Note
 ### Requirements
-R1: If user is not None, a Notification object must be returned.
-R2: If user is None, None must be returned.
-R3: No domain exception is propagated from the method, regardless of input.
-R4: Email delivery failures, if any, are internally swallowed and must not propagate.
+R1: se l'utente è fornito (non None), deve essere restituito un oggetto Notification. 
+R2: se l'utente è None, deve essere restituito None.
+R3: Nessuna eccezione di dominio è propagata dal metodo, indipendentemente dall'input.
+R4: Gli errori di consegna dell'email, se presenti, sono internamente ignorati e non devono essere propagati.
 
 ### Criterion: `user`
 #### Predicate
-- user is a valid persisted User → Notification returned
-- user is None → None returned
+- user è un utente valido e persistente → viene restituito un oggetto Notification
+- user è None → viene restituito None
 
 ### Criterion: `report`
 #### Predicate
-- report is a valid persisted Report → Notification linked to report
-- report is None → Notification not linked to any report
+- report è un Report valido e persistente → viene creato un oggetto Notification associato al report
+- report è None → viene creato un oggetto Notification senza associazione a report
 
 ### Equivalence Classes
 #### Per `user`
-- EC1: valid persisted User
+- EC1: utente valido e persistente
 - EC2: None
 
 #### Per `report`
-- EC3: valid persisted Report
+- EC3: report valido e persistente
 - EC4: None
 
 ### Boundary Cases
-There are no meaningful numeric or string boundaries for this function. The only boundary is the None / non-None distinction on user and report, which is already covered by the equivalence classes.
+Non ci sono boundary significativi per questa funzione. Gli unici casi che potrebbero rientrare nel concetto di boundary sono il caso None/non-None per user e report, ma questi sono già interamenti coperti dalle equivalence classes.
 
 ### Combinations of Equivalence Classes
-Using Each Choice coverage (2 criteria, 2 values each — all combinations are meaningful):
+Dato che la funzione ha più input, è significativo considerare le combinazioni di equivalence classes per verificare il comportamento in scenari diversi.
 
-- EC1 × EC3 → Notification linked to report
-- EC1 × EC4 → Notification with no linked report
-- EC2 × EC3 → None (user is None, report irrelevant)
-- EC2 × EC4 → None (user is None, no report)
+- EC1 × EC3 → Notification associata al report
+- EC1 × EC4 → Notification senza associazione a report
+- EC2 × EC3 → None (l'utente è None, il report è irrilevante)
+- EC2 × EC4 → None (l'utente è None, nessun report)
 
 ## 10 `participium.services.user_service.UserService.update_profile`
 
@@ -1044,62 +1043,62 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 
 | TC-ID | user | username | first_name | last_name | email_notifications_enabled | profile_picture | Expected | Fixture |
 | :---- | :--- | :------- | :--------- | :-------- | :-------------------------- | :-------------- | :------- | :------ |
-| UP-01 | User | None | None | None | None | None | User with no changes | The user profile is existing but no fields are being updated |
-| UP-02 | User | New Unique Username | None | None | None | None | Updated User | The user profile is existing and the username is not already taken |
-| UP-03 | User | Already Taken Username | None | None | None | None | ValidationError | The user profile is existing but the username inserted is already taken |
-| UP-04 | User | None | "Mario" | None | None | None | Updated User | The user profile is existing and the first name is being updated |
-| UP-05 | User | None | None | "Rossi" | None | None | Updated User | The user profile is existing and the last name is being updated |
-| UP-06 | User | None | None | None | False | None | Updated User | The user profile is existing and email notifications are being disabled |
-| UP-07 | User | None | None | None | True | None | Updated User | The user profile is existing and email notifications are being enabled |
-| UP-08 | User | None | None | None | None | Valid FileStorage | Updated User | The user profile is existing and a new profile picture is being uploaded |
-| UP-09 | User | New Unique Username | "Mario" | "Rossi" | True | Valid FileStorage | Updated User | The user profile is existing and all fields are being updated with valid values |
+| UP-01 | User | None | None | None | None | None | utente senza modifiche | il profilo utente esiste ma nessun campo viene aggiornato |
+| UP-02 | User | Nuovo username unico | None | None | None | None | utente aggiornato | il profilo utente esiste e lo username è unico (non ancora preso) |
+| UP-03 | User | username già preso | None | None | None | None | ValidationError | il profilo utente esiste ma lo username è già preso |
+| UP-04 | User | None | "Mario" | None | None | None | utente aggiornato | il profilo utente esiste e il nome viene aggiornato |
+| UP-05 | User | None | None | "Rossi" | None | None | utente aggiornato | il profilo utente esiste e il cognome viene aggiornato |
+| UP-06 | User | None | None | None | False | None | utente aggiornato | il profilo utente esiste e le notifiche email vengono disattivate |
+| UP-07 | User | None | None | None | True | None | utente aggiornato | il profilo utente esiste e le notifiche email vengono attivate |
+| UP-08 | User | None | None | None | None | Valid FileStorage | utente aggiornato | il profilo utente esiste e viene caricata una nuova immagine del profilo |
+| UP-09 | User | New Unique Username | "Mario" | "Rossi" | True | Valid FileStorage | utente aggiornato | il profilo utente esiste e tutti i campi vengono aggiornati con valori validi |
 
-## Additional Notes
+## Note
 ### Requirements
-- R1: The method returns the updated User with all non-None fields applied.
-- R2: Fields passed as None are not modified — the original value is preserved.
-- R3: Raises ValidationError if username is already used by another account.
+- R1: Il metodo restituisce l'utente aggiornato con tutti i campi non None applicati.
+- R2: I campi passati come None non sono modificati —> viene preservato il valore originale.
+- R3: Solleva ValidationError se lo username è già utilizzato da un altro account.
 
 ### Criterion: username
 #### Predicate
-- username is None → field not updated
-- username is a string not taken by any other account → valid, field updated
-- username is a string already taken by another account → invalid, ValidationError
+- username è None → campo non aggiornato, viene preservato lo username originale
+- username è una stringa non utilizzata da alcun altro account → valido, campo aggiornato
+- username è una stringa già utilizzata da un altro account → invalido, ValidationError
 
 ### Criterion: first_name
 #### Predicate
-- first_name is None → field not updated
-- first_name is a non-empty string → valid, field updated
+- first_name è None → campo non aggiornato
+- first_name è una stringa non vuota → valido, campo aggiornato
 
 ### Criterion: last_name
 #### Predicate
-- last_name is None → field not updated
-- last_name is a non-empty string → valid, field updated
+- last_name è None → campo non aggiornato
+- last_name è una stringa non vuota → valido, campo aggiornato
 
 ### Criterion: email_notifications_enabled
 #### Predicate
-- email_notifications_enabled is None → field not updated
-- email_notifications_enabled is True → notifications enabled
-- email_notifications_enabled is False → notifications disabled
+- email_notifications_enabled è None → campo non aggiornato
+- email_notifications_enabled è True → notifiche abilitate
+- email_notifications_enabled è False → notifiche disabilitate
 
 ### Criterion: profile_picture
 #### Predicate
-- profile_picture is None → field not updated
-- profile_picture is a valid FileStorage → valid, picture updated
+- profile_picture è None → campo non aggiornato
+- profile_picture è una valida FileStorage → valido, immagine aggiornata
 
 ### Equivalence Classes
 #### Per username
 - EC1: None
-- EC2: unique new username
-- EC3: already taken username
+- EC2: nuovo username unico
+- EC3: username già preso
 
 #### Per first_name
 - EC4: None
-- EC5: valid string
+- EC5: stringa valida
 
 #### Per last_name
 - EC6: None
-- EC7: valid string
+- EC7: stringa valida
 
 #### Per email_notifications_enabled
 - EC8: None
@@ -1108,20 +1107,20 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 
 #### Per profile_picture
 - EC11: None
-- EC12: valid FileStorage
+- EC12: FileStorage valido
 
 ### Boundary Cases
-There are no meaningful numeric or string boundaries for this function. The only boundaries are the None / non-None distinctions on each optional parameter, already covered by the equivalence classes. The boolean email_notifications_enabled has only two valid values (True / False), both covered by EC9 and EC10
+Non ci sono boundary significativi per questa funzione. Gli unici casi che potrebbero rientrare nel concetto di boundary sono il caso None/non-None per ogni campo, ma questi sono già interamente coperti dalle equivalence classes. Il booleano email_notifications_enabled invece ha solo due valori validi (True/False), entrambi coperti da EC9 e EC10.
 
 ### Combinations of Equivalence Classes
-Using Base Choice coverage with EC1, EC4, EC6, EC8, EC11 as the base choice for each criterion:
-- EC1 × EC4 × EC6 × EC8 × EC11 → user unchanged (R1, R2)
-- EC2 × EC4 × EC6 × EC8 × EC11 → username updated (R1, R2)
+Copertura di tutte le combinazioni di equivalence classes per verificare il comportamento in scenari diversi.
+- EC1 × EC4 × EC6 × EC8 × EC11 → utente invariato (R1, R2)
+- EC2 × EC4 × EC6 × EC8 × EC11 → username aggiornato (R1, R2)
 - EC3 × EC4 × EC6 × EC8 × EC11 → ValidationError (R3)
-- EC1 × EC5 × EC6 × EC8 × EC11 → first name updated (R1, R2)
-- EC1 × EC4 × EC7 × EC8 × EC11 → last name updated (R1, R2)
-- EC1 × EC4 × EC6 × EC9 × EC11 → notifications enabled (R1, R2)
-- EC1 × EC4 × EC6 × EC10 × EC11 → notifications disabled (R1, R2)
-- EC1 × EC4 × EC6 × EC8 × EC12 → profile picture updated
-- EC2 × EC5 × EC7 × EC9 × EC12 → all fields updated (R1, R2)
+- EC1 × EC5 × EC6 × EC8 × EC11 → nome aggiornato (R1, R2)
+- EC1 × EC4 × EC7 × EC8 × EC11 → cognome aggiornato (R1, R2)
+- EC1 × EC4 × EC6 × EC9 × EC11 → notifiche abilitate (R1, R2)
+- EC1 × EC4 × EC6 × EC10 × EC11 → notifiche disabilitate (R1, R2)
+- EC1 × EC4 × EC6 × EC8 × EC12 → immagine del profilo aggiornata (R1, R2)
+- EC2 × EC5 × EC7 × EC9 × EC12 → tutti i campi aggiornati (R1, R2)
 
