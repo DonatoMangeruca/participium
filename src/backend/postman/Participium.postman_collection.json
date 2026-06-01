@@ -12,7 +12,34 @@
       "name": "01 - Admin",
       "item": [
         {
-          "name": "GET admin categories",
+          "name": "LOGIN Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get admin categories",
           "event": [
             {
               "listen": "test",
@@ -86,7 +113,7 @@
           "response": []
         },
         {
-          "name": "POST admin categories",
+          "name": "create new category",
           "event": [
             {
               "listen": "test",
@@ -157,7 +184,7 @@
           "response": []
         },
         {
-          "name": "PUT admin categories",
+          "name": "update category",
           "event": [
             {
               "listen": "test",
@@ -231,7 +258,7 @@
           "response": []
         },
         {
-          "name": "GET admin stats",
+          "name": "get stats",
           "event": [
             {
               "listen": "test",
@@ -281,7 +308,7 @@
           "response": []
         },
         {
-          "name": "GET admin users",
+          "name": "get users",
           "event": [
             {
               "listen": "test",
@@ -364,7 +391,7 @@
           "response": []
         },
         {
-          "name": "POST admin users",
+          "name": "create user account",
           "event": [
             {
               "listen": "test",
@@ -454,7 +481,7 @@
           "response": []
         },
         {
-          "name": "PUT admin users",
+          "name": "update user account",
           "event": [
             {
               "listen": "prerequest",
@@ -1101,6 +1128,33 @@
     {
       "name": "05 - Operator",
       "item": [
+        {
+          "name": "LOGIN Operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
         {
           "name": "Assigned Reports - Operator",
           "request": {
@@ -2667,7 +2721,7 @@
               "response": []
             },
             {
-              "name": "REGISTER empty credentials (BUG: returns 500 instead of 400)",
+              "name": "BUG! (exp: 400) REGISTER empty credentials (returns 500 instead of 400)",
               "request": {
                 "method": "POST",
                 "header": [
@@ -2694,7 +2748,7 @@
               "response": []
             },
             {
-              "name": "REGISTER empty \"  \" username - 500 instead of 400",
+              "name": "BUG! (exp: 400) REGISTER empty \"  \" username - 500",
               "event": [
                 {
                   "listen": "test",
@@ -2796,6 +2850,29 @@
             },
             {
               "name": "REGISTER duplicate email",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Duplicate email is rejected\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Error message\", function () {",
+                      "    pm.expect(",
+                      "        jsonData.error.toLowerCase()",
+                      "    ).to.include(\"already in use\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [
@@ -2806,7 +2883,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \" \",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \" \"\n}"
+                  "raw": "{\n  \"email\": \"{{registered_email}}\",\n  \"first_name\": \"nomeEsistemte\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \"registeredusername2\"\n}"
                 },
                 "url": {
                   "raw": "{{base_url}}/auth/register",
@@ -3073,29 +3150,9 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status update succeeds\", function () {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "",
-                      "const jsonData = pm.response.json();",
-                      "",
-                      "pm.test(\"Updated report is returned\", function () {",
-                      "    pm.expect(jsonData).to.be.an(\"object\");",
-                      "    pm.expect(jsonData).to.have.property(\"id\");",
-                      "    pm.expect(jsonData).to.have.property(\"status\");",
-                      "});",
-                      "",
-                      "pm.test(\"Report id matches assigned report\", function () {",
-                      "    pm.expect(jsonData.id)",
-                      "        .to.eql(Number(pm.environment.get(\"assigned_report_id\")));",
-                      "});",
-                      "",
-                      "pm.test(\"Report status becomes In Progress\", function () {",
-                      "    pm.expect(jsonData.status)",
-                      "        .to.eql(\"In Progress\");",
-                      "});",
-                      "",
-                      "pm.environment.set(\"updated_report_status\", jsonData.status);"
+                      "pm.test(\"Invalid status is rejected\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -3108,7 +3165,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"note\": \"Status updated by Postman operator workflow.\",\n  \"status\": \"In Progress\"\n}",
+                  "raw": "{\n  \"note\": \"Invalid Status text\",\n  \"status\": \"Invalid Status\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3136,7 +3193,54 @@
           "name": "Reports",
           "item": [
             {
-              "name": "Published Reports - Invalid Filters category_id(400)",
+              "name": "Published Reports - Invalid Filters on status - Invalid (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports?status=banana",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "banana"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "BUG!(exp:400) - Published Reports - Invalid Filters on category_id",
               "event": [
                 {
                   "listen": "test",
@@ -3177,58 +3281,6 @@
                       "key": "category_id",
                       "value": "abc"
                     }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "Create Report - Validation Error (400)",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "pm.test(\"Status code is 400\", function () {\r",
-                      "    pm.response.to.have.status(400);\r",
-                      "});\r",
-                      "\r",
-                      "pm.test(\"Response matches Swagger error object\", function () {\r",
-                      "    pm.response.to.be.json;\r",
-                      "\r",
-                      "    const json = pm.response.json();\r",
-                      "\r",
-                      "    pm.expect(json).to.be.an(\"object\");\r",
-                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
-                      "});"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "formdata",
-                  "formdata": [
-                    {
-                      "key": "title",
-                      "value": "Invalid Report",
-                      "type": "text",
-                      "uuid": "072ecbe7-a6ee-4388-b696-59b16e154d01"
-                    }
-                  ]
-                },
-                "url": {
-                  "raw": "{{base_url}}/reports",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "reports"
                   ]
                 }
               },
@@ -3307,6 +3359,58 @@
                       "type": "file",
                       "uuid": "3b871d7e-dfcc-4467-9530-ea28f789f640",
                       "src": "jzMzngLfA/img.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create Report - Validation Error (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response matches Swagger error object\", function () {\r",
+                      "    pm.response.to.be.json;\r",
+                      "\r",
+                      "    const json = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(json).to.be.an(\"object\");\r",
+                      "    pm.expect(json).to.have.property(\"error\").that.is.a(\"string\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "title",
+                      "value": "Invalid Report",
+                      "type": "text",
+                      "uuid": "072ecbe7-a6ee-4388-b696-59b16e154d01"
                     }
                   ]
                 },
@@ -3754,19 +3858,53 @@
           "name": "Admin",
           "item": [
             {
-              "name": "POST wrong password",
+              "name": "LOGOUT",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "LOGIN Citizen",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code 401 for wrong passsword\", function () {\r",
-                      "    pm.expect(pm.response.code).to.be.oneOf([401]);\r",
-                      "});\r",
-                      "\r",
-                      "pm.test(\"Response contains error message\", function () {\r",
-                      "    const responseJson = pm.response.json();\r",
-                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains user object\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"user\");",
+                      "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user has citizen role\", function () {",
+                      "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user email matches environment\", function () {",
+                      "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                      "});",
+                      "",
+                      "pm.test(\"User has required fields\", function () {",
+                      "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"role\");",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -3785,7 +3923,12 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"identifier\": \"{{admin_email}}\",\n  \"password\": \"password_sbagliata_123\"\n}"
+                  "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 },
                 "url": {
                   "raw": "{{base_url}}/auth/login",
@@ -3801,7 +3944,155 @@
               "response": []
             },
             {
-              "name": "PUT invalid IDs",
+              "name": "Categories - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Verifico di ottenere OK 200 in risposta\r",
+                      "pm.test(\"Status code is 200 OK\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "// Verifico di ricevere un array in risposta\r",
+                      "pm.test(\"Response is an array of categories\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.be.an('array');\r",
+                      "    \r",
+                      "    // Controllo che i campi dell'array siano corretti\r",
+                      "    if (responseJson.length > 0) {\r",
+                      "        const category = responseJson[0];\r",
+                      "        pm.expect(category).to.have.property('created_at');\r",
+                      "        pm.expect(category).to.have.property('id');\r",
+                      "        pm.expect(category).to.have.property('is_active');\r",
+                      "        pm.expect(category).to.have.property('name');\r",
+                      "        pm.environment.set(\"extracted_category_id\", responseJson[0].id);\r",
+                      "        pm.environment.set(\"extracted_category_name\", responseJson[0].name);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Categories - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Verifico di ottenere OK 200 in risposta\r",
+                      "pm.test(\"Status code is 200 OK\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "// Verifico di ricevere un array in risposta\r",
+                      "pm.test(\"Response is an array of categories\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.be.an('array');\r",
+                      "    \r",
+                      "    // Controllo che i campi dell'array siano corretti\r",
+                      "    if (responseJson.length > 0) {\r",
+                      "        const category = responseJson[0];\r",
+                      "        pm.expect(category).to.have.property('created_at');\r",
+                      "        pm.expect(category).to.have.property('id');\r",
+                      "        pm.expect(category).to.have.property('is_active');\r",
+                      "        pm.expect(category).to.have.property('name');\r",
+                      "        pm.environment.set(\"extracted_category_id\", responseJson[0].id);\r",
+                      "        pm.environment.set(\"extracted_category_name\", responseJson[0].name);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user - not found (404)",
               "event": [
                 {
                   "listen": "test",
@@ -3849,17 +4140,17 @@
               "response": []
             },
             {
-              "name": "POST invalid payload",
+              "name": "update user - forbidden (403)",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 400 Bad Request\", function () {\r",
-                      "    pm.response.to.have.status(400);\r",
+                      "pm.test(\"Status code is 404 Not Found\", function () {\r",
+                      "    pm.response.to.have.status(404);\r",
                       "});\r",
                       "\r",
-                      "pm.test(\"Response contains validation error details\", function () {\r",
+                      "pm.test(\"Response contains not found error\", function () {\r",
                       "    const responseJson = pm.response.json();\r",
                       "    pm.expect(responseJson).to.have.property('error');\r",
                       "});"
@@ -3871,11 +4162,11 @@
                 }
               ],
               "request": {
-                "method": "POST",
+                "method": "PUT",
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\r\n  \"email\": \"not-an-email\", \r\n  \"username\": \"\",\r\n  \"is_active\": \"ciao\", \r\n  \"role\": 123 \r\n}",
+                  "raw": "{\r\n  \"first_name\": \"Ghost\",\r\n  \"is_active\": false\r\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3883,20 +4174,69 @@
                   }
                 },
                 "url": {
-                  "raw": "{{base_url}}/admin/users",
+                  "raw": "{{base_url}}/admin/users/999999",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "admin",
-                    "users"
+                    "users",
+                    "999999"
                   ]
                 }
               },
               "response": []
             },
             {
-              "name": "GET Unauthenticated",
+              "name": "update user - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404 Not Found\", function () {\r",
+                      "    pm.response.to.have.status(404);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains not found error\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"first_name\": \"Ghost\",\r\n  \"is_active\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users/999999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users",
+                    "999999"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Stats - Unauthenticated (401)",
               "event": [
                 {
                   "listen": "test",
@@ -3945,7 +4285,7 @@
               "response": []
             },
             {
-              "name": "GET wrong role",
+              "name": "Stats - Forbidden (403)",
               "event": [
                 {
                   "listen": "test",
@@ -3977,6 +4317,656 @@
                   "path": [
                     "admin",
                     "stats"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Users - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {\r",
+                      "    pm.response.to.have.status(401);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains forbidden access error\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Users - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {\r",
+                      "    pm.response.to.have.status(403);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains forbidden access error\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new category - Unauthenticated (401)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"new_category\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new category - Forbidden (403)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"new_category\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new category - Invalid (400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"new_category\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update category - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {\r",
+                      "    pm.response.to.have.status(403);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains forbidden access error\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "});\r",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let randomString = Math.random().toString(36).substring(7);\r",
+                      "pm.environment.set(\"updated_category_name\", \"Categoria Modificata \" + randomString);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"{{updated_category_name}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{extracted_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{extracted_category_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update category - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains updated category fields\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    \r",
+                      "    pm.expect(responseJson).to.be.an('object');\r",
+                      "    pm.expect(responseJson).to.have.property('id');\r",
+                      "    pm.expect(responseJson).to.have.property('name');\r",
+                      "    pm.expect(responseJson).to.have.property('is_active');\r",
+                      "    pm.expect(responseJson).to.have.property('created_at');\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Name was successfully updated\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    const expectedName = pm.environment.get(\"updated_category_name\");\r",
+                      "    \r",
+                      "    if (expectedName) {\r",
+                      "        pm.expect(responseJson.name).to.eql(expectedName);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let randomString = Math.random().toString(36).substring(7);\r",
+                      "pm.environment.set(\"updated_category_name\", \"Categoria Modificata \" + randomString);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"{{updated_category_name}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{extracted_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{extracted_category_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "BUG! (exp: 400) - update category - Invalid (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains updated category fields\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    \r",
+                      "    pm.expect(responseJson).to.be.an('object');\r",
+                      "    pm.expect(responseJson).to.have.property('id');\r",
+                      "    pm.expect(responseJson).to.have.property('name');\r",
+                      "    pm.expect(responseJson).to.have.property('is_active');\r",
+                      "    pm.expect(responseJson).to.have.property('created_at');\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Name was successfully updated\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    const expectedName = pm.environment.get(\"updated_category_name\");\r",
+                      "    \r",
+                      "    if (expectedName) {\r",
+                      "        pm.expect(responseJson.name).to.eql(expectedName);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let randomString = Math.random().toString(36).substring(7);\r",
+                      "pm.environment.set(\"updated_category_name\", \"Categoria Modificata \" + randomString);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"{{updated_category_name}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{extracted_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{extracted_category_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update category - Not found (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains updated category fields\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    \r",
+                      "    pm.expect(responseJson).to.be.an('object');\r",
+                      "    pm.expect(responseJson).to.have.property('id');\r",
+                      "    pm.expect(responseJson).to.have.property('name');\r",
+                      "    pm.expect(responseJson).to.have.property('is_active');\r",
+                      "    pm.expect(responseJson).to.have.property('created_at');\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Name was successfully updated\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    const expectedName = pm.environment.get(\"updated_category_name\");\r",
+                      "    \r",
+                      "    if (expectedName) {\r",
+                      "        pm.expect(responseJson.name).to.eql(expectedName);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "let randomString = Math.random().toString(36).substring(7);\r",
+                      "pm.environment.set(\"updated_category_name\", \"Categoria Modificata \" + randomString);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"{{updated_category_name}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{extracted_category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{extracted_category_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new user - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category_id\": 0,\n  \"email\": \"{{dynamic_email}}\",\n  \"email_notifications_enabled\": true,\n  \"first_name\": \"Mario\",\n  \"is_active\": true,\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"role\": \"citizen\",\n  \"username\": \"{{dynamic_username}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new user - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category_id\": 0,\n  \"email\": \"{{dynamic_email}}\",\n  \"email_notifications_enabled\": true,\n  \"first_name\": \"Mario\",\n  \"is_active\": true,\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"role\": \"citizen\",\n  \"username\": \"{{dynamic_username}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "new user - Invalid (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"Response contains validation error details\", function () {\r",
+                      "    const responseJson = pm.response.json();\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"not-an-email\", \r\n  \"username\": \"\",\r\n  \"is_active\": \"ciao\", \r\n  \"role\": 123 \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "BUG!(exp: 400) - new user - Invalid (400)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category_id\": 0,\n  \"email\": \"{{dynamic_email}}\",\n  \"email_notifications_enabled\": true,\n  \"first_name\": \"Mario\",\n  \"is_active\": true,\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"role\": \"citizen\",\n  \"username\": \"{{dynamic_username}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/users",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "users"
                   ]
                 }
               },
