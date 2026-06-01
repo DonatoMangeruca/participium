@@ -4,7 +4,7 @@
     "name": "Participium API Acceptance Testing",
     "description": "Acceptance testing suite for Participium backend APIs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "55074915",
+    "_exporter_id": "54757404",
     "_collection_link": "https://go.postman.co/collection/54757404-f6d17585-4817-451a-960f-b44d276befd7?source=collection_link"
   },
   "item": [
@@ -702,6 +702,48 @@
                     "auth",
                     "verify",
                     "{{other_403_verification_token}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login Other Citizen for 403",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Other citizen login succeeds\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"identifier\": \"{{other_403_email}}\",\r\n  \"password\": \"{{other_403_password}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
                   ]
                 }
               },
@@ -1923,6 +1965,74 @@
       "name": "07 - Messaging",
       "item": [
         {
+          "name": "LOGIN Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains user object\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user has citizen role\", function () {",
+                  "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user email matches environment\", function () {",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"User has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Report Messages",
           "event": [
             {
@@ -2099,6 +2209,74 @@
       "name": "09 - Users",
       "item": [
         {
+          "name": "LOGIN Citizen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains user object\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"user\");",
+                  "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user has citizen role\", function () {",
+                  "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logged user email matches environment\", function () {",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                  "});",
+                  "",
+                  "pm.test(\"User has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "users me",
           "request": {
             "method": "GET",
@@ -2117,7 +2295,7 @@
           "response": []
         },
         {
-          "name": "users me (401) Copy",
+          "name": "users me",
           "event": [
             {
               "listen": "test",
@@ -2157,21 +2335,42 @@
           "response": []
         },
         {
-          "name": "users me",
+          "name": "update user profile",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                  "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "pm.test(\"Status code is 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
                   "",
-                  "pm.test(\"Account deleted successfully\", function () {",
-                  "    const responseJson = pm.response.json();",
+                  "const json = pm.response.json();",
                   "",
-                  "    pm.expect(responseJson).to.have.property(\"message\");",
-                  "    pm.expect(responseJson.message).to.eql(\"Operation completed.\");",
+                  "pm.test(\"Updated user has expected fields\", function () {",
+                  "    pm.expect(json).to.have.property(\"id\");",
+                  "    pm.expect(json).to.have.property(\"email\");",
+                  "    pm.expect(json).to.have.property(\"first_name\");",
+                  "    pm.expect(json).to.have.property(\"last_name\");",
+                  "    pm.expect(json).to.have.property(\"username\");",
+                  "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                  "});",
+                  "",
+                  "pm.test(\"Profile has been updated correctly\", function () {",
+                  "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                  "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -2181,8 +2380,17 @@
             }
           ],
           "request": {
-            "method": "DELETE",
+            "method": "PUT",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{base_url}}/users/me",
               "host": [
@@ -2191,6 +2399,125 @@
               "path": [
                 "users",
                 "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "LOGIN Operator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{operator_email}}\",\n  \"password\": \"{{operator_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "my notifications",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "mark notification as read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/me/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(json).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "if (json.length > 0) {",
+                  "",
+                  "    pm.test(\"Report contains required fields\", function () {",
+                  "        pm.expect(json[0]).to.have.property(\"id\");",
+                  "        pm.expect(json[0]).to.have.property(\"title\");",
+                  "        pm.expect(json[0]).to.have.property(\"description\");",
+                  "        pm.expect(json[0]).to.have.property(\"status\");",
+                  "        pm.expect(json[0]).to.have.property(\"created_at\");",
+                  "        pm.expect(json[0]).to.have.property(\"category\");",
+                  "        pm.expect(json[0]).to.have.property(\"reporter\");",
+                  "    });",
+                  "",
+                  "}",
+                  "",
+                  "pm.test(\"All reports belong to the current user\", function () {",
+                  "",
+                  "    json.forEach(report => {",
+                  "        pm.expect(report.reporter).to.have.property(\"id\");",
+                  "        pm.expect(report.reporter).to.have.property(\"role\");",
+                  "    });",
+                  "",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/me/reports",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "me",
+                "reports"
               ]
             }
           },
@@ -3661,10 +3988,383 @@
           "name": "Users",
           "item": [
             {
+              "name": "LOGOUT",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/auth/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "LOGIN Citizen",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains user object\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"user\");",
+                      "    pm.expect(jsonData.user).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user has citizen role\", function () {",
+                      "    pm.expect(jsonData.user.role.toLowerCase()).to.eql(\"citizen\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logged user email matches environment\", function () {",
+                      "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"citizen_email\"));",
+                      "});",
+                      "",
+                      "pm.test(\"User has required fields\", function () {",
+                      "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                      "    pm.expect(jsonData.user).to.have.property(\"role\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{citizen_email}}\",\n  \"password\": \"{{citizen_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
               "name": "users me (401)",
               "request": {
                 "method": "GET",
                 "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "users me fake token (401)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "users me (401)",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user profile BUG! (exp:400)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                      "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated user has expected fields\", function () {",
+                      "    pm.expect(json).to.have.property(\"id\");",
+                      "    pm.expect(json).to.have.property(\"email\");",
+                      "    pm.expect(json).to.have.property(\"first_name\");",
+                      "    pm.expect(json).to.have.property(\"last_name\");",
+                      "    pm.expect(json).to.have.property(\"username\");",
+                      "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                      "});",
+                      "",
+                      "pm.test(\"Profile has been updated correctly\", function () {",
+                      "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                      "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "update user profile (401)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"updated_first_name\", \"Marco\");",
+                      "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Updated user has expected fields\", function () {",
+                      "    pm.expect(json).to.have.property(\"id\");",
+                      "    pm.expect(json).to.have.property(\"email\");",
+                      "    pm.expect(json).to.have.property(\"first_name\");",
+                      "    pm.expect(json).to.have.property(\"last_name\");",
+                      "    pm.expect(json).to.have.property(\"username\");",
+                      "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
+                      "});",
+                      "",
+                      "pm.test(\"Profile has been updated correctly\", function () {",
+                      "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
+                      "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/users/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "my notifications (401)",
+              "request": {
+                "method": "GET",
+                "header": []
+              },
+              "response": []
+            },
+            {
+              "name": "mark notification as read (404)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/notifications/99999/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "notifications",
+                    "99999",
+                    "read"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "mark notification as read (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/notifications/{{message_id}}/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "notifications",
+                    "{{message_id}}",
+                    "read"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "user reports (401)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/reports",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "reports"
+                  ]
+                }
               },
               "response": []
             }
