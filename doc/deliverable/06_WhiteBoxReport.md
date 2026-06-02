@@ -6,20 +6,28 @@
 
 ### Atomic Conditions
 
-- C1: `category_id is not None`
-- C2: `int(category_id)`
-- C3: `resolved_category_id is not None`
-- C4: `not category or not category.is_active`
-- C5: `not title or not description`
-- C6: `latitude is None or longitude is None`
-- C7: `float(latitude) and float(longitude)`
-- C8: `len(photos) > 0`
-- C9: `photos[i] is not None and photos[i].filename is not None`
-- C10: `len(valid_photos) == 0`
-- C11: `len(valid_photos) > 3`
-- C12: `len(valid_photos) > 0`
+| Condition ID | Description |
+| :--- | :--- |
+| C1 | `category_id is not None` |
+| C2 | `int(category_id)` |
+| C3 | `resolved_category_id is not None` |
+| C4 | `not category or not category.is_active` |
+| C5 | `not title or not description` |
+| C6 | `latitude is None or longitude is None` |
+| C7 | `float(latitude) and float(longitude)` |
+| C8 | `len(photos) > 0` |
+| C9 | `photos[i] is not None and photos[i].filename is not None` |
+| C10 | `len(valid_photos) == 0` |
+| C11 | `len(valid_photos) > 3` |
+| C12 | `len(valid_photos) > 0` |
 
 ### Structural Lower Bound
+
+| Metrica | Valore |
+| :--- | :--- |
+| Nodi Decisionali | 16 |
+| Complessità Ciclomatica (CC) | 16 + 1 = 17 |
+| SLB | 16 + 1 = 17 |
 
 ### Node Coverage
 
@@ -114,6 +122,18 @@
 
 ### Minimal Suite Test
 
+| Criterio | Min Test |
+| :--- | :--- |
+| Node | 8 |
+| Edge | 9 |
+| Condition | 13 |
+| Path | ∞ (approssimato con 9 test) |
+| Loop | 3 (0, 1, 2+) |
+| Cumulativo | 13 |
+
+- La suite minima cumulativa è guidata dalla Condition Coverage, che presenta il requisito che richiede il maggior numero di test per essere interamente testato.
+
+
 ## 2 `MessagingService._resolve_recipient`
 
 ### Control Flow Graph
@@ -122,17 +142,24 @@
 
 ### Atomic Conditions
 
-- C1: `sender.role in {Role.ADMIN, Role.OPERATOR}`
-- C2: `i < len(messages)` (ciclo 1)
-- C3: `message.sender` (is not None)
-- C4: `message.sender.role in {Role.ADMIN, Role.OPERATOR}`
-- C5: `i < len(report.status_history)` (ciclo 2)
-- C6: `status_event.changed_by` (is not None)
-- C7: `status_event.changed_by.role in {Role.ADMIN, Role.OPERATOR}`
+| Condition ID | Description |
+| :--- | :--- |
+| C1 | `sender.role in {Role.ADMIN, Role.OPERATOR}` |
+| C2 | `i < len(messages)` (ciclo 1) |
+| C3 | `message.sender` (is not None) |
+| C4 | `message.sender.role in {Role.ADMIN, Role.OPERATOR}` |
+| C5 | `i < len(report.status_history)` (ciclo 2) |
+| C6 | `status_event.changed_by` (is not None) |
+| C7 | `status_event.changed_by.role in {Role.ADMIN, Role.OPERATOR}` |
 
 ### Structural Lower Bound
 
-La funzione produce 4 risultati mutuamente esclusivi (report.reporter, message.sender, status_event.changed_by, None). Ogni esecuzione di test restituisce esattamente uno di questi, quindi qualsiasi criterio che richieda di visitare ogni return finale impone $\ge 4$ test. Questo è il limite inferiore dominante per il node, edge e condition coverage
+| Metrica | Valore |
+| :--- | :--- |
+| Nodi Decisionali | 7 |
+| Complessità Ciclomatica (CC) | 7 + 1 = 8 |
+| SLB | 8 |
+
 ### Node Coverage
 
 | Test | Return raggiunti | Note |
@@ -144,13 +171,19 @@ La funzione produce 4 risultati mutuamente esclusivi (report.reporter, message.s
 
 ### Edge Coverage
 
-I test attraversano tutti i rami True/False di ogni nodo decisionale:C1 (entry if): T (T1), F (T2, T3, T4), C2 (loop 1): T (T2, T4), F (T3, T4 uscita dal ciclo), C3 + C4 (if msg...): T (T2 seconda iterazione), F (T4 copre C3=F; T2 prima iterazione copre C4=F),C5 (loop 2): T (T3, T4), F (T2 non lo raggiunge; T4 uscita dal ciclo), C6 + C7 (if status...): T (T3 seconda iterazione), F (T4 copre C6=F; T3 prima iterazione copre C7=F)
+| Decision Node | True Branch | False Branch |
+| :--- | :--- | :--- |
+| C1 (entry if) | T1 | T2, T3, T4 |
+| C2 (loop 1) | T2, T4 | T3, T4 (uscita dal ciclo) |
+| C3 + C4 (if msg...) | T2 (seconda iterazione) | T4 (copre C3=F), T2 (prima iterazione copre C4=F) |
+| C5 (loop 2) | T3, T4 | T2 (non lo raggiunge), T4 (uscita dal ciclo) |
+| C6 + C7 (if status...) | T3 (seconda iterazione) | T4 (copre C6=F), T3 (prima iterazione copre C7=F) |
 
 4 test sufficenti
 
 ### Condition Coverage
 
-Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati. Il minimo è ancora 4, perché le uscite anticipate (come C1=T o i return all'interno dei cicli) interrompono immediatamente l'esecuzione del metodo. Non potendo coprire più di un esito finale per singola esecuzione, ognuno richiede un test separato, mantenendo il limite inferiore a 4.
+Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati della Node Coverage. Il minimo è ancora 4, perché le uscite anticipate (come C1=T o i return all'interno dei cicli) interrompono immediatamente l'esecuzione del metodo. Non potendo coprire più di un esito finale per singola esecuzione, ognuno richiede un test separato, mantenendo il limite inferiore a 4.
 
 
 ### Loop Coverage
@@ -169,10 +202,12 @@ Ogni $C_{i}$ assume sia T che F attraverso i 4 test sopra indicati. Il minimo è
 
 Poiché la funzione contiene due cicli `for` (`messages` e `status_history`) i cui limiti dipendono dall'input, il numero di cammini distinti è potenzialmente infinito. Seguendo il principio di equivalenza comportamentale, approssimiamo il set infinito selezionando i percorsi che producono traiettorie qualitativamente differenti verso i quattro punti di uscita:
 
-* **P1**: Uscita immediata tramite il primo `if` (mittente ADMIN o OPERATOR).
-* **P2**: Mittente USER; il primo ciclo trova un destinatario tra i messaggi e termina con `return message.sender`.
-* **P3**: Mittente USER; il primo ciclo non trova nulla, il secondo ciclo trova un destinatario nella cronologia stati e termina con `return status_event.changed_by`.
-* **P4**: Mittente USER; entrambi i cicli vengono completati senza trovare corrispondenze, raggiungendo il `return None` finale.
+| Path ID | Path Description | Risultato Finale |
+| :--- | :--- | :--- |
+| P1 | Uscita immediata tramite il primo `if` (mittente ADMIN o OPERATOR). | `report.reporter` |
+| P2 | Mittente USER; il primo ciclo trova un destinatario e termina. | `message.sender` |
+| P3 | Mittente USER; il primo ciclo non trova nulla, il secondo ciclo trova un destinatario. | `status_event.changed_by` |
+| P4 | Mittente USER; entrambi i cicli vengono completati senza trovare corrispondenze. | `None` |
 
 Questa selezione, combinata con il test dei cicli nei regimi 0, 1 e 2+ iterazioni, costituisce una solida approssimazione della path coverage.
 
@@ -182,10 +217,10 @@ La suite minimale cumulativa è l'insieme più piccolo di test che soddisfa simu
 
 | Test | Input (Scenario) | Iterazioni Loop (1 / 2) | Esito Finale (Return) |
 | :--- | :--- | :--- | :--- |
-| **T1** | `sender.role = ADMIN` | 0 / 0 | `report.reporter` |
-| **T2** | `sender.role = USER`, `messages = [msg(OPERATOR), msg(USER)]` | 2+ / 0 | `message.sender` |
-| **T3** | `sender.role = USER`, `messages = []`, `status_history = [event(ADMIN)]` | 0 / 1 | `status_event.changed_by` |
-| **T4** | `sender.role = USER`, `messages = [msg(USER)]`, `status_history = [event(USER)]` | 1 / 1 | `None` |
+| T1 | `sender.role = ADMIN` | 0 / 0 | `report.reporter` |
+| T2 | `sender.role = USER`, `messages = [msg(OPERATOR), msg(USER)]` | 2+ / 0 | `message.sender` |
+| T3 | `sender.role = USER`, `messages = []`, `status_history = [event(ADMIN)]` | 0 / 1 | `status_event.changed_by` |
+| T4 | `sender.role = USER`, `messages = [msg(USER)]`, `status_history = [event(USER)]` | 1 / 1 | `None` |
 
 **Note sulla copertura:**
 * **Node/Edge/Path**: I 4 test visitano ogni nodo e arco del CFG, coprendo tutti i punti di uscita mutuamente esclusivi.
@@ -199,6 +234,7 @@ La suite minimale cumulativa è l'insieme più piccolo di test che soddisfa simu
 | Condition | 4 |
 | Path | ∞ (approssimato con 4 test) |
 | Loop | 3 (0, 1, 2+) |
+
 ## 3 `NotificationService.notify_status_change`
 
 ### Control Flow Graph
@@ -206,19 +242,24 @@ La suite minimale cumulativa è l'insieme più piccolo di test che soddisfa simu
 - ![cfg-f3](../../data/img/wb-cfg/wb-f3.jpg)
 
 ### Atomic Conditions
-`C1`: i < len(recipients)
-`C2`: recipient is None
-`C3`: recipient.id in seen
+| Condition ID | Description |
+| :--- | :--- |
+| C1 | `i < len(recipients)` |
+| C2 | `recipient is None` |
+| C3 | `recipient.id in seen` |
 
 ### Structural Lower Bound
 DECISIONS:
-- recipient in recipients?
+- Ho dei recipient in recipients?
 - recipient is none OR recipient is seen?
 
-number of decisions = 2
-SLB = 2 + 1 = 3
+Sono necessari almeno 4 test per attraversare i principali cammini indipendenti del CFG.
 
-Sono necessari almeno 3 test per attraversare i principali cammini indipendenti del CFG.
+| Metrica | Valore |
+| :--- | :--- |
+| Nodi Decisionali | 3 |
+| Complessità Ciclomatica (CC) | 3 + 1 = 4 |
+| SLB | 3 + 1 = 4 |
 
 ### Node Coverage
 
@@ -233,18 +274,18 @@ I seguenti test raggiungono il coverage massimo:
 ### Edge Coverage
 Per ottenere un Edge Coverage massima in questa funzione, i test devono comprendere:
 
-- loop entered (`i < len(recipients)` = True)
-- loop skipped (`i < len(recipients)` = False)
+- ingresso nel loop (`i < len(recipients)` = True)
+- loop saltato (`i < len(recipients)` = False)
 - `if` condition True → continue branch
-- `if` condition False → notification branch
-- loop-back edge (`i++ → loop condition`)
+- `if` condition False → branch notification
+- arco di loop-back (`i++ → loop condition`)
 
 | Test | Covered edges | Note |
 | :--- | :--- | :--- |
 | T1 | loop False | Empty list |
-| T2 | loop True → condition True → continue | `recipient = None` |
-| T3 | loop True → condition False → notification | valid recipient |
-| T4 | duplicate recipient → `id in seen=True` | alternate True branch |
+| T2 | loop True → condizione True → continue | `recipient = None` |
+| T3 | loop True → condizione False → notification | recipient valido |
+| T4 | duplicate recipient → `id in seen=True` | True branch alternativo |
 
 ### Condition Coverage
 Per ottenere il massimo della condition coverage, è necessario che tutte le condizioni atomiche siano verificate come `true` e `false` almeno una volta.
@@ -329,17 +370,21 @@ Entry → loop=True → valid recipient → notification → loop=True → valid
 - ![Control Flow Graph](../../data/img/function4cf.png)
 
 ### Atomic Conditions
-- C1: i<len(notifications)
-- C2: notifications[i].report_id is None
+| Condition ID | Description |
+| :--- | :--- |
+| C1 | `i < len(notifications)` |
+| C2 | `notifications[i].report_id is None`
 
 ### Structural Lower Bound
 Nel control flow graph ci sono 2 decision nodes:
 - loop condition: i<len(notifications)
 - if condition: notifications[i].report_id is None
 
-Quindi, la complessità ciclomatica è:
-    cc = 2+1 = 3. 
-Lo structural lower bound è 3.
+| Metrica | Valore |
+| :--- | :--- |
+| Nodi Decisionali | 2 |
+| Complessità Ciclomatica (CC) | 2 + 1 = 3 |
+| SLB | 3 |
 
 ### Node Coverage
 | Test | user_id | Fixture | Output| Reached Nodes |
@@ -361,7 +406,7 @@ Servono sempre 3 tests come nel Node Coverage:
 
 | Condition | T requires | F requires |
 |:-----------:|:-----------|:-----------|
-| C1 | notifications not empty | notifications = [] |
+| C1 | notifications not empty | notifications = [] or exit loop |
 | C2 | report_id is None | report_id is not None | 
 
 | Test | user_id | Fixture | Outcome | Conditions witnessed|
@@ -379,9 +424,11 @@ Pertanto, si fa un'approssimazione. Si raccoglie un subset rappresentativo basat
 principle: due percorsi sono equivalenti se producono la stessa evoluzione dello stato rilevante per l’oracolo (in questo caso: counts). Per questo conviene testare il ciclo con 0, 1 e 2+ iterazioni. 
 I tre test di loop coverage riportati di seguito sono considerati una buona approssimazione della path coverage per questa funzione. 
 
-0 iterazioni → lo stato iniziale rimane invariato
-1 iterazione → prima transizione
-2+ iterazioni con rami misti → interazione tra transizioni consecutive (utile per individuare errori off-by-one e bug di reset dello stato)
+| Scenario | Descrizione Comportamento | Approssimazione |
+| :--- | :--- | :--- |
+| 0 Iterazioni | Lo stato iniziale rimane invariato. | Bounded testing. |
+| 1 Iterazione | Prima transizione. | Subset rappresentativo (behavioural-equivalence). |
+| 2+ Iterazioni | Interazione tra transizioni consecutive (rami misti utili per errori off-by-one). | I 3 test di Loop Coverage approssimano gli $2^n$ paths infiniti. |
 
 ### Loop Coverage
 
@@ -422,8 +469,12 @@ I tre test di loop coverage riportati di seguito sono considerati una buona appr
 | C11 | if payload.get("email_notifications_enabled") != None |
 
 ### Structural Lower Bound
-- Calcolabile come il numero di Condizioni Atomiche per 2 -> 11 * 2 = 22
-- Oppuew calcolabile con la metrica di McCabe: E - N + 2P con P=1 -> 37 - 28 + 2 = 11
+
+| Metrica | Dettaglio / Valore |
+| :--- | :--- |
+| Nodi Decisionali | 16 |
+| Complessità Ciclomatica (CC) | 16 + 1 = 17 |
+| SLB | 17 |
 
 
 ### Node Coverage
@@ -442,7 +493,6 @@ I tre test di loop coverage riportati di seguito sono considerati una buona appr
 
 
 ### Condition Coverage
-#### Condition Coverage Semplificata
 - Qui sotto riportata la Condition Coverage nel caso semplice, considerando le istruzioni condizionali come blocchi monolitici senza espanderli nel caso in cui siano presenti più condizioni all'interno di un'istruzione condizionale.
 - Nonostante abbia deciso di espandere le istruzioni condizionali con più condizioni in più condizioni atomiche, è comunque possibile raggiungere il 100% di Condition Coverage con i 4 casi di test già individuati, infatti in ogni caso di test copriamo sia il ramo true che il ramo false di ogni condizione, raggiungendo così il 100% di Condition Coverage.
 
@@ -455,7 +505,7 @@ I tre test di loop coverage riportati di seguito sono considerati una buona appr
 | C5 | if isinstance(value, str) | il payload del campo è una stringa, chiamo setattr(user, field, value.strip()) per eliminare gli spazi ai bordi | il payload del campo non è una stringa, chiamo setattr(user, field, value)|
 | C6 | if payload.get("role") != None | il campo role si trova nel payload, prendo il valore del payload e lo metto in next_role | il campo role non si trova nel payload, prendo il valore presente in user.role e lo metto in next_role |
 | C7 | if payload.get("role") != None | il campo role si trova nel payload e procedo con l'aggiornamento | il campo role non si trova nel payload, salto l'aggiornamento di questo campo e procedo con il successivo |
-| C8 | if ("category_id" in payload \|\| payload.get("role")) != None | il campo category_id o role si trova nel payload, prendo il valore del payload e lo metto in next_category | il campo category_id e role non si trovano nel payload, salto l'istruzione e procedo con la successiva |
+| C8 | if ("category_id" in payload or payload.get("role")) != None | il campo category_id o role si trova nel payload, prendo il valore del payload e lo metto in next_category | il campo category_id e role non si trovano nel payload, salto l'istruzione e procedo con la successiva |
 | C9 | if category | la categoria esiste, procedo con l'aggiornamento di user.category_id con category\.id | la categoria non esiste, aggiorno user.category_id a None |
 | C10 | if payload.get("is_active") != None | il campo is_active si trova nel payload, aggiorno user.is_active con il valore del payload | il campo is_active non si trova nel payload, salto l'istruzione e procedo con la successiva |
 | C11 | if payload.get("email_notifications_enabled") != None | il campo email_notification_enabled si trova nel payload, abilito le notifiche via email | il campo email_notification_enabled non si trova nel payload, salto l'istruzione e procedo con il commit
@@ -477,6 +527,10 @@ I tre test di loop coverage riportati di seguito sono considerati una buona appr
 - Differentemente da come capita di solito, avendo valori fissi per i campi da aggiornare, sarebbe calcolabile anche il 100% di path coverage, infatti 4 campi da aggiornare avremo 2^4 = 16 possibili combinazioni di campi da aggiornare, ed è quindi possibile avere tutte le combinazioni in un numero finito di casi di test. Tuttavia, per mantenere un approccio più standard, abbiamo deciso di mantenere l'approssimazione standard fatta dai 3 test del Loop Coverage, coprendo difatti il caso di 0, 1, 2+ iterazioni, che ci permette di coprire tutte le combinazioni di campi da aggiornare in modo più efficiente.
 - Quindi, la path coverage, in questo caso, è calcolabile e limitata, ma la combinazione dei test sopra riportati garantisce già una copertura esaustiva dei principali percorsi di esecuzione.
 
+| Modalità | Spiegazione | Approssimazione |
+| :--- | :--- | :--- |
+| Esaustiva | Essendo i campi da aggiornare 4, ci sono $2^4 = 16$ combinazioni totali, testabili con 16 esecuzioni. | Calcolabile e limitata. |
+| Approssimata | Per efficienza si applica lo standard dei 3 test del Loop Coverage (0, 1, 2+ iterazioni). | Copertura esaustiva dei principali percorsi raggiunta tramite Loop Coverage. |
 
 ### Minimal Suite Test
 | Criteria | Min test |
