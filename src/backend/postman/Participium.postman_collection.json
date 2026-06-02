@@ -1421,19 +1421,33 @@
                 "packages": {},
                 "requests": {}
               }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports/{{valid_report_id}}",
+              "raw": "{{base_url}}/reports/{{report_id}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "reports",
-                "{{valid_report_id}}"
+                "{{report_id}}"
               ]
             }
           },
