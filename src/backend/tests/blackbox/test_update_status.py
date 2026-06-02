@@ -129,6 +129,15 @@ def resolved_report():
 
         # Terminal invalid transition
         (3, ADMIN_USER, ReportStatus.IN_PROGRESS, None, ValidationError),
+    
+        # USB3: null status value
+        (1, ADMIN_USER, None, None, ValidationError),
+        
+        # USB4: minimum rejection note
+        (1, ADMIN_USER, ReportStatus.REJECTED, "r", None),
+        
+        # USB5: empty rejection note
+        (1, ADMIN_USER, ReportStatus.REJECTED, "", ValidationError),
     ],
 )
 def test_update_status(
