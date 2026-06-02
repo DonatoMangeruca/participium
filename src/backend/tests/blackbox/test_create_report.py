@@ -105,6 +105,9 @@ def test_create_report_success(
     )
     assert report is not None
     assert isinstance(report, Report)
+    assert report.is_anonymous == is_anonymous
+    report_service.report_repository.get_by_id.assert_called_once_with(123)
+    report_service.report_repository.add.assert_called_once()
 
 @pytest.mark.parametrize(
     "tc_id, override_kwargs, expected_file_count",
@@ -118,6 +121,7 @@ def test_create_report_success(
         ("CR9",  {"latitude": None}, 1),
         ("CR10", {"latitude": "invalid"}, 1),
         ("CR11", {"longitude": None}, 1),
+        ("CR14", {"longitude": "invalid"}, 1),
         ("CR12", {}, 0), # [] (0 files case)
         ("CR13", {}, 4), # [f1, f2, f3, f4] (> 3 files case)
     ]
@@ -142,3 +146,52 @@ def test_create_report_validation_errors(
 
     with pytest.raises(ValidationError):
         report_service.create_report(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "tc_id, override_kwargs, expect_success",
+    [
+        # Boundary per description
+        ("DEB1", {"description": ""}, False),
+        ("DEB2", {"description": " "}, True),
+        
+        # Boundary per title
+        ("TTB1", {"title": ""}, False),
+        ("TTB2", {"title": " "}, True),
+        
+        # Boundary per latitude
+        ("LATB1", {"latitude": ""}, False),
+        ("LATB2", {"latitude": " "}, False),
+        ("LATB3", {"latitude": "0"}, True),
+        
+        # Boundary per longitude
+        ("LONB1", {"longitude": ""}, False),
+        ("LONB2", {"longitude": " "}, False),
+        ("LONB3", {"longitude": "0"}, True),
+    ]
+)
+def test_create_report_boundaries(
+    tc_id, override_kwargs, expect_success,
+    reporter, cat_active, file_factory, report_service
+):
+    # Setup di base valido
+    kwargs = {
+        "reporter": reporter,
+        "category_id": cat_active.id,
+        "title": "Pothole",
+        "description": "Large pothole",
+        "latitude": 45.0,
+        "longitude": 9.0,
+        "photos": file_factory(1),
+        "is_anonymous": False
+    }
+    
+    kwargs.update(override_kwargs)
+
+    if expect_success:
+        report = report_service.create_report(**kwargs)
+        assert report is not None
+        report_service.report_repository.add.assert_called_once()
+    else:
+        with pytest.raises(ValidationError):
+            report_service.create_report(**kwargs)
