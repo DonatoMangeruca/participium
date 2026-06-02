@@ -1,17 +1,30 @@
 import time
 from .base_page import BasePage
 
+
 class LoginPage(BasePage):
-    def login(self, email: str, password: str):
+    def open_login(self):
         self.open("/login")
+        self.assert_visible("login-form")
+
+    def login(self, email: str, password: str, expect_failure=False):
+        self.open_login()
 
         self.type_id("login-identifier", email)
         self.type_id("login-password", password)
-
-        # Piccolo ritardo per assicurarsi che React abbia registrato l'input
-        time.sleep(1)
-
         self.click_id("login-submit")
 
-        # Wait for redirect to dashboard to ensure login is complete
-        self.wait_for_url_contains("/dashboard")
+        if not expect_failure:
+            self.assert_logged_in()
+
+    def logout(self):
+        self.click_id("logout-button")
+
+    def assert_logged_in(self):
+        self.assert_visible("logout-button")
+
+    def assert_login_form_visible(self):
+        self.assert_visible("login-form")
+
+    def assert_error_visible(self):
+        self.assert_visible("login-error")
