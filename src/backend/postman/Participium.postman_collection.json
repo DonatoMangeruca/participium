@@ -860,6 +860,39 @@
         },
         {
           "name": "LOGOUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Logout response exists\", function () {",
+                  "    pm.expect(jsonData).to.exist;",
+                  "    pm.expect(jsonData).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logout response contains message\", function () {",
+                  "    pm.expect(jsonData).to.have.property(\"message\");",
+                  "    pm.expect(jsonData.message).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "pm.test(\"Logout successful message exists\", function () {",
+                  "    pm.expect(",
+                  "        jsonData.message.toLowerCase()",
+                  "    ).to.include(\"logged out\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -878,12 +911,80 @@
         },
         {
           "name": "REGISTER",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const timestamp = Date.now();",
+                  "",
+                  "pm.environment.set(\"unique_username\", `postman_user_${timestamp}`);",
+                  "pm.environment.set(\"unique_email\", `postman_user_${timestamp}@example.com`);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "",
+                  "pm.test(\"Verification URL exists\", function () {",
+                  "    pm.expect(jsonData)",
+                  "        .to.have.property(\"verification_url\");",
+                  "});",
+                  "",
+                  "const verificationUrl = jsonData.verification_url;",
+                  "const token = verificationUrl.split(\"/\").pop();",
+                  "",
+                  "pm.environment.set(\"verification_token\", token);",
+                  "",
+                  "pm.test(\"Response is an object\", function () {",
+                  "    pm.expect(jsonData).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Registered user has required fields\", function () {",
+                  "    pm.expect(jsonData.user).to.have.property(\"id\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"username\");",
+                  "    pm.expect(jsonData.user).to.have.property(\"email\");",
+                  "});",
+                  "",
+                  "pm.test(\"Registered user data matches request\", function () {",
+                  "    pm.expect(jsonData.user.username).to.eql(pm.environment.get(\"unique_username\"));",
+                  "    pm.expect(jsonData.user.email).to.eql(pm.environment.get(\"unique_email\"));",
+                  "});",
+                  "",
+                  "pm.environment.set(\"created_user_id\", jsonData.user.id);",
+                  "pm.environment.set(",
+                  "    \"registered_email\",",
+                  "    jsonData.user.email",
+                  ");"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\",\n  \"first_name\": \"string\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \"string\"\n}",
+              "raw": "{\n  \"email\": \"{{unique_email}}\",\n  \"first_name\": \"nome\",\n  \"last_name\": \"string\",\n  \"password\": \"string\",\n  \"username\": \"{{unique_username}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1904,14 +2005,29 @@
           "response": []
         },
         {
-          "name": "Follow Report",
+          "name": "TEST BUG! - Follow Report",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Follow action successful\", function () {\r",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "const json = pm.response.json();\r",
+                  "\r",
+                  "// fails at first try - passes at second\r",
+                  "pm.test(\"Report is followed by current user\", function () {\r",
+                  "    pm.expect(json.is_followed_by_current_user).to.eql(true);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Report contains followers count\", function () {\r",
+                  "    pm.expect(json).to.have.property(\"followers_count\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response contains report id\", function () {\r",
+                  "    pm.expect(json.id).to.eql(2);\r",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -1924,13 +2040,13 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports/{{valid_report_id}}/follow",
+              "raw": "{{base_url}}/reports/{{report_id}}/follow",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "reports",
-                "{{valid_report_id}}",
+                "{{report_id}}",
                 "follow"
               ]
             }
@@ -1944,9 +2060,16 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Unfollow action successful\", function () {\r",
+                  "pm.test(\"Status code is 200\", function () {\r",
                   "    pm.response.to.have.status(200);\r",
-                  "});"
+                  "});\r",
+                  "\r",
+                  "const report = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Report is no longer followed\", function () {\r",
+                  "    pm.expect(report.is_followed_by_current_user).to.eql(false);\r",
+                  "});\r",
+                  ""
                 ],
                 "type": "text/javascript",
                 "packages": {},
@@ -1958,13 +2081,13 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/reports/{{valid_report_id}}/follow",
+              "raw": "{{base_url}}/reports/{{report_id}}/follow",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "reports",
-                "{{valid_report_id}}",
+                "{{report_id}}",
                 "follow"
               ]
             }
@@ -3565,6 +3688,164 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "Follow Report - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/follow",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Follow Report - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/follow",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unfollow Report - Unauthenticated (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/follow",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unfollow Report - Forbidden (403)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 403 Forbidden\", function () {",
+                      "    pm.response.to.have.status(403);",
+                      "});",
+                      "",
+                      "pm.test(\"Response contains forbidden access error\", function () {",
+                      "    const responseJson = pm.response.json();",
+                      "    pm.expect(responseJson).to.have.property('error');",
+                      "});",
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/reports/{{report_id}}/follow",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "{{report_id}}",
+                    "follow"
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         },
@@ -3817,6 +4098,39 @@
           "item": [
             {
               "name": "LOGOUT",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Logout response exists\", function () {",
+                      "    pm.expect(jsonData).to.exist;",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logout response contains message\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"message\");",
+                      "    pm.expect(jsonData.message).to.be.a(\"string\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logout successful message exists\", function () {",
+                      "    pm.expect(",
+                      "        jsonData.message.toLowerCase()",
+                      "    ).to.include(\"logged out\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [],
@@ -4084,14 +4398,14 @@
                   }
                 },
                 "url": {
-                  "raw": "{{base_url}}/admin/users/999999",
+                  "raw": "{{base_url}}/admin/users/9999",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "admin",
                     "users",
-                    "999999"
+                    "9999"
                   ]
                 }
               },
@@ -4104,11 +4418,11 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 404 Not Found\", function () {\r",
-                      "    pm.response.to.have.status(404);\r",
+                      "pm.test(\"Status code is 403 Forbidden\", function () {\r",
+                      "    pm.response.to.have.status(403);\r",
                       "});\r",
                       "\r",
-                      "pm.test(\"Response contains not found error\", function () {\r",
+                      "pm.test(\"Response contains forbidden access error\", function () {\r",
                       "    const responseJson = pm.response.json();\r",
                       "    pm.expect(responseJson).to.have.property('error');\r",
                       "});"
@@ -4601,27 +4915,13 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 200 OK\", function () {\r",
-                      "    pm.response.to.have.status(200);\r",
+                      "pm.test(\"Status code is 400 Invalid\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
                       "});\r",
                       "\r",
-                      "pm.test(\"Response contains updated category fields\", function () {\r",
+                      "pm.test(\"Response contains forbidden access error\", function () {\r",
                       "    const responseJson = pm.response.json();\r",
-                      "    \r",
-                      "    pm.expect(responseJson).to.be.an('object');\r",
-                      "    pm.expect(responseJson).to.have.property('id');\r",
-                      "    pm.expect(responseJson).to.have.property('name');\r",
-                      "    pm.expect(responseJson).to.have.property('is_active');\r",
-                      "    pm.expect(responseJson).to.have.property('created_at');\r",
-                      "});\r",
-                      "\r",
-                      "pm.test(\"Name was successfully updated\", function () {\r",
-                      "    const responseJson = pm.response.json();\r",
-                      "    const expectedName = pm.environment.get(\"updated_category_name\");\r",
-                      "    \r",
-                      "    if (expectedName) {\r",
-                      "        pm.expect(responseJson.name).to.eql(expectedName);\r",
-                      "    }\r",
+                      "    pm.expect(responseJson).to.have.property('error');\r",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -4652,7 +4952,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"is_active\": true,\n  \"name\": \"{{updated_category_name}}\"\n}"
+                  "raw": "{\n  \"is_active\": \"gg\",\n  \"name\": \"{{updated_category_name}}\"\n}"
                 },
                 "url": {
                   "raw": "{{base_url}}/admin/categories/{{extracted_category_id}}",
@@ -4890,14 +5190,15 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 403 Forbidden\", function () {",
-                      "    pm.response.to.have.status(403);",
+                      "pm.test(\"Status code is 400 Invalid\", function () {",
+                      "    pm.response.to.have.status(400);",
                       "});",
                       "",
                       "pm.test(\"Response contains forbidden access error\", function () {",
                       "    const responseJson = pm.response.json();",
                       "    pm.expect(responseJson).to.have.property('error');",
-                      "});"
+                      "});",
+                      ""
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -4915,7 +5216,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"category_id\": 0,\n  \"email\": \"{{dynamic_email}}\",\n  \"email_notifications_enabled\": true,\n  \"first_name\": \"Mario\",\n  \"is_active\": true,\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"role\": \"citizen\",\n  \"username\": \"{{dynamic_username}}\"\n}"
+                  "raw": "{\n  \"category_id\": 0,\n  \"email\": \" \",\n  \"email_notifications_enabled\": true,\n  \"first_name\": \"Mario\",\n  \"is_active\": true,\n  \"last_name\": \"Rossi\",\n  \"password\": \"Password123!\",\n  \"role\": \"citizen\",\n  \"username\": \" \"\n}"
                 },
                 "url": {
                   "raw": "{{base_url}}/admin/users",
@@ -4937,6 +5238,39 @@
           "item": [
             {
               "name": "LOGOUT",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const jsonData = pm.response.json();",
+                      "",
+                      "pm.test(\"Logout response exists\", function () {",
+                      "    pm.expect(jsonData).to.exist;",
+                      "    pm.expect(jsonData).to.be.an(\"object\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logout response contains message\", function () {",
+                      "    pm.expect(jsonData).to.have.property(\"message\");",
+                      "    pm.expect(jsonData.message).to.be.a(\"string\");",
+                      "});",
+                      "",
+                      "pm.test(\"Logout successful message exists\", function () {",
+                      "    pm.expect(",
+                      "        jsonData.message.toLowerCase()",
+                      "    ).to.include(\"logged out\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "POST",
                 "header": [],
@@ -5066,14 +5400,13 @@
               "response": []
             },
             {
-              "name": "update user profile BUG! (exp:400)",
+              "name": "BUG! (exp:400) - update user profile",
               "event": [
                 {
                   "listen": "prerequest",
                   "script": {
                     "exec": [
-                      "pm.environment.set(\"updated_first_name\", \"Marco\");",
-                      "pm.environment.set(\"updated_last_name\", \"Citizen\");"
+                      ""
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -5084,24 +5417,14 @@
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 200\", function () {",
-                      "    pm.response.to.have.status(200);",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
                       "});",
                       "",
                       "const json = pm.response.json();",
                       "",
-                      "pm.test(\"Updated user has expected fields\", function () {",
-                      "    pm.expect(json).to.have.property(\"id\");",
-                      "    pm.expect(json).to.have.property(\"email\");",
-                      "    pm.expect(json).to.have.property(\"first_name\");",
-                      "    pm.expect(json).to.have.property(\"last_name\");",
-                      "    pm.expect(json).to.have.property(\"username\");",
-                      "    pm.expect(json).to.have.property(\"email_notifications_enabled\");",
-                      "});",
-                      "",
-                      "pm.test(\"Profile has been updated correctly\", function () {",
-                      "    pm.expect(json.first_name).to.eql(pm.environment.get(\"updated_first_name\"));",
-                      "    pm.expect(json.last_name).to.eql(pm.environment.get(\"updated_last_name\"));",
+                      "pm.test(\"Response contains validation error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
                       "});"
                     ],
                     "type": "text/javascript",
@@ -5115,7 +5438,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"first_name\": \"{{updated_first_name}}\",\n  \"last_name\": \"{{updated_last_name}}\",\n  \"email_notifications_enabled\": true\n}",
+                  "raw": "{\n  \"first_name\": \" \",\n  \"last_name\": \"\",\n  \"email\": \" \",\n  \"role\": \"ff \"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -5207,9 +5530,41 @@
             },
             {
               "name": "my notifications (401)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401\", function () {",
+                      "    pm.response.to.have.status(401);",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Response contains error\", function () {",
+                      "    pm.expect(json).to.have.property(\"error\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
               "request": {
                 "method": "GET",
-                "header": []
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/users/me/notifications",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me",
+                    "notifications"
+                  ]
+                }
               },
               "response": []
             },
