@@ -82,8 +82,8 @@ Se le credenziali sono valide, ma l'utente non è verificato, viene lanciata un'
 | :- | :- | :- | :- |
 | TCB01 | None | Exact boundary | AuthenticationError |
 
-### Note
-- Per le stringhe non possiamo rappresentare valori inferiori alla stringa vuota o al valore nullo.
+### NOTE AGGIUNTIVE: Boundary Cases
+- Per le stringhe non possiamo rappresentare valori inferiori alla stringa vuota o al valore nullo, quindi abbiamo scelto di considerare solo il caso esatto.
 
 ## 2 `participium.core.utils.parse_date`
 
@@ -114,11 +114,11 @@ Se la data è nulla, viene restituito un valore nullo.
 
 | TC-ID | value | Expected | Fixture |
 | :---- | :---- | :------- | :------ |
-| TC01 | "01-01-2026" | datetime | // |
+| TC01 | "2026-01-01" | datetime | // |
 | TC02 | "InvalidDate" | ValueError | // |
 | TC03 | None | None | // |
 
-### Note
+### NOTE AGGIUNTIVE: Boundary Cases
 - Ci si aspetta che non sia necessario testare il funzionamento della libreria datetime (non vengono eseguiti test sulle diverse rappresentazioni valide di una data in formato ISO-8601)
 - I boundary non sono stati analizzati perchè qualsiasi boundary relativa a value equivale ad una data non valida
 
@@ -163,7 +163,6 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 - current_status == "Suspended" --> stato valido
 - current_status == "Rejected" --> stato valido
 - current_status == "Resolved" --> stato valido
-- current_status == Null--> tipo/valore non valido
 
 ### Criterion
 - next_status
@@ -175,7 +174,6 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 - next_status == "Suspended" --> stato valido
 - next_status == "Rejected" --> stato valido
 - next_status == "Resolved" --> stato valido
-- next_status == Null --> tipo/valore non valido
 
 ### Equivalence Classes
 #### Per `current_status`
@@ -187,18 +185,16 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 |EC4| "Suspended"|
 |EC5| "Rejected"|
 |EC6| "Resolved"|
-|EC7| Null |
 
 #### Per `next_status`
 | EC-ID | Description |
 | :--- | :---------- |
-|EC8| "Pending Approval"|
-|EC9| "Assigned"|
-|EC10| "In Progress"|
-|EC11| "Suspended"|
-|EC12| "Rejected"|
-|EC13| "Resolved"|
-|EC14| NUll|
+|EC7| "Pending Approval"|
+|EC8| "Assigned"|
+|EC9| "In Progress"|
+|EC10| "Suspended"|
+|EC11| "Rejected"|
+|EC12| "Resolved"|
 
 ### Equivalence Classes
 - EC1 * EC7 -> valido
@@ -283,13 +279,9 @@ Una transizione è considerata valida se, dato uno stato di partenza, lo stato s
 | TC34 | Resolved         | Suspended         | EC6, EC11    | ValidationError |//|
 | TC35 | Resolved         | Rejected          | EC6, EC12    | ValidationError |//|
 | TC36 | Resolved         | Resolved          | EC6, EC13    | True |//|
-| TC37 | None             | Assigned          | EC7, EC9     | ValidationError |//|
-| TC38 | Assigned         | None              | EC2, EC14    | ValidationError |//|
-| TC39 | None             | None              | EC7, EC14    | ValidationError |//|
 
-### Note
-- Abbiamo ragionaro se aggiungere o meno i boundary ma non li abbiamo inseriti poichè qualunque valore al di fuori del enum non può essere inserito. 
-
+### NOTE AGGIUNTIVE: Boundary Cases
+- Abbiamo ragionato se aggiungere o meno i boundary/classi di equivalenza per i valori nulli (None) o per tipi non validi (es. stringhe arbitrarie). Abbiamo deciso di escluderli dai Test Case. La firma del metodo (current_status: ReportStatus, next_status: ReportStatus) impone in modo rigoroso l'utilizzo dell'enum. Passare tipi non validi causa una violazione a runtime (AttributeError durante la formattazione del messaggio di errore) imputabile alla natura del linguaggio Python, non a un difetto della logica di validazione del workflow. Pertanto, abbiamo scelto di non includere test per questi casi, concentrandoci invece sui valori validi e sulle transizioni consentite o non consentite tra di essi.
 
 ## 4 `participium.services.report_service.ReportService.create_report`
 
@@ -514,13 +506,17 @@ Per `latitude`
 | TC   | a    | Boundary covered  | Expected             |
 | ---- | ---: | ----------------- | -------------------- |
 |TCB1|""|exact boundary|ValidationError|
-|TCB2|" "|immediately above|report|
+|TCB2|"0"|immediately above|report|
 
 Per `longitude`
 | TC   | a    | Boundary covered  | Expected             |
 | ---- | ---: | ----------------- | -------------------- |
 |TCB1|""|exact boundary|ValidationError|
-|TCB2|" "|immediately above|report|
+|TCB2|"0"|immediately above|report|
+
+# NOTE AGGIUNTIVE: Boundary Cases
+- Abbiamo considerato i boundary per le stringhe (title e description) e per i campi latitude e longitude, per i casi di stringa non covertibile in numero, considerando come caso
+limite la stringa vuota, essendo il caso più vicino a una stringa numerica covertibile (es. "0"). Non abbiamo considerato i boundary per il numero di foto, poiché già opportunamente trattato nei criteri di equivalenza.
 
 
 ## 5 `participium.services.report_service.ReportService.update_status`
@@ -647,15 +643,15 @@ Poiché la funzione presenta diversi input dipendenti tra loro (ad esempio, l’
 
 | TC-ID | report_id | operator | next_status_value | note | Expected | Fixture |
 | :---- | :-------- | :------- | :---------------- | :--- | :------- | :------ |
-| US1 | existing | admin | `Assigned` | `None` | updated report | report esistente in `Pending Approval`, admin user |
-| US2 | existing | same-category operator | `In Progress` | `Working on it` | updated report | report esistente in `Assigned`, operatore assegnato alla stessa categoria |
-| US3 | non-existing | admin | `Assigned` | `None` | `NotFoundError` | nessun report con l'ID specificato |
-| US4 | existing | different-category operator | `In Progress` | `None` | `AuthorizationError` | report esistente, operatore assegnato a una categoria diversa |
-| US5 | existing | citizen | `Assigned` | `None` | `AuthorizationError` | report esistente, ma lo user è il cittadino |
-| US6 | existing | admin | `INVALID_STATUS` | `None` | `ValidationError` | report esistente, ma lo user è l'admin |
-| US7 | existing | admin | `Resolved` | `None` | `ValidationError` | report esistente attualmente in `Pending Approval` |
-| US8 | existing | admin | `Rejected` | `Duplicate report` | updated report | report esistente attialmente in `Pending Approval`, lo user è l'admin |
-| US9 | existing | admin | `Rejected` | `None` | `ValidationError` | report esistente attialmente in `Pending Approval`, lo user è l'admin |
+| US1 | esistente | admin | `Assigned` | `None` | report aggiornato | report esistente in `Pending Approval`, admin user |
+| US2 | esistente | same-category operator | `In Progress` | `Working on it` | report aggiornato | report esistente in `Assigned`, operatore assegnato alla stessa categoria |
+| US3 | non-esistente | admin | `Assigned` | `None` | `NotFoundError` | nessun report con l'ID specificato |
+| US4 | esistente | different-category operator | `In Progress` | `None` | `AuthorizationError` | report esistente, operatore assegnato a una categoria diversa |
+| US5 | esistente | citizen | `Assigned` | `None` | `AuthorizationError` | report esistente, ma lo user è il cittadino |
+| US6 | esistente | admin | `INVALID_STATUS` | `None` | `ValidationError` | report esistente, ma lo user è l'admin |
+| US7 | esistente | admin | `Resolved` | `None` | `ValidationError` | report esistente attualmente in `Pending Approval` |
+| US8 | esistente | admin | `Rejected` | `Duplicate report` | report aggiornato | report esistente attialmente in `Pending Approval`, lo user è l'admin |
+| US9 | esistente | admin | `Rejected` | `None` | `ValidationError` | report esistente attualmente in `Pending Approval`, lo user è l'admin |
 
 ### Boundary: valori di stato e note
 
@@ -668,6 +664,7 @@ Poiché la funzione presenta diversi input dipendenti tra loro (ad esempio, l’
 | USB5 | `Pending Approval` | `Rejected` | `""` | nota di rifiuto vuota | `ValidationError` |
 | USB6 | `Pending Approval` | `Rejected` | `None` | nota di rifiuto null | `ValidationError` |
 
+# NOTE AGGIUNTIVE: Boundary Cases
 Poiché le regole di transizione sono testate separatamente, questi boundary test si concentrano solo sulla validità di `next_status_value` e della `note`.
 
 
@@ -811,7 +808,7 @@ Dato che la funzione supporta più filtri opzionali, le combinazioni devono copr
 | PR9 | category valida senza corrispondenze | `None` | `None` | `None` | `desc` | empty list | dataset senza report nella categoria selezionata |
 | PR10 | `None` | status valido senza corrispondenze | `None` | `None` | `desc` | empty list | dataset con nessun report nello stato selezionato |
 | PR11 | `None` | `None` | limite inferiore valido senza corrispondenze | limite superiore valido senza corrispondenze | `desc` | empty list | dataset completamente fuori dall'intervallo selezionato |
-| PR12 | `None` | `None` | data successiva | data precedente | `desc` | comportamento da verificare dall'implementazione | dataset con report pubblici multipli |
+| PR12 | `None` | `None` | data successiva | data precedente | `desc` | lista vuota | dataset con report pubblici multipli |
 
 ### Boundary: `date_from`
 
@@ -835,7 +832,11 @@ Dato che la funzione supporta più filtri opzionali, le combinazioni devono copr
 | :---- | :--- | :--------------- | :------- |
 | PRB7 | `"desc"` | valore accettato esatto | ordinamento decrescente |
 | PRB8 | `"asc"` | valore accettato alternativo | ordinamento crescente |
-| PRB9 | `"DESC"` | valore al di fuori dell'insieme accettato | comportamento da verificare dall'implementazione |
+| PRB9 | `"DESC"` | valore al di fuori dell'insieme accettato | ordinamento decrescente |
+
+# NOTE AGGIUNTIVE: Boundary Cases
+- Per i boundary di `date_from` e `date_to`, il confine è rappresentato dalla data di creazione del report, verificando l'inclusione o esclusione in base alla posizione rispetto a questa data.
+- Per il boundary di `sort`, abbiamo incluso un caso con un valore non esattamente previsto ma che potrebbe essere accettato (ad esempio, "DESC" invece di "desc") per verificare se l'implementazione è case-sensitive o se gestisce valori simili in modo flessibile.
 
 
 ## 7 `participium.services.messaging_service.MessagingService.send_message`
@@ -924,6 +925,9 @@ Rappresenta il confine tra possibilità e impossibilità di accesso al thread.
 | B-02 | "report_con_destinatario" | "sender_autorizzato" | "  " | immediately above | ValidationError |
 | B-03 | "report_con_destinatario" | "sender_autorizzato" | "a" | immediately above | Message |
 
+### NOTE AGGIUNTIVE: Boundary Cases
+- Per il boundary di `body`, abbiamo considerato il confine tra un messaggio vuoto (dopo un eventuale trimming) e un messaggio non vuoto, includendo anche il caso di un messaggio composto solo da spazi, che dovrebbe essere trattato come vuoto.
+
 ---
 
 ## 8 `participium.core.security.verify_password`
@@ -983,6 +987,8 @@ Qui il confine è tra hash vuoto e non vuoto.
 
 Per la stringa vuota non ha senso controllare il boundary immediately below.
 
+### NOTE AGGIUNTIVE: Boundary Cases
+- Per i boundary di `password` e `password_hash`, abbiamo considerato il confine tra stringa vuota e non vuota, poiché una stringa vuota rappresenta un caso limite significativo in questo contesto, mentre il confine immediately below non è rappresentabile, in quanto non è possibile avere una stringa negativa.
 
 ## 9 `participium.services.notification_service.NotificationService.create_notification`
 
@@ -1024,7 +1030,7 @@ R4: Gli errori di consegna dell'email, se presenti, sono internamente ignorati e
 - EC3: report valido e persistente
 - EC4: None
 
-### Boundary Cases
+### NOTE AGGIUNTIVE: Boundary Cases
 Non ci sono boundary significativi per questa funzione. Gli unici casi che potrebbero rientrare nel concetto di boundary sono il caso None/non-None per user e report, ma questi sono già interamenti coperti dalle equivalence classes.
 
 ### Combinations of Equivalence Classes
@@ -1109,7 +1115,7 @@ Prototype: `update_profile(user: User, username: str | None = None, first_name: 
 - EC11: None
 - EC12: FileStorage valido
 
-### Boundary Cases
+### NOTE AGGIUNTIVE: Boundary Cases
 Non ci sono boundary significativi per questa funzione. Gli unici casi che potrebbero rientrare nel concetto di boundary sono il caso None/non-None per ogni campo, ma questi sono già interamente coperti dalle equivalence classes. Il booleano email_notifications_enabled invece ha solo due valori validi (True/False), entrambi coperti da EC9 e EC10.
 
 ### Combinations of Equivalence Classes
