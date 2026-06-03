@@ -65,6 +65,7 @@ class TestNotificationService:
             [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, False],
             [USER1, NotificationType.SYSTEM, "title", "body", None, True, False],
             [USER1, NotificationType.STATUS_CHANGE, "title", "body", REPORT1, True, True],
+            [USER2, NotificationType.SYSTEM, "title","body",None,True,False,]
         ]
     )
     def test_create_notification(

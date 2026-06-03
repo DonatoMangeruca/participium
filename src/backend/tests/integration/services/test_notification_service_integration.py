@@ -64,6 +64,7 @@ class TestNotificationService:
             "password_hash": "pass_hash2",
             "role": Role.CITIZEN,
             "category": "category1",
+            "email_notifications_enabled": False
         }),
         "user3": (User, {
             "id": 3,
