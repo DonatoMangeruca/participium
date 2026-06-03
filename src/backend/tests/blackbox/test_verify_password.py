@@ -3,25 +3,25 @@ from __future__ import annotations
 import pytest
 from participium.core.security import hash_password, verify_password
 
-PASSWORD_CORRETTA = "correct_password"
-PASSWORD_ERRATA = "wrong_password"
-HASH_PASSWORD_CORRETTA = hash_password(PASSWORD_CORRETTA)
-PASSWORD_MINIMA = "a"
-HASH_PASSWORD_MINIMA = hash_password(PASSWORD_MINIMA)
-PASSWORD_GENERICA = "password"
-HASH_PASSWORD_GENERICA = hash_password(PASSWORD_GENERICA)
+CORRECT_PASSWORD = "correct_password"
+WRONG_PASSWORD = "wrong_password"
+CORRECT_HASH_PASSWORD = hash_password(CORRECT_PASSWORD)
+MINIMUM_PASSWORD = "a"
+MINIMUM_HASH_PASSWORD = hash_password(MINIMUM_PASSWORD)
+GENERIC_PASSWORD = "password"
+GENERIC_HASH_PASSWORD = hash_password(GENERIC_PASSWORD)
 
 @pytest.mark.parametrize(
     "password, password_hash, expected_result",
     [
         pytest.param(
-            PASSWORD_CORRETTA,
-            HASH_PASSWORD_CORRETTA,
+            CORRECT_PASSWORD,
+            CORRECT_HASH_PASSWORD,
             True,
         ),
         pytest.param(
-            PASSWORD_ERRATA,
-            HASH_PASSWORD_CORRETTA,
+            WRONG_PASSWORD,
+            CORRECT_HASH_PASSWORD,
             False,
         ),
     ],
@@ -35,22 +35,22 @@ def test_verify_password(password, password_hash, expected_result):
     [
         pytest.param(
             "",
-            HASH_PASSWORD_GENERICA,
+            GENERIC_HASH_PASSWORD,
             False,
         ),
         pytest.param(
-            PASSWORD_MINIMA,
-            HASH_PASSWORD_MINIMA,
+            MINIMUM_PASSWORD,
+            MINIMUM_HASH_PASSWORD,
             True,
         ),
          pytest.param(
-            PASSWORD_GENERICA,
+            GENERIC_PASSWORD,
             "",
             False,
         ),
          pytest.param(
-            PASSWORD_GENERICA,
-            HASH_PASSWORD_GENERICA,
+            GENERIC_PASSWORD,
+            GENERIC_HASH_PASSWORD,
             True,
         ),
     ],

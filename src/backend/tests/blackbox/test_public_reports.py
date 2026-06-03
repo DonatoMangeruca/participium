@@ -92,6 +92,7 @@ def public_reports():
     [
         (None, None, None, None, "desc", 5),
         (1, None, None, None, "desc", 2),
+        (1, None, None, None, "DESC", 2),
         (None, ReportStatus.RESOLVED, None, None, "desc", 1),
         (1, ReportStatus.RESOLVED, None, None, "desc", 1),
         (None, None, datetime(2026, 4, 10), None, "desc", 3),
@@ -142,7 +143,7 @@ def test_list_public_reports(
         return sorted(
             result,
             key=lambda report: report.created_at,
-            reverse=(sort == "desc"),
+            reverse=(sort.lower() == "desc"),
         )
 
     report_repository_mock.list_reports.side_effect = lambda **kwargs: fake_list_public_reports(
@@ -162,3 +163,7 @@ def test_list_public_reports(
     )
 
     assert len(result) == expected_count
+
+    if len(result) > 1:
+        dates = [r.created_at for r in result]
+        assert dates == sorted(dates, reverse=(sort.lower() == "desc"))

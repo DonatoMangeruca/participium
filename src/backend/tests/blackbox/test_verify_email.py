@@ -14,6 +14,7 @@ from participium.services.auth_service import AuthService
 VALID_TOKEN = "VALID_TOKEN_FOR_MARIA_ROSSI"
 INVALID_TOKEN = "INVALID_TOKEN"
 EXPIRED_TOKEN = "EXPIRED_TOKEN_FOR_GIULIA_NERI"
+USED_TOKEN = "USED_TOKEN_FOR_LUCA_BIANCHI"
 
 PENDING_VERIFICATION_USER = User(
     id=101,
@@ -59,6 +60,14 @@ def token_repository():
     )
     valid_token.user = PENDING_VERIFICATION_USER
 
+    used_token = EmailVerificationToken(
+        user_id=USED_TOKEN_USER.id,
+        token=USED_TOKEN,
+        expires_at=utcnow() + timedelta(hours=1),
+        is_used=True,
+    )
+    used_token.user = USED_TOKEN_USER
+
     expired_token = EmailVerificationToken(
         user_id=EXPIRED_TOKEN_USER.id,
         token=EXPIRED_TOKEN,
@@ -70,6 +79,7 @@ def token_repository():
     token_repo = Mock()
     token_repo.get_by_token.side_effect = lambda value: {
         VALID_TOKEN: valid_token,
+        USED_TOKEN: used_token,
         EXPIRED_TOKEN: expired_token,
     }.get(value)
     return token_repo
@@ -97,15 +107,14 @@ def test_verify_email_success(auth_service) -> None:
     assert verified_user.is_email_verified is True
 
 
-def test_verify_email_invalid_token(auth_service) -> None:
-    token_value = INVALID_TOKEN
-
-    with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
-
-
-def test_verify_email_expired_token(auth_service) -> None:
-    token_value = EXPIRED_TOKEN
-
+@pytest.mark.parametrize(
+    "token_value",
+    [
+        pytest.param(INVALID_TOKEN, id="invalid"),
+        pytest.param(EXPIRED_TOKEN, id="expired"),
+        pytest.param(USED_TOKEN, id="used"),
+    ],
+)
+def test_verify_email_errors(auth_service, token_value) -> None:
     with pytest.raises(ValidationError):
         auth_service.verify_email(token_value)

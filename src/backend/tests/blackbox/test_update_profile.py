@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import MagicMock
+
 import pytest
 
 from participium.core.exceptions import ValidationError
@@ -7,48 +9,22 @@ from participium.models.enums import Role
 from participium.models.user import User
 from participium.services.user_service import UserService
 
-# Fake stub class to simulate FileStorage (without external dependencies)
-class FileStorage:
-    def __init__(self, filename=None, content_type=None):
-        self.filename = filename
-        self.content_type = content_type
-
-# Stub class for UserService, with a fake update_profile implementation
-class UserServiceStub(UserService):
-    TAKEN_USERNAMES = {"already_taken"}
- 
-    def update_profile(
-        self,
-        user,
-        username=None,
-        first_name=None,
-        last_name=None,
-        email_notifications_enabled=None,
-        profile_picture=None,
-    ):
-        if username is not None and username in self.TAKEN_USERNAMES:
-            raise ValidationError("Username already taken")
-        if username is not None:
-            user.username = username
-        if first_name is not None:
-            user.first_name = first_name
-        if last_name is not None:
-            user.last_name = last_name
-        if email_notifications_enabled is not None:
-            user.email_notifications_enabled = email_notifications_enabled
-        if profile_picture is not None:
-            user.profile_picture_path = profile_picture.filename
-        return user
 
 @pytest.fixture
-def user_service():
-    # For now use a stub
-    # return userService();
-    return UserServiceStub()
-
+def user_service() -> UserService:
+    session = MagicMock()
+    user_repository = MagicMock()
+    user_repository.get_by_username.return_value = None  # default: username libero
+    storage_service = MagicMock()
+    storage_service.save.return_value = "avatar.png"
+    return UserService(
+        session=session,
+        user_repository=user_repository,
+        storage_service=storage_service,
+    )
 
 @pytest.fixture
-def base_user():
+def base_user() -> User:
     return User(
         id=1,
         username="original_username",
@@ -71,10 +47,11 @@ def base_user():
 
 @pytest.fixture
 def valid_picture():
-    return FileStorage(filename="avatar.png", content_type="image/png")
+    picture = MagicMock()
+    picture.filename = "avatar.png"
+    return picture
 
-
-# Approach by analyzing individual test cases
+# We choose to maintain a single test function with multiple assertions for better readability of the distinct Equivalence Classes
 # UP-01 — EC1×EC4×EC6×EC8×EC11 — no fields updated (R1, R2)
 def test_UP01_no_fields_updated(user_service, base_user):
     result = user_service.update_profile(base_user)
@@ -99,6 +76,7 @@ def test_UP02_username_updated(user_service, base_user):
  
 # UP-03 — EC3×EC4×EC6×EC8×EC11 — already taken username -> ValidationError (R3)
 def test_UP03_taken_username_raises_validation_error(user_service, base_user):
+    user_service.user_repository.get_by_username.return_value = User(id=99, username="already_taken")
     with pytest.raises(ValidationError):
         user_service.update_profile(base_user, username="already_taken")
  
@@ -175,84 +153,3 @@ def test_UP09_all_fields_updated(user_service, base_user, valid_picture):
     assert result.last_name == "Rossi"
     assert result.email_notifications_enabled == True
     assert result.profile_picture_path is not None
-
-
-# Legacy implementation (before the stubs were available)
-# Approach by analyzing test cases in a single parametrized test
-# @pytest.mark.skip(reason="Function for updating the profile, not already implemented")
-# @pytest.mark.parametrize(
-#     "tc_id,username,first_name,last_name,email_notifications_enabled,has_profile_picture,"
-#     "expect_validation_error,expected_username,expected_first_name,expected_last_name,"
-#     "expected_notifications,expect_profile_picture_update",
-#     [
-#         # UP-01: username updated
-#         ("UP-01", "new_unique_username", None, None, None, False, False, "new_unique_username", "Test", "User", True, False),
-#         # UP-02: username already taken -> ValidationError
-#         ("UP-02", "already_taken", None, None, None, False, True, "original_username", "Test", "User", True, False),
-#         # UP-03: first_name updated
-#         ("UP-03", None, "Mario", None, None, False, False, "original_username", "Mario", "User", True, False),
-#         # UP-04: last_name updated
-#         ("UP-04", None, None, "Rossi", None, False, False, "original_username", "Test", "Rossi", True, False),
-#         # UP-05: notifications disabled
-#         ("UP-05", None, None, None, False, False, False, "original_username", "Test", "User", False, False),
-#         # UP-06: notifications enabled
-#         ("UP-06", None, None, None, True, False, False, "original_username", "Test", "User", True, False),
-#         # UP-07: profile picture updated
-#         ("UP-07", None, None, None, None, True, False, "original_username", "Test", "User", True, True),
-#         # UP-08: no changes
-#         ("UP-08", None, None, None, None, False, False, "original_username", "Test", "User", True, False),
-#         # UP-09: all fields updated
-#         ("UP-09", "new_unique_username", "Mario", "Rossi", True, True, False, "new_unique_username", "Mario", "Rossi", True, True),
-#     ],
-#     ids=["UP-01", "UP-02", "UP-03", "UP-04", "UP-05", "UP-06", "UP-07", "UP-08", "UP-09"],
-# )
-
-# def test_update_profile(
-#     user_service,
-#     base_user,
-#     valid_picture,
-#     tc_id,
-#     username,
-#     first_name,
-#     last_name,
-#     email_notifications_enabled,
-#     has_profile_picture,
-#     expect_validation_error,
-#     expected_username,
-#     expected_first_name,
-#     expected_last_name,
-#     expected_notifications,
-#     expect_profile_picture_update,
-# ):
-#     profile_picture = valid_picture if has_profile_picture else None
-
-#     if expect_validation_error:
-#         with pytest.raises(ValidationError):
-#             user_service.update_profile(
-#                 base_user,
-#                 username=username,
-#                 first_name=first_name,
-#                 last_name=last_name,
-#                 email_notifications_enabled=email_notifications_enabled,
-#                 profile_picture=profile_picture,
-#             )
-#         return
-
-#     updated_user = user_service.update_profile(
-#         base_user,
-#         username=username,
-#         first_name=first_name,
-#         last_name=last_name,
-#         email_notifications_enabled=email_notifications_enabled,
-#         profile_picture=profile_picture,
-#     )
-
-#     assert updated_user.username == expected_username, tc_id
-#     assert updated_user.first_name == expected_first_name, tc_id
-#     assert updated_user.last_name == expected_last_name, tc_id
-#     assert updated_user.email_notifications_enabled == expected_notifications, tc_id
-
-#     if expect_profile_picture_update:
-#         assert updated_user.profile_picture_path is not None, tc_id
-#     else:
-#         assert updated_user.profile_picture_path == base_user.profile_picture_path, tc_id
