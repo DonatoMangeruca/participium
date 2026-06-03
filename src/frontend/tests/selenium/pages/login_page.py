@@ -1,3 +1,4 @@
+import time
 from .base_page import BasePage
 
 

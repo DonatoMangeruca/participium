@@ -1,6 +1,5 @@
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.select import Select
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
 
 
@@ -45,9 +44,19 @@ class BasePage:
         element = self.visible_by_id(element_id)
         Select(element).select_by_value(value)
 
+    def wait_for_url(self, path):
+        return self.wait.until(
+            EC.url_to_be(f"{self.base_url}{path}")
+        )
+
     def wait_for_url_contains(self, text):
         return self.wait.until(
             EC.url_contains(text)
+        )
+
+    def wait_for_title(self, title):
+        return self.wait.until(
+            EC.title_is(title)
         )
 
     def visible_by_id_prefix(self, prefix):
