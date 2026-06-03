@@ -43,7 +43,7 @@ def open_report_popup(driver, page, row_id):
         )
         ActionChains(driver).move_to_element(marker).click().perform()
     return WebDriverWait(driver, 10).until(
-        EC.presence_of_element_located((By.ID, f"{row_id}-map-popup"))
+        EC.visibility_of_element_located((By.ID, f"{row_id}-map-popup"))
     )
 
 
@@ -107,6 +107,3 @@ def test_uc04_selected_report_summary_is_shown(driver, base_url):
 
     assert title in popup.text
     assert status in popup.text
-
-
-# To add "Visitor opens the full report detail view -> Not already implemented"

@@ -34,10 +34,10 @@ def click_export_link(driver, page):
     )
     new_window = [
         handle for handle in driver.window_handles if handle not in existing_windows
-    ][0]
-    driver.switch_to.window(new_window)
+    ]
+    new_window = new_window[0] if len(new_window) > 0 else None
+    if new_window: driver.switch_to.window(new_window)
     return href
-
 
 def test_uc08_visitor_can_activate_csv_export(driver, base_url):
     page = BasePage(driver, base_url)

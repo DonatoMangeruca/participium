@@ -16,7 +16,7 @@ def test_uc15_manage_citizen_profile(citizen_session, base_url):
     dashboard_page = DashboardPage(driver, base_url)
     
     # Step 1: Navigate to profile settings (Dashboard)
-    dashboard_page.open("/dashboard")
+    dashboard_page.open()
     
     # Step 2: Verify current preference (already done by visible_by_id in helpers if needed)
     initial_state = dashboard_page.is_email_notifications_enabled()
@@ -34,7 +34,7 @@ def test_uc15_manage_citizen_profile(citizen_session, base_url):
     assert "success" in success_msg or "updated" in success_msg
     
     # Refresh and verify persistence
-    dashboard_page.open("/dashboard")
+    dashboard_page.open()
     final_state = dashboard_page.is_email_notifications_enabled()
     assert final_state == new_state
     
