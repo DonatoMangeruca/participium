@@ -8,21 +8,21 @@ from participium.core.exceptions import (
     NotFoundError,
 )
 
-
+@pytest.mark.unit
 def test_domain_error_default_status_code():
     err = DomainError("generic error")
 
     assert str(err) == "generic error"
     assert err.status_code == 400
 
-
+@pytest.mark.unit
 def test_domain_error_custom_status_code():
     err = DomainError("custom error", status_code=418)
 
     assert str(err) == "custom error"
     assert err.status_code == 418
 
-
+@pytest.mark.unit
 @pytest.mark.parametrize(
     "exception_class, expected_status",
     [

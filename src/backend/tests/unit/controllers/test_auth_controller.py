@@ -24,13 +24,13 @@ def controller(auth_service):
 def make_user(user_id=1):
 	return SimpleNamespace(id=user_id)
 
-
+@pytest.mark.unit
 def test_init_sets_auth_service(auth_service):
 	controller = AuthController(auth_service)
 
 	assert controller.auth_service == auth_service
 
-
+@pytest.mark.unit
 def test_register_delegates_to_auth_service(controller, auth_service):
 	payload = {"email": IDENTIFIER}
 	user = make_user()
@@ -41,7 +41,7 @@ def test_register_delegates_to_auth_service(controller, auth_service):
 	auth_service.register_user.assert_called_once_with(payload, VERIFICATION_URL)
 	assert result == (user, TOKEN_VALUE)
 
-
+@pytest.mark.unit
 def test_register_delegates_to_auth_service_with_default_url(controller, auth_service):
 	payload = {"email": IDENTIFIER}
 	user = make_user()
@@ -52,7 +52,7 @@ def test_register_delegates_to_auth_service_with_default_url(controller, auth_se
 	auth_service.register_user.assert_called_once_with(payload, None)
 	assert result == (user, None)
 
-
+@pytest.mark.unit
 def test_verify_email_delegates_to_auth_service(controller, auth_service):
 	user = make_user()
 	auth_service.verify_email.return_value = user
@@ -62,7 +62,7 @@ def test_verify_email_delegates_to_auth_service(controller, auth_service):
 	auth_service.verify_email.assert_called_once_with(TOKEN_VALUE)
 	assert result == user
 
-
+@pytest.mark.unit
 def test_login_delegates_to_auth_service(controller, auth_service):
 	user = make_user()
 	auth_service.authenticate.return_value = user

@@ -35,14 +35,14 @@ def make_operator(operator_id=OPERATOR_ID, role=Role.OPERATOR, category_id=CATEG
 def make_report(report_id=REPORT_ID):
 	return SimpleNamespace(id=report_id)
 
-
+@pytest.mark.unit
 def test_init_sets_services(report_service, notification_service):
 	controller = OperatorController(report_service=report_service, notification_service=notification_service)
 
 	assert controller.report_service == report_service
 	assert controller.notification_service == notification_service
 
-
+@pytest.mark.unit
 def test_build_dashboard_for_admin_uses_filters_as_is(controller, report_service, notification_service):
 	operator = make_operator(role=Role.ADMIN)
 	filters = {"status": "pending"}
@@ -64,7 +64,7 @@ def test_build_dashboard_for_admin_uses_filters_as_is(controller, report_service
 		unread_message_counts=unread_counts,
 	)
 
-
+@pytest.mark.unit
 def test_build_dashboard_for_operator_adds_category_filter(
 	controller, report_service, notification_service
 ):
@@ -88,7 +88,7 @@ def test_build_dashboard_for_operator_adds_category_filter(
 		unread_message_counts=unread_counts,
 	)
 
-
+@pytest.mark.unit
 def test_build_dashboard_with_no_filters_uses_empty_dict(
 	controller, report_service, notification_service
 ):
@@ -111,7 +111,7 @@ def test_build_dashboard_with_no_filters_uses_empty_dict(
 		unread_message_counts=unread_counts,
 	)
 
-
+@pytest.mark.unit
 def test_build_dashboard_for_other_roles_returns_empty_pending_reports(
 	controller, report_service, notification_service
 ):
@@ -132,7 +132,7 @@ def test_build_dashboard_for_other_roles_returns_empty_pending_reports(
 		unread_message_counts=unread_counts,
 	)
 
-
+@pytest.mark.unit
 def test_assign_report_delegates_to_report_service(controller, report_service):
 	operator = make_operator()
 	report = make_report()

@@ -53,7 +53,7 @@ def make_report(report_id=REPORT_ID):
 def make_photo(filename="photo.jpg"):
     return SimpleNamespace(filename=filename)
 
-
+@pytest.mark.unit
 def test_list_public_reports_delegates_to_report_service(controller, report_service):
     date_from = datetime(2026, 5, 1)
     date_to = datetime(2026, 5, 31)
@@ -77,7 +77,7 @@ def test_list_public_reports_delegates_to_report_service(controller, report_serv
     )
     assert result == reports
 
-
+@pytest.mark.unit
 def test_list_user_reports_delegates_to_report_service(controller, report_service):
     user = make_user()
     reports = [make_report()]
@@ -88,7 +88,7 @@ def test_list_user_reports_delegates_to_report_service(controller, report_servic
     report_service.list_user_reports.assert_called_once_with(user)
     assert result == reports
 
-
+@pytest.mark.unit
 def test_build_detail_context_marks_message_notifications_when_user_can_access_thread(
     controller,
     report_service,
@@ -107,7 +107,7 @@ def test_build_detail_context_marks_message_notifications_when_user_can_access_t
     notification_service.mark_report_message_notifications_as_read.assert_called_once_with(USER_ID, REPORT_ID)
     assert result == ReportDetailContext(report=report, can_access_messages=True)
 
-
+@pytest.mark.unit
 def test_build_detail_context_does_not_mark_notifications_when_thread_is_not_accessible(
     controller,
     report_service,
@@ -124,7 +124,7 @@ def test_build_detail_context_does_not_mark_notifications_when_thread_is_not_acc
     notification_service.mark_report_message_notifications_as_read.assert_not_called()
     assert result == ReportDetailContext(report=report, can_access_messages=False)
 
-
+@pytest.mark.unit
 def test_build_detail_context_does_not_mark_notifications_for_anonymous_user(
     controller,
     report_service,
@@ -142,7 +142,7 @@ def test_build_detail_context_does_not_mark_notifications_for_anonymous_user(
     notification_service.mark_report_message_notifications_as_read.assert_not_called()
     assert result == ReportDetailContext(report=report, can_access_messages=True)
 
-
+@pytest.mark.unit
 def test_create_report_delegates_to_report_service(controller, report_service):
     reporter = make_user()
     photos = [make_photo()]
@@ -172,7 +172,7 @@ def test_create_report_delegates_to_report_service(controller, report_service):
     )
     assert result == created_report
 
-
+@pytest.mark.unit
 def test_follow_report_delegates_to_report_service(controller, report_service):
     user = make_user()
     report = make_report()
@@ -183,7 +183,7 @@ def test_follow_report_delegates_to_report_service(controller, report_service):
     report_service.follow_report.assert_called_once_with(REPORT_ID, user)
     assert result == report
 
-
+@pytest.mark.unit
 def test_unfollow_report_delegates_to_report_service(controller, report_service):
     user = make_user()
     report = make_report()
@@ -194,7 +194,7 @@ def test_unfollow_report_delegates_to_report_service(controller, report_service)
     report_service.unfollow_report.assert_called_once_with(REPORT_ID, user)
     assert result == report
 
-
+@pytest.mark.unit
 def test_export_rows_delegates_to_report_service(controller, report_service):
     date_from = datetime(2026, 5, 1)
     date_to = datetime(2026, 5, 31)
@@ -218,7 +218,7 @@ def test_export_rows_delegates_to_report_service(controller, report_service):
     )
     assert result == rows
 
-
+@pytest.mark.unit
 def test_list_messages_delegates_to_messaging_service(controller, messaging_service):
     report = make_report()
     user = make_user()
@@ -230,7 +230,7 @@ def test_list_messages_delegates_to_messaging_service(controller, messaging_serv
     messaging_service.list_messages.assert_called_once_with(report, user)
     assert result == messages
 
-
+@pytest.mark.unit
 def test_send_message_delegates_to_messaging_service(controller, messaging_service):
     report = make_report()
     sender = make_user()

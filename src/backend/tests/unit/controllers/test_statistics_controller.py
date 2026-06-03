@@ -16,13 +16,13 @@ def statistics_service():
 def controller(statistics_service):
     return StatisticsController(statistics_service)
 
-
+@pytest.mark.unit
 def test_init_sets_statistics_service(statistics_service):
     controller = StatisticsController(statistics_service)
 
     assert controller.statistics_service == statistics_service
 
-
+@pytest.mark.unit
 def test_public_statistics_delegates_to_statistics_service(controller, statistics_service):
     statistics = {
         "reports_by_category": {"Roads": 2},

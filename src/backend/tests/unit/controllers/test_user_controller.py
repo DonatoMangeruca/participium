@@ -31,14 +31,14 @@ def make_user(user_id=USER_ID):
 def make_notification(notification_id=NOTIFICATION_ID):
     return SimpleNamespace(id=notification_id)
 
-
+@pytest.mark.unit
 def test_init_sets_services(user_service, notification_service):
     controller = UserController(user_service, notification_service)
 
     assert controller.user_service == user_service
     assert controller.notification_service == notification_service
 
-
+@pytest.mark.unit
 def test_update_profile_delegates_to_user_service(controller, user_service):
     user = make_user()
     updated_user = make_user()
@@ -64,7 +64,7 @@ def test_update_profile_delegates_to_user_service(controller, user_service):
     )
     assert result == updated_user
 
-
+@pytest.mark.unit
 def test_update_profile_delegates_to_user_service_with_defaults(controller, user_service):
     user = make_user()
     updated_user = make_user()
@@ -84,6 +84,7 @@ def test_update_profile_delegates_to_user_service_with_defaults(controller, user
     )
     assert result == updated_user
 
+@pytest.mark.unit
 def test_delete_account_delegates_to_user_service(controller, user_service):
     user = make_user()
 
@@ -91,7 +92,7 @@ def test_delete_account_delegates_to_user_service(controller, user_service):
 
     user_service.delete_account.assert_called_once_with(user)
 
-
+@pytest.mark.unit
 def test_list_users_delegates_to_user_service(controller, user_service):
     users = [make_user()]
     user_service.list_users.return_value = users
@@ -101,7 +102,7 @@ def test_list_users_delegates_to_user_service(controller, user_service):
     user_service.list_users.assert_called_once_with()
     assert result == users
 
-
+@pytest.mark.unit
 def test_create_user_delegates_to_user_service(controller, user_service):
     payload = {"username": "alice"}
     created_user = make_user()
@@ -112,7 +113,7 @@ def test_create_user_delegates_to_user_service(controller, user_service):
     user_service.create_user.assert_called_once_with(payload)
     assert result == created_user
 
-
+@pytest.mark.unit
 def test_update_user_delegates_to_user_service(controller, user_service):
     payload = {"first_name": "Alice"}
     updated_user = make_user()
@@ -123,7 +124,7 @@ def test_update_user_delegates_to_user_service(controller, user_service):
     user_service.update_user.assert_called_once_with(USER_ID, payload)
     assert result == updated_user
 
-
+@pytest.mark.unit
 def test_list_notifications_delegates_to_notification_service(controller, notification_service):
     notifications = [make_notification()]
     notification_service.list_notifications.return_value = notifications
@@ -133,7 +134,7 @@ def test_list_notifications_delegates_to_notification_service(controller, notifi
     notification_service.list_notifications.assert_called_once_with(USER_ID)
     assert result == notifications
 
-
+@pytest.mark.unit
 def test_get_notification_for_user_delegates_to_notification_service(
     controller, notification_service
 ):
@@ -145,7 +146,7 @@ def test_get_notification_for_user_delegates_to_notification_service(
     notification_service.get_user_notification.assert_called_once_with(USER_ID, NOTIFICATION_ID)
     assert result == notification
 
-
+@pytest.mark.unit
 def test_mark_notification_as_read_delegates_to_notification_service(
     controller, notification_service
 ):

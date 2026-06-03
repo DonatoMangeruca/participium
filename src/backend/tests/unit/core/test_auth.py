@@ -40,27 +40,31 @@ def view():
     yield patcher
     patcher.stop()
 
+@pytest.mark.unit
 def test_current_user(client):
     with client:
         g.current_user = CITIZEN_USER
         assert current_user() == CITIZEN_USER
 
+@pytest.mark.unit
 def test_login_user_null_user():
     with pytest.raises(Exception):
         login_user(None)
 
+@pytest.mark.unit
 def test_login_user(client):
     with client:
         login_user(CITIZEN_USER)
         assert session["user_id"] == CITIZEN_ID
 
+@pytest.mark.unit
 def test_logout_user(client):
     with client:
         session["user_id"] = CITIZEN_ID
         logout_user()
         assert "user_id" not in session.keys()
         
-
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 def test_login_required_logged_in(current_user_mock, view, app):
     current_user_mock.return_value = CITIZEN_USER
@@ -69,6 +73,7 @@ def test_login_required_logged_in(current_user_mock, view, app):
     with app.test_request_context("/test"):
         decorator(None)
 
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 @patch("participium.core.auth.url_for")
 def test_login_required_not_logged_in(url_for_mock, current_user_mock, view, app):
@@ -81,6 +86,7 @@ def test_login_required_not_logged_in(url_for_mock, current_user_mock, view, app
         assert response.status_code == 302
         assert response.location.startswith("/login")
 
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 def test_login_required_api_not_logged_in(current_user_mock, view, app):
     current_user_mock.return_value = None
@@ -90,6 +96,7 @@ def test_login_required_api_not_logged_in(current_user_mock, view, app):
         with pytest.raises(AuthenticationError):
             decorator(None)
 
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 def test_roles_required_not_logged_in(current_user_mock, view):
     current_user_mock.return_value = None
@@ -102,6 +109,7 @@ def test_roles_required_not_logged_in(current_user_mock, view):
 
 REQUIRED_ROLES = (Role.OPERATOR, Role.ADMIN)
 
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 def test_roles_required_invalid_roles(current_user_mock, view):
     current_user_mock.return_value = CITIZEN_USER
@@ -112,6 +120,7 @@ def test_roles_required_invalid_roles(current_user_mock, view):
     with pytest.raises(AuthorizationError):
         decorator(None)
 
+@pytest.mark.unit
 @patch("participium.core.auth.current_user")
 @pytest.mark.parametrize(
     ["user"],
