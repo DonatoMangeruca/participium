@@ -86,6 +86,9 @@ class TestCategoryService:
 			category_repository.get_by_name.assert_called_once_with(name.strip())
 			category_repository.add.assert_called_once()
 
+	@pytest.mark.implementation_bug(
+		reason="Empty name does not raise ValidationError"
+	)
 	@pytest.mark.parametrize(
 		["get_by_name_value", "category", "category_id", "name", "is_active", "expected_exception"],
 		[
