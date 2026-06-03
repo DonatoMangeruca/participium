@@ -1,0 +1,121 @@
+import pytest
+from participium.core.auth import login_user, login_required, roles_required, current_user, logout_user
+from flask.sessions import SessionMixin
+from flask import request, current_app, session, g
+from unittest.mock import Mock, patch
+from participium.models.user import User
+from participium.models.enums import Role
+from participium.core.exceptions import AuthenticationError, AuthorizationError
+from typing import Callable
+from participium.app import create_app
+
+CITIZEN_ID = 1
+OPERATOR_ID = 2
+ADMIN_ID = 3
+
+CITIZEN_USER = User(id=CITIZEN_ID, role=Role.CITIZEN)
+OPERATOR_USER = User(id=OPERATOR_ID, role=Role.OPERATOR)
+ADMIN_USER = User(id=ADMIN_ID, role=Role.ADMIN)
+
+@pytest.fixture
+def app():
+    app = create_app()
+    app.config.update({
+        "TESTING": True
+    })
+    return app
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+@pytest.fixture(autouse=True, scope="function")
+def view():
+    patcher = patch("typing.Callable", new=Mock(spec=Callable))
+    patcher.start()
+    yield patcher
+    patcher.stop()
+
+def test_current_user(client):
+    with client:
+        g.current_user = CITIZEN_USER
+        assert current_user() == CITIZEN_USER
+
+def test_login_user_null_user():
+    with pytest.raises(Exception):
+        login_user(None)
+
+def test_login_user(client):
+    with client:
+        login_user(CITIZEN_USER)
+        assert session["user_id"] == CITIZEN_ID
+
+def test_logout_user(client):
+    with client:
+        session["user_id"] = CITIZEN_ID
+        logout_user()
+        assert "user_id" not in session.keys()
+        
+
+@patch("participium.core.auth.current_user")
+def test_login_required_logged_in(current_user_mock, view, app):
+    current_user_mock.return_value = CITIZEN_USER
+    decorator = login_required(view)
+
+    with app.test_request_context("/test"):
+        decorator(None)
+
+@patch("participium.core.auth.current_user")
+@patch("flask.url_for")
+def test_login_required_not_logged_in(current_user_mock, view, app):
+    current_user_mock.return_value = None
+    decorator = login_required(view)
+
+    with app.test_request_context("/test"):
+        decorator(None)
+
+@patch("participium.core.auth.current_user")
+def test_login_required_api_not_logged_in(current_user_mock, view, app):
+    current_user_mock.return_value = None
+    decorator = login_required(view)
+
+    with app.test_request_context("/api/test"):
+        with pytest.raises(AuthenticationError):
+            decorator(None)
+
+@patch("participium.core.auth.current_user")
+def test_roles_required_not_logged_in(current_user_mock, view):
+    current_user_mock.return_value = None
+    
+    wrapper = roles_required(*tuple())
+    decorator = wrapper(view)
+
+    with pytest.raises(AuthenticationError):
+        decorator(None)
+
+REQUIRED_ROLES = (Role.OPERATOR, Role.ADMIN)
+
+@patch("participium.core.auth.current_user")
+def test_roles_required_invalid_roles(current_user_mock, view):
+    current_user_mock.return_value = CITIZEN_USER
+
+    wrapper = roles_required(*REQUIRED_ROLES)
+    decorator = wrapper(view)
+    
+    with pytest.raises(AuthorizationError):
+        decorator(None)
+
+@patch("participium.core.auth.current_user")
+@pytest.mark.parametrize(
+    ["user"],
+    [
+        [OPERATOR_USER], [ADMIN_USER]
+    ]
+)
+def test_roles_required_valid_roles(current_user_mock, view, user):
+    current_user_mock.return_value = user
+
+    wrapper = roles_required(*REQUIRED_ROLES)
+    decorator = wrapper(view)
+
+    decorator(None)
