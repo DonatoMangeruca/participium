@@ -99,12 +99,12 @@
 
 | Test | category_id | title | description | latitude | longitude | photos | is_anonymous | Iterations |
 | :- | :- | :- | :- | :- | :- | :- | :- | :- |
-| L1 | // | // | // | // | // | // | [] | // | 0 |
-| L2 | // | // | // | // | // | // | [FileStorage(filename: str)] | // | 1 |
-| L3 | // | // | // | // | // | // | [FileStorage(filename: None)] | // | 1 |
-| L4 | // | // | // | // | // | // | [FileStorage(filename: str), FileStorage(filename: str)] | // | 2 |
-| L5 | // | // | // | // | // | // | [FileStorage(filename: None), FileStorage(filename: None)] | // | 2 |
-| L6 | // | // | // | // | // | // | [FileStorage(filename: str), FileStorage(filename: str), FileStorage(filename: str)] | // | 3 |
+| L1 | // | // | // | // | // | [] | // | 0 |
+| L2 | // | // | // | // | // | [FileStorage(filename: str)] | // | 1 |
+| L3 | // | // | // | // | // | [FileStorage(filename: None)] | // | 1 |
+| L4 | // | // | // | // | // | [FileStorage(filename: str), FileStorage(filename: str)] | // | 2 |
+| L5 | // | // | // | // | // | [FileStorage(filename: None), FileStorage(filename: None)] | // | 2 |
+| L6 | // | // | // | // | // | [FileStorage(filename: str), FileStorage(filename: str), FileStorage(filename: str)] | // | 3 |
 
 ### Path Coverage
 
