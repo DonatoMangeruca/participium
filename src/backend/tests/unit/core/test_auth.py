@@ -70,13 +70,16 @@ def test_login_required_logged_in(current_user_mock, view, app):
         decorator(None)
 
 @patch("participium.core.auth.current_user")
-@patch("flask.url_for")
-def test_login_required_not_logged_in(current_user_mock, view, app):
+@patch("participium.core.auth.url_for")
+def test_login_required_not_logged_in(url_for_mock, current_user_mock, view, app):
     current_user_mock.return_value = None
+    url_for_mock.return_value = "/login"
     decorator = login_required(view)
 
     with app.test_request_context("/test"):
-        decorator(None)
+        response = decorator(None)
+        assert response.status_code == 302
+        assert response.location.startswith("/login")
 
 @patch("participium.core.auth.current_user")
 def test_login_required_api_not_logged_in(current_user_mock, view, app):
