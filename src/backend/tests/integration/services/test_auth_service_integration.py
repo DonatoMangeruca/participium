@@ -39,6 +39,9 @@ class TestAuthService:
     })
     TEST_BASE_URL = "https://email_url.com"
     
+    @pytest.mark.implementation_bug(
+        reason="EmailGateway.send is called with invalid arguments"
+    )
     @pytest.mark.parametrize(
         ["payload", "expected_exception"],
         [

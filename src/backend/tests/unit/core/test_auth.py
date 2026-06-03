@@ -8,6 +8,7 @@ from participium.models.enums import Role
 from participium.core.exceptions import AuthenticationError, AuthorizationError
 from typing import Callable
 from participium.app import create_app
+from participium.config import Settings
 
 CITIZEN_ID = 1
 OPERATOR_ID = 2
@@ -19,11 +20,14 @@ ADMIN_USER = User(id=ADMIN_ID, role=Role.ADMIN)
 
 @pytest.fixture
 def app():
-    app = create_app()
-    app.config.update({
-        "TESTING": True
-    })
-    return app
+    with patch("participium.app.open_connection"):
+        settings = Settings.from_env()
+        settings.auto_init_db = False
+        app = create_app(settings)
+        app.config.update({
+            "TESTING": True
+        })
+        return app
 
 @pytest.fixture
 def client(app):

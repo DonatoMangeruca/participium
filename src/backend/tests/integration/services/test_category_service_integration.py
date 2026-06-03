@@ -88,6 +88,9 @@ class TestCategoryService:
             created = service.create_category(name)
             assert created.name == name.strip()
     
+    @pytest.mark.implementation_bug(
+        reason="Name with whitespaces only should return ValidationError"
+    )
     @pytest.mark.parametrize(
         ["to_update", "name", "is_active", "expected_exception"],
         [

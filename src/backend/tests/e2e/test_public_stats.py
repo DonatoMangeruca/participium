@@ -54,6 +54,9 @@ TEST_PUBLIC_STATS_DATA = TestData({
     })
 })
 
+@pytest.mark.implementation_bug(
+    reason="Invalid granularity does not result in expection 400"
+)
 @pytest.mark.parametrize(
     ["granularity", "expected_status_code", "expected_reports", "expected_categories"],
     [

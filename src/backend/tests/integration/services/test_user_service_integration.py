@@ -23,7 +23,7 @@ from participium.services.storage_service import StorageService
 from participium.services.user_service import UserService
 from tests.integration.fixtures import TestData, session
 
-
+@pytest.mark.integration
 class TestUserService:
     @pytest.fixture
     def user_repository(self, session):
@@ -602,7 +602,7 @@ class TestUserService:
 
     @pytest.mark.implementation_bug(
         reason=(
-            "BUG-#01: create_user does not validate payload field types before using them. "
+            "create_user does not validate payload field types before using them. "
             "Non-string values may cause SQLAlchemy ProgrammingError or AttributeError "
             "instead of a domain-level ValidationError."
         )
@@ -642,7 +642,7 @@ class TestUserService:
 
     @pytest.mark.implementation_bug(
         reason=(
-            "BUG-#02: update_user converts arbitrary non-empty strings to True with bool(...). "
+            "update_user converts arbitrary non-empty strings to True with bool(...). "
             "Invalid boolean strings are accepted instead of raising ValidationError."
         )
     )
