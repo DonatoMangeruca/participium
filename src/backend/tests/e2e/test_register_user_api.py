@@ -1,3 +1,5 @@
+import pytest
+from participium.routes.api import _as_bool
 from tests.e2e.fixtures import client, application
 from flask import current_app
 
@@ -62,3 +64,33 @@ def test_register_user_api_validation_error_missing_username(client):
 
     data = response.get_json()
     assert "username" in data["error"]
+    
+    
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        (None, False),
+        (True, True),
+        (False, False),
+        ("1", True),
+        ("true", True),
+        ("yes", True),
+        ("on", True),
+        (" TRUE ", True),
+        ("Yes", True),
+        ("0", False),
+        ("false", False),
+        ("no", False),
+        ("off", False),
+        ("", False),
+        ("random", False),
+        (1, True),
+        (0, False),
+    ],
+)
+def test_as_bool(value, expected):
+    assert _as_bool(value) is expected
+
+
+def test_as_bool_none_with_default_true():
+    assert _as_bool(None, default=True) is True
