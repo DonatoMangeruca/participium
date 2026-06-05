@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 import pytest
+from datetime import timedelta
+from unittest.mock import Mock
 
 from participium.core.exceptions import ValidationError
+from participium.core.utils import utcnow
+from participium.models.token import EmailVerificationToken
 from participium.models.user import User
 from participium.services.auth_service import AuthService
 
@@ -10,6 +14,7 @@ from participium.services.auth_service import AuthService
 VALID_TOKEN = "VALID_TOKEN_FOR_MARIA_ROSSI"
 INVALID_TOKEN = "INVALID_TOKEN"
 EXPIRED_TOKEN = "EXPIRED_TOKEN_FOR_GIULIA_NERI"
+USED_TOKEN = "USED_TOKEN_FOR_LUCA_BIANCHI"
 
 PENDING_VERIFICATION_USER = User(
     id=101,
@@ -46,20 +51,49 @@ EXPIRED_TOKEN_USER = User(
 
 
 @pytest.fixture
-def seed_verify_email_data() -> None:
-    # Populate the system with the users and tokens needed by
-    # `AuthService.verify_email`.
-    #
-    # Suggested dataset:
-    # - `PENDING_VERIFICATION_USER` linked to `VALID_TOKEN`
-    # - `USED_TOKEN_USER` linked to an already used token
-    # - `EXPIRED_TOKEN_USER` linked to `EXPIRED_TOKEN`
-    pass
+def token_repository():
+    valid_token = EmailVerificationToken(
+        user_id=PENDING_VERIFICATION_USER.id,
+        token=VALID_TOKEN,
+        expires_at=utcnow() + timedelta(hours=1),
+        is_used=False,
+    )
+    valid_token.user = PENDING_VERIFICATION_USER
+
+    used_token = EmailVerificationToken(
+        user_id=USED_TOKEN_USER.id,
+        token=USED_TOKEN,
+        expires_at=utcnow() + timedelta(hours=1),
+        is_used=True,
+    )
+    used_token.user = USED_TOKEN_USER
+
+    expired_token = EmailVerificationToken(
+        user_id=EXPIRED_TOKEN_USER.id,
+        token=EXPIRED_TOKEN,
+        expires_at=utcnow() - timedelta(hours=1),
+        is_used=False,
+    )
+    expired_token.user = EXPIRED_TOKEN_USER
+
+    token_repo = Mock()
+    token_repo.get_by_token.side_effect = lambda value: {
+        VALID_TOKEN: valid_token,
+        USED_TOKEN: used_token,
+        EXPIRED_TOKEN: expired_token,
+    }.get(value)
+    return token_repo
 
 
-@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_success(seed_verify_email_data: None) -> None:
-    auth_service = AuthService()
+@pytest.fixture
+def auth_service(token_repository):
+    session = Mock()
+    user_repository = Mock()
+    email_gateway = Mock()
+    return AuthService(session, user_repository, token_repository, email_gateway)
+
+
+def test_verify_email_success(auth_service) -> None:
     token_value = VALID_TOKEN
 
     verified_user = auth_service.verify_email(token_value)
@@ -73,19 +107,14 @@ def test_verify_email_success(seed_verify_email_data: None) -> None:
     assert verified_user.is_email_verified is True
 
 
-@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_invalid_token(seed_verify_email_data: None) -> None:
-    auth_service = AuthService()
-    token_value = INVALID_TOKEN
-
-    with pytest.raises(ValidationError):
-        auth_service.verify_email(token_value)
-
-
-@pytest.mark.skip(reason="Disabled.")
-def test_verify_email_expired_token(seed_verify_email_data: None) -> None:
-    auth_service = AuthService()
-    token_value = EXPIRED_TOKEN
-
+@pytest.mark.parametrize(
+    "token_value",
+    [
+        pytest.param(INVALID_TOKEN, id="invalid"),
+        pytest.param(EXPIRED_TOKEN, id="expired"),
+        pytest.param(USED_TOKEN, id="used"),
+    ],
+)
+def test_verify_email_errors(auth_service, token_value) -> None:
     with pytest.raises(ValidationError):
         auth_service.verify_email(token_value)
