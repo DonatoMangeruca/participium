@@ -1,25 +1,33 @@
-.git
-.idea
-.pytest_cache
-priv
-data
-doc
-task
+# Exclude git directory
+.git/
 
-**/.venv
-**/__pycache__
-**/.pytest_cache
-**/node_modules
-**/.vite
-**/dist
-**/build
-**/coverage
-**/reports
-**/instance
+# Exclude virtual environments and caches
+venv/
+src/backend/.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+reports/
 
+# Exclude node_modules and build output
+node_modules/
+**/node_modules/
+dist/
+src/frontend/dist/
+
+# Exclude local environment files
+.env
 src/backend/.env
 src/frontend/.env
 
-*.pyc
-*.pyo
-*.log
+# Exclude local sqlite databases and instances
+*.db
+instance/
+src/backend/instance/
+src/backend/participium/static/uploads/*
+
+# Exclude IDE and system files
+.idea/
+.vscode/
+.DS_Store

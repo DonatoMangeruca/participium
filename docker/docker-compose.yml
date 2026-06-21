@@ -1,0 +1,69 @@
+x-mysql-config: &mysql-config
+  MYSQL_DATABASE: participium
+  MYSQL_USER: participium
+  MYSQL_PASSWORD: participium_password
+  MYSQL_ROOT_PASSWORD: root_password
+
+services:
+  database:
+    image: mysql:8
+    container_name: participium-database
+    ports:
+      - "3306:3306"
+    environment:
+      <<: *mysql-config
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-uparticipium", "-pparticipium_password", "participium", "-e", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    container_name: participium-backend
+    ports:
+      - "5050:5050"
+    environment:
+      DATABASE_URL: mysql+pymysql://participium:participium_password@database:3306/participium?autocommit=true
+      SECRET_KEY: participium-dev-secret
+      HOST: 0.0.0.0
+      PORT: 5050
+      FLASK_ENV: development
+      FRONTEND_ORIGIN: http://localhost:5173
+      AUTO_INIT_DB: "true"
+      BOOTSTRAP_REFERENCE_DATA: "true"
+      BOOTSTRAP_DEMO_DATA: "true"
+    volumes:
+      - ../src/backend:/usr/src/app
+      - backend_instance:/usr/src/app/instance
+      - uploaded_media:/usr/src/app/participium/static/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    container_name: participium-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:5050/api/v1
+      VITE_BACKEND_BASE_URL: http://localhost:5050
+    volumes:
+      - ../src/frontend:/usr/src/app
+      # Mask the node_modules directory to keep the container-installed dependencies isolated
+      - /usr/src/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+  backend_instance:
+  uploaded_media:
