@@ -1,5 +1,5 @@
 # Use an official Python runtime as a parent image
-FROM python:3.12-slim
+FROM python:3.12
 
 # Set the working directory in the container
 WORKDIR /usr/src/app
@@ -20,4 +20,4 @@ COPY src/backend/ .
 EXPOSE 5050
 
 # Run the backend using the Flask development server without threads
-CMD ["flask", "--app", "wsgi:app", "run", "--host", "0.0.0.0", "--port", "5050", "--without-threads"]
+CMD ["flask", "--app", "wsgi:app", "run", "--without-threads"]

@@ -30,11 +30,6 @@ services:
       - "5050:5050"
     environment:
       DATABASE_URL: mysql+pymysql://participium:participium_password@database:3306/participium?autocommit=true
-      SECRET_KEY: participium-dev-secret
-      HOST: 0.0.0.0
-      PORT: 5050
-      FLASK_ENV: development
-      FRONTEND_ORIGIN: http://localhost:5173
       AUTO_INIT_DB: "true"
       BOOTSTRAP_REFERENCE_DATA: "true"
       BOOTSTRAP_DEMO_DATA: "true"
@@ -57,9 +52,7 @@ services:
       VITE_API_BASE_URL: http://localhost:5050/api/v1
       VITE_BACKEND_BASE_URL: http://localhost:5050
     volumes:
-      - ../src/frontend:/usr/src/app
-      # Mask the node_modules directory to keep the container-installed dependencies isolated
-      - /usr/src/app/node_modules
+      - frontend_modules:/usr/src/app/node_modules
     depends_on:
       - backend
 
@@ -67,3 +60,4 @@ volumes:
   mysql_data:
   backend_instance:
   uploaded_media:
+  frontend_modules:
