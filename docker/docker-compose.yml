@@ -1,0 +1,78 @@
+x-mysql-config: &mysql-config
+  MYSQL_DATABASE: participium
+  MYSQL_USER: participium
+  MYSQL_PASSWORD: participium_password
+  MYSQL_ROOT_PASSWORD: root_password
+
+services:
+  database:
+    image: mysql:8
+    container_name: participium-database
+    ports:
+      - "3306:3306"
+    environment:
+      <<: *mysql-config
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-uparticipium", "-pparticipium_password", "participium", "-e", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/backend.Dockerfile
+    container_name: participium-backend
+    ports:
+      - "5050:5050"
+    environment:
+      DATABASE_URL: mysql+pymysql://participium:participium_password@database:3306/participium?autocommit=true
+      AUTO_INIT_DB: "true"
+      BOOTSTRAP_REFERENCE_DATA: "true"
+      BOOTSTRAP_DEMO_DATA: "true"
+      SECRET_KEY: participium-dev-secret
+      FLASK_ENV: development
+      HOST: 0.0.0.0
+      PORT: 5050
+      FRONTEND_ORIGIN: http://localhost:5173
+      MAIL_BACKEND: console
+      MAIL_FROM: noreply@participium.local
+      MAIL_OUTBOX_DIR: instance/outbox
+      SMTP_HOST: ""
+      SMTP_PORT: 587
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+      SMTP_USE_TLS: "true"
+      EXPOSE_VERIFICATION_LINKS: "true"
+      MEDIA_ROOT: participium/static/uploads
+      MAX_CONTENT_LENGTH: 16777216
+    volumes:
+      - backend_instance:/usr/src/app/instance
+      - uploaded_media:/usr/src/app/participium/static/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    container_name: participium-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:5050/api/v1
+      VITE_BACKEND_BASE_URL: http://localhost:5050
+    volumes:
+      - frontend_modules:/usr/src/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
+  backend_instance:
+  uploaded_media:
+  frontend_modules:
