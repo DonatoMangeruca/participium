@@ -38,8 +38,3 @@ Nota: `voto progetto` e' il progetto individuale dopo il coefficiente questionar
 | 346354 | MANGERUCA | DONATO | 8,25 | 1 |  |  |  |  |
 | 363175 | VIGLIONE | GIUSEPPE | 8,25 | 1 | 20,39 | 30 |  |  |
 | 355073 | ZOCCOLILLO | MATILDE | 8,25 | 0 |  |  |  |  |
-
-## Fonti
-
-- Valutazione progetto: `/Users/hardo/git/ingegneriadelsoftware/gitlab-tools/2026/ita_05bid/final_grade_pipeline/inputs/voti_gruppi_deliverable.xlsx`
-- Valutazioni individuali: `/Users/hardo/git/ingegneriadelsoftware/gitlab-tools/2026/ita_05bid/final_grade_pipeline/outputs/valutazioni_finali_studenti_ita_2026_con_esame_arrotondato_bonus_esperimento.xlsx`
